@@ -1,2 +1,5 @@
 [functions.notify-order]
 verify_jwt = false
+
+[functions.telegram-customer-orders]
+verify_jwt = false

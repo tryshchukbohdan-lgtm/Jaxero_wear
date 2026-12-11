@@ -15,16 +15,42 @@
    values ('UUID_АДМІНІСТРАТОРА');
    ```
 
-## Перегляд власних замовлень покупцем
+## Перегляд замовлень покупцем через Telegram
 
-1. Виконай оновлений `supabase/schema.sql` у **SQL Editor**, щоб створити RPC для пошуку замовлення.
-2. Покупець натискає **Мої замовлення** та вводить телефон, указаний під час оформлення, і повний UUID замовлення з підтвердження. SMS не потрібні.
-3. Перегляд повертає тільки дату, статус, товари й суму. Номер замовлення разом із телефоном потрібні для захисту від перегляду чужих заявок; збережи повний UUID із підтвердження.
+1. Створи бота через **@BotFather** або використай уже наявного. Після оформлення покупець прив’язує замовлення кнопкою в підтвердженні; одноразове посилання діє 24 години.
+2. У `store-config.js` запиши username бота без `@`:
+
+   ```js
+   telegramBotUsername: 'my_jaxero_bot'
+   ```
+
+3. Виконай оновлений `supabase/schema.sql` у **SQL Editor**. Він створює захищене прив’язування замовлень до Telegram-акаунта та RPC, які повертають покупцеві тільки дату, статус, товари й суму.
+4. Увійди й прив’яжи Supabase-проєкт через CLI, потім розгорни функцію:
+
+   ```sh
+   supabase login
+   supabase link --project-ref <project-ref>
+   supabase functions deploy telegram-customer-orders --no-verify-jwt
+   supabase secrets set TELEGRAM_BOT_TOKEN=<bot-token> TELEGRAM_WEBHOOK_SECRET=<random-secret>
+   ```
+
+   `SUPABASE_SERVICE_ROLE_KEY` і `SUPABASE_URL` функція отримує від Supabase автоматично. Не додавай service-role ключ до сайту.
+5. Зареєструй webhook бота, підставивши значення локально (не зберігай їх у репозиторії):
+
+   ```powershell
+   $botToken = '<bot-token>'
+   $webhookSecret = '<same-TELEGRAM_WEBHOOK_SECRET>'
+   $projectRef = '<project-ref>'
+   $body = @{ url = "https://$projectRef.supabase.co/functions/v1/telegram-customer-orders"; secret_token = $webhookSecret } | ConvertTo-Json
+   Invoke-RestMethod -Uri "https://api.telegram.org/bot$botToken/setWebhook" -Method Post -ContentType 'application/json' -Body $body
+   ```
+
+6. Після прив’язування покупець надсилає боту `/orders`. Замовлення доступні лише в приватному чаті Telegram, де їх прив’язали. SMS не потрібні.
 
 ## Налаштувати Telegram-сповіщення
 
 1. Створи Telegram-бота через **@BotFather**, напиши боту `/start` і визнач його `chat_id`. Додай бота в потрібний чат/групу, якщо сповіщення мають приходити туди.
-2. У секрети Supabase Edge Functions додай `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` та `ORDER_WEBHOOK_SECRET`. Згенеруй випадковий довгий секрет для `ORDER_WEBHOOK_SECRET`; не використовуй для нього токен бота.
+2. У секрети Supabase Edge Functions додай `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` та `ORDER_WEBHOOK_SECRET`. Для бота покупців додай також `TELEGRAM_WEBHOOK_SECRET`. Згенеруй окремі випадкові секрети для двох webhook-механізмів; не використовуй для них токен бота.
 3. Встанови Supabase CLI, увійди та прив’яжи цей проєкт (`supabase login`, `supabase link --project-ref <project-ref>`). Із папки проєкту розгорни функцію:
 
    ```sh
@@ -47,7 +73,8 @@
 ```js
 window.STORE_CONFIG = {
   supabaseUrl: 'https://ТВІЙ-ПРОЄКТ.supabase.co',
-  supabaseAnonKey: 'sb_publishable_...'
+  supabaseAnonKey: 'sb_publishable_...',
+  telegramBotUsername: 'my_jaxero_bot'
 };
 ```
 
@@ -66,4 +93,4 @@ Publishable key призначений для браузера. **Не вста�
 
 Наразі онлайн-оплата не підключена: менеджер спершу підтверджує наявність, фінальну вартість і доставку, після чого узгоджує оплату з покупцем. Інтеграцію платіжного сервісу можна додати окремо; секретні ключі мають зберігатися лише на сервері, не в `store-config.js`. Пароль адміністратора не зберігається в коді сайту.
 
-Форма замовлення зберігає ім’я, телефон, область, місто, дані Нової пошти та коментар із позначкою згоди покупця. Адміністратор переглядає заявки в адмінці; покупець бачить статус, товари й суму замовлення після введення телефону та повного UUID. Перед публічним запуском додай на сайт свою політику конфіденційності й правила обробки замовлень.
+Форма замовлення зберігає ім’я, телефон, область, місто, дані Нової пошти та коментар із позначкою згоди покупця. Адміністратор переглядає заявки в адмінці; покупець може прив’язати замовлення до Telegram та надалі бачити статус, товари й суму командою `/orders`. Перед публічним запуском додай на сайт свою політику конфіденційності й правила обробки замовлень.

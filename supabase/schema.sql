@@ -199,6 +199,24 @@ alter table public.orders
   add column if not exists region text not null default ''
   check (char_length(region) between 0 and 120);
 
+create table if not exists public.order_telegram_links (
+  order_id uuid primary key references public.orders(id) on delete cascade,
+  link_token uuid not null unique,
+  token_expires_at timestamptz not null,
+  telegram_user_id bigint,
+  telegram_chat_id bigint,
+  linked_at timestamptz,
+  created_at timestamptz not null default now(),
+  check ((telegram_user_id is null) = (telegram_chat_id is null)),
+  check ((telegram_user_id is null) = (linked_at is null))
+);
+
+alter table public.order_telegram_links enable row level security;
+revoke all on public.order_telegram_links from public, anon, authenticated;
+create index if not exists order_telegram_links_by_account
+  on public.order_telegram_links (telegram_user_id, telegram_chat_id)
+  where telegram_user_id is not null;
+
 drop function if exists public.submit_store_order(text, text, text, text, text, text, jsonb, boolean);
 
 create or replace function public.submit_store_order(
@@ -382,6 +400,121 @@ $$;
 revoke all on function public.lookup_store_order(uuid, text) from public;
 revoke all on function public.lookup_store_order(uuid, text) from anon, authenticated;
 grant execute on function public.lookup_store_order(uuid, text) to anon, authenticated;
+
+create or replace function public.create_order_telegram_link(p_order_id uuid, p_phone text)
+returns table (start_token uuid, expires_at timestamptz)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_phone text := regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g');
+begin
+  if v_phone ~ '^0[0-9]{9}$' then
+    v_phone := '380' || substr(v_phone, 2);
+  end if;
+  if v_phone !~ '^[1-9][0-9]{7,14}$' then
+    return;
+  end if;
+
+  return query
+  insert into public.order_telegram_links as current_link (
+    order_id, link_token, token_expires_at
+  )
+  select o.id, gen_random_uuid(), now() + interval '24 hours'
+  from public.orders as o
+  where o.id = p_order_id
+    and case
+      when regexp_replace(coalesce(o.phone, ''), '[^0-9]', '', 'g') ~ '^0[0-9]{9}$'
+        then '380' || substr(regexp_replace(coalesce(o.phone, ''), '[^0-9]', '', 'g'), 2)
+      else regexp_replace(coalesce(o.phone, ''), '[^0-9]', '', 'g')
+    end = v_phone
+  on conflict (order_id) do update
+  set link_token = gen_random_uuid(),
+      token_expires_at = now() + interval '24 hours'
+  where current_link.telegram_user_id is null
+  returning current_link.link_token, current_link.token_expires_at;
+end;
+$$;
+
+create or replace function public.claim_order_telegram_link(
+  p_token uuid,
+  p_telegram_user_id bigint,
+  p_telegram_chat_id bigint
+)
+returns table (order_id uuid)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_link public.order_telegram_links%rowtype;
+begin
+  if p_telegram_user_id is null or p_telegram_user_id <= 0
+    or p_telegram_chat_id is null or p_telegram_chat_id <= 0 then
+    return;
+  end if;
+
+  select * into v_link
+  from public.order_telegram_links
+  where link_token = p_token
+  for update;
+  if not found then
+    return;
+  end if;
+
+  if v_link.telegram_user_id is not null then
+    if v_link.telegram_user_id = p_telegram_user_id
+      and v_link.telegram_chat_id = p_telegram_chat_id then
+      return query select v_link.order_id;
+    end if;
+    return;
+  end if;
+  if v_link.token_expires_at <= now() then
+    return;
+  end if;
+
+  update public.order_telegram_links
+  set telegram_user_id = p_telegram_user_id,
+      telegram_chat_id = p_telegram_chat_id,
+      linked_at = now()
+  where order_telegram_links.order_id = v_link.order_id
+    and order_telegram_links.telegram_user_id is null;
+
+  if found then
+    return query select v_link.order_id;
+  end if;
+end;
+$$;
+
+create or replace function public.get_customer_telegram_orders(
+  p_telegram_user_id bigint,
+  p_telegram_chat_id bigint
+)
+returns table (id uuid, created_at timestamptz, status text, items jsonb, subtotal bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select o.id, o.created_at, o.status, o.items, o.subtotal
+  from public.orders as o
+  join public.order_telegram_links as l on l.order_id = o.id
+  where l.telegram_user_id = p_telegram_user_id
+    and l.telegram_chat_id = p_telegram_chat_id
+  order by o.created_at desc
+  limit 10;
+$$;
+
+revoke all on function public.create_order_telegram_link(uuid, text) from public;
+revoke all on function public.create_order_telegram_link(uuid, text) from anon, authenticated;
+grant execute on function public.create_order_telegram_link(uuid, text) to anon, authenticated;
+
+revoke all on function public.claim_order_telegram_link(uuid, bigint, bigint) from public, anon, authenticated;
+grant execute on function public.claim_order_telegram_link(uuid, bigint, bigint) to service_role;
+
+revoke all on function public.get_customer_telegram_orders(bigint, bigint) from public, anon, authenticated;
+grant execute on function public.get_customer_telegram_orders(bigint, bigint) to service_role;
 
 drop policy if exists "admins update orders" on public.orders;
 create policy "admins update orders"
