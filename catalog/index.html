@@ -290,7 +290,7 @@ const supabaseClient=STORE_CONFIG.supabaseUrl&&STORE_CONFIG.supabaseAnonKey&&win
   :null;
 const CATS=[['kicks','Кросівки'],['pant','Штани'],['hood','Худі та кофти'],['jack','Куртки'],['tee','Футболки'],['acc','Аксесуари']];
 const CL=Object.fromEntries(CATS);
-let admin=false,cur=null,galleryIndex=0,st={cat:'all',q:'',sort:'new',sale:false,sel:{}};
+let admin=false,cur=null,galleryIndex=0,st={cat:'all',q:'',sort:'new',sale:new URLSearchParams(location.search).get('sale')==='1',sel:{}};
 let cart=[],cartStorageError=false,orderCache=[];
 const CART_KEY='jw-cart-v1';
 const $=s=>document.querySelector(s);

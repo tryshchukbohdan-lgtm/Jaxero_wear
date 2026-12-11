@@ -287,7 +287,7 @@ const supabaseClient=STORE_CONFIG.supabaseUrl&&STORE_CONFIG.supabaseAnonKey&&win
   :null;
 const CATS=[['kicks','Кросівки'],['pant','Штани'],['hood','Худі та кофти'],['jack','Куртки'],['tee','Футболки'],['acc','Аксесуари']];
 const CL=Object.fromEntries(CATS);
-let admin=false,cur=null,galleryIndex=0,st={cat:'all',q:'',sort:'new',sale:false,sel:{}};
+let admin=false,cur=null,galleryIndex=0,st={cat:'all',q:'',sort:'new',sale:new URLSearchParams(location.search).get('sale')==='1',sel:{}};
 let cart=[],cartStorageError=false,orderCache=[];
 const CART_KEY='jw-cart-v1';
 const $=s=>document.querySelector(s);
@@ -430,7 +430,7 @@ function shell(){
     <div class="grid" id="grid"></div>
   </div></section>
   <section class="blk" id="cart"><div class="wrap">
-    <div class="cart-head"><div><h2>Кошик</h2><p class="sub" style="margin:0">Перевірте товари й розміри перед оформленням.</p></div><a class="btn ghost sm" href="#catalog">До каталогу</a></div>
+    <div class="cart-head"><div><h2>Кошик</h2><p class="sub" style="margin:0">Перевірте товари й розміри перед оформленням.</p></div><a class="btn ghost sm" href="catalog/" target="_blank" rel="noopener">До каталогу</a></div>
     <div id="cart-body"></div>
     <div class="order-history-entry"><button class="btn ghost" type="button" data-a="customer-orders">Мої замовлення</button></div>
     <div class="cart-summary" id="cart-summary" hidden>
@@ -462,7 +462,7 @@ function shell(){
 }
 function side(){
   const sales=vis().filter(p=>p.disc>0&&!p.hidden).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)||String(b.id).localeCompare(String(a.id))).slice(0,4);
-  $('#side').innerHTML=sales.length?`<div class="salebox"><h2>Зараз зі знижкою</h2><p class="sale-kicker">Добірка оновлюється разом із каталогом</p>${sales.map(p=>`<button class="sl" data-a="open" data-id="${p.id}"><span class="th">${thumb(p)}</span><span class="t">${esc(p.name)}</span><span class="p"><span class="pill">−${p.disc}%</span><br>${fmt(price(p))}<s>${fmt(p.price)}</s></span></button>`).join('')}<p style="position:relative;margin:12px 0 0"><a href="#catalog" data-a="saleonly" style="color:var(--vio)">Усі товари зі знижкою →</a></p></div>`:`<div class="salebox"><h2>Знайшли потрібну модель?</h2><p class="sale-kicker">Надішліть посилання менеджеру — перевіримо наявність і порахуємо ціну.</p><a class="btn sm" href="${esc(tgUrl('Привіт! Хочу замовити річ за посиланням: '))}" target="_blank" rel="noopener">Запитати менеджера</a></div>`;
+  $('#side').innerHTML=sales.length?`<div class="salebox"><h2>Зараз зі знижкою</h2><p class="sale-kicker">Добірка оновлюється разом із каталогом</p>${sales.map(p=>`<button class="sl" data-a="open" data-id="${p.id}"><span class="th">${thumb(p)}</span><span class="t">${esc(p.name)}</span><span class="p"><span class="pill">−${p.disc}%</span><br>${fmt(price(p))}<s>${fmt(p.price)}</s></span></button>`).join('')}<p style="position:relative;margin:12px 0 0"><a href="catalog/?sale=1" target="_blank" rel="noopener" style="color:var(--vio)">Усі товари зі знижкою →</a></p></div>`:`<div class="salebox"><h2>Знайшли потрібну модель?</h2><p class="sale-kicker">Надішліть посилання менеджеру — перевіримо наявність і порахуємо ціну.</p><a class="btn sm" href="${esc(tgUrl('Привіт! Хочу замовити річ за посиланням: '))}" target="_blank" rel="noopener">Запитати менеджера</a></div>`;
 }
 function card(p){
   return `<article class="card${p.hidden?' off':''}">
