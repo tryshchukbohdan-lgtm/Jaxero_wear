@@ -55,6 +55,9 @@ section.blk{padding:56px 0}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .tools input,.tools select,.f input,.f select,.f textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 .tools input{flex:1 1 220px}
+.category-filter{display:flex;align-items:center;gap:12px;width:min(100%,360px);margin-bottom:16px}
+.category-filter label{color:var(--mute);font-size:13px;font-weight:600;white-space:nowrap}
+.category-filter select{flex:1;min-width:0;background:var(--white);border:1px solid var(--line);border-radius:3px;padding:11px 12px;color:var(--txt)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
 .chip{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;color:var(--mute)}
 .chip[aria-pressed=true]{background:var(--txt);color:var(--ink);border-color:var(--txt)}
@@ -281,7 +284,7 @@ const STORE_CONFIG=window.STORE_CONFIG||{};
 const supabaseClient=STORE_CONFIG.supabaseUrl&&STORE_CONFIG.supabaseAnonKey&&window.supabase?.createClient
   ?window.supabase.createClient(STORE_CONFIG.supabaseUrl,STORE_CONFIG.supabaseAnonKey)
   :null;
-const CATS=[['kicks','Кросівки'],['hood','Худі та кофти'],['jack','Куртки'],['pant','Штани'],['tee','Футболки'],['acc','Аксесуари']];
+const CATS=[['kicks','Кросівки'],['pant','Штани'],['hood','Худі та кофти'],['jack','Куртки'],['tee','Футболки'],['acc','Аксесуари']];
 const CL=Object.fromEntries(CATS);
 let admin=false,cur=null,galleryIndex=0,st={cat:'all',q:'',sort:'new',sale:false,sel:{}};
 let cart=[],cartStorageError=false,orderCache=[];
@@ -420,6 +423,7 @@ function shell(){
       <input id="q" type="search" placeholder="Пошук за назвою" aria-label="Пошук">
       <select id="sort" aria-label="Сортування"><option value="new">Спочатку нові</option><option value="asc">Дешевші</option><option value="desc">Дорожчі</option><option value="sale">Зі знижкою</option></select>
     </div>
+    <div class="category-filter"><label for="category">Категорія</label><select id="category" aria-label="Категорія товару"><option value="all">Усі товари</option>${CATS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
     <div class="chips" id="chips"></div>
     <p class="cnt" id="cnt"></p>
     <div class="grid" id="grid"></div>
@@ -452,7 +456,7 @@ function shell(){
   </div></footer>
   ${admin?`<div id="abar"><div class="wrap"><span class="st" id="ast"></span><button class="btn ghost sm" data-a="orders">Замовлення<span id="order-new-count"></span></button><button class="btn ghost sm" data-a="add">+ Додати товар</button><button class="btn ghost sm" data-a="set">Налаштування</button><button class="btn sm" data-a="logout">Вийти</button></div></div>`:''}
   <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><dialog id="buyer-orders"></dialog><div id="toast" role="status"></div>`;
-  $('#q').value=st.q;$('#sort').value=st.sort;
+  $('#q').value=st.q;$('#sort').value=st.sort;$('#category').value=st.cat;
   side();grid();renderCart();abar();
 }
 function side(){
@@ -467,7 +471,8 @@ function card(p){
   </article>`;
 }
 function grid(){
-  $('#chips').innerHTML=[['all','Усе'],...CATS].map(([k,l])=>`<button class="chip" data-a="cat" data-v="${k}" aria-pressed="${st.cat===k&&!st.sale}">${l}</button>`).join('')+`<button class="chip" data-a="saleonly" aria-pressed="${st.sale}">Зі знижкою</button>`;
+  $('#category').value=st.cat;
+  $('#chips').innerHTML=`<button class="chip" data-a="saleonly" aria-pressed="${st.sale}">Зі знижкою</button>`;
   let l=vis().filter(p=>(st.cat==='all'||p.cat===st.cat)&&(!st.sale||p.disc>0)&&(!st.q||p.name.toLowerCase().includes(st.q.toLowerCase())));
   if(st.sort==='asc')l.sort((a,b)=>price(a)-price(b));
   if(st.sort==='desc')l.sort((a,b)=>price(b)-price(a));
@@ -693,7 +698,6 @@ const A={
   'photo-next':id=>{const images=photos(byId(id));galleryIndex=(galleryIndex+1)%images.length;openPd(byId(id))},
   'photo-remove':(id,t)=>{cur.images.splice(Number(t.dataset.index),1);cur.img=cur.images[0]||'';renderEditorPhotos()},
   size:(id,t)=>{st.sel[id]=t.dataset.v;openPd(byId(id))},
-  cat:(id,t)=>{st.cat=t.dataset.v;st.sale=false;grid()},
   saleonly:(id,t,e)=>{st.sale=true;st.cat='all';grid()},
   close:(id,t)=>t.closest('dialog').close(),
   login,
@@ -728,7 +732,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value;grid()}});
 document.addEventListener('change',async e=>{
   const t=e.target;
-  if(t.id==='sort'){st.sort=t.value;grid()}
+  if(t.id==='category'){st.cat=t.value;st.sale=false;grid()}
+  else if(t.id==='sort'){st.sort=t.value;grid()}
   else if(t.dataset.orderStatus)updateOrderStatus(t.dataset.orderStatus,t.value,t);
   else if(t.dataset.disc){
     const p=byId(t.dataset.disc),index=D.products.indexOf(p),old=p.disc;
