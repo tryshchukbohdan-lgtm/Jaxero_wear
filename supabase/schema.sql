@@ -329,6 +329,18 @@ on public.orders for select
 to authenticated
 using ((select public.is_store_admin()));
 
+drop policy if exists "customers read orders by verified phone" on public.orders;
+create policy "customers read orders by verified phone"
+on public.orders for select
+to authenticated
+using (
+  case
+    when regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g') ~ '^0[0-9]{9}$'
+      then '380' || substr(regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g'), 2)
+    else regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g')
+  end = regexp_replace(coalesce(auth.jwt()->>'phone', ''), '[^0-9]', '', 'g')
+);
+
 drop policy if exists "admins update orders" on public.orders;
 create policy "admins update orders"
 on public.orders for update

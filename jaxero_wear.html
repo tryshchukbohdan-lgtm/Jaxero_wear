@@ -233,6 +233,7 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
 .cart-controls{display:flex;align-items:center;gap:8px}
 .cart-controls button{min-width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:none}
 .cart-controls .remove{width:auto;padding:0 10px;color:var(--mute)}
+.order-history-entry{margin-top:16px}
 .cart-summary{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .cart-summary[hidden]{display:none}
 .cart-total{font-size:20px;font-weight:700}
@@ -283,7 +284,7 @@ const supabaseClient=STORE_CONFIG.supabaseUrl&&STORE_CONFIG.supabaseAnonKey&&win
 const CATS=[['kicks','Кросівки'],['hood','Худі та кофти'],['jack','Куртки'],['pant','Штани'],['tee','Футболки'],['acc','Аксесуари']];
 const CL=Object.fromEntries(CATS);
 let admin=false,cur=null,galleryIndex=0,st={cat:'all',q:'',sort:'new',sale:false,sel:{}};
-let cart=[],cartStorageError=false,orderCache=[];
+let cart=[],cartStorageError=false,orderCache=[],customerOtpPhone='';
 const CART_KEY='jw-cart-v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -322,6 +323,66 @@ function saveCart(){
   catch(error){
     if(!cartStorageError)toast('Кошик доступний до закриття сторінки, але браузер не дозволив його зберегти.');
     cartStorageError=true;
+  }
+}
+function phoneForOtp(value){
+  const digits=String(value||'').replace(/\D/g,'');
+  const normalized=digits.length===10&&digits.startsWith('0')?`380${digits.slice(1)}`:digits;
+  return/^[1-9]\d{7,14}$/.test(normalized)?`+${normalized}`:'';
+}
+function customerOrders(){
+  if(!supabaseClient){toast('Перегляд замовлень стане доступним після підключення Supabase.');return}
+  customerOtpPhone='';
+  const dialog=$('#buyer-orders');
+  dialog.innerHTML=`<form class="f" id="order-phone-form" method="dialog"><h3>Мої замовлення</h3>
+  <p class="w sub" style="margin:0">Введіть номер телефону, який вказали під час оформлення. Надішлемо SMS-код для підтвердження.</p>
+  <label class="w">Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+380..." required></label>
+  <div class="acts w"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button type="submit" class="btn">Надіслати код</button></div></form>`;
+  if(!dialog.open)dialog.showModal();
+}
+async function resendCustomerOrderOtp(button){
+  button.disabled=true;
+  try{
+    const {error}=await supabaseClient.auth.signInWithOtp({phone:customerOtpPhone,options:{shouldCreateUser:true}});
+    if(error)throw error;
+    toast('Новий код надіслано.');
+  }catch(error){
+    console.error('Customer order OTP resend failed:',error);
+    toast('Не вдалося надіслати SMS-код. Перевірте налаштування SMS.');
+  }finally{button.disabled=false}
+}
+async function showCustomerOrders(){
+  const dialog=$('#buyer-orders');
+  dialog.innerHTML='<div class="dialog-top"><h3>Мої замовлення</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div><p class="cart-empty" style="padding:22px">Завантажую замовлення…</p>';
+  try{
+    let result=await supabaseClient.from('orders')
+      .select('id,created_at,status,items,subtotal,note,region,city,delivery_details')
+      .order('created_at',{ascending:false}).limit(100);
+    if(result.error?.code==='PGRST204'||result.error?.code==='42703'){
+      result=await supabaseClient.from('orders')
+        .select('id,created_at,status,items,subtotal,note,city,delivery_details')
+        .order('created_at',{ascending:false}).limit(100);
+    }
+    const {data,error}=result;
+    if(error)throw error;
+    const rows=data||[];
+    dialog.innerHTML=`<div class="dialog-top"><h3>Мої замовлення</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div>
+    <div class="order-list">${rows.length?rows.map(order=>{
+      const items=Array.isArray(order.items)?order.items:[];
+      return `<article class="order-card"><h4>Замовлення #${esc(String(order.id).slice(0,8))}</h4>
+        <p class="sub">${esc(new Date(order.created_at).toLocaleString('uk-UA'))} · ${esc(ORDER_STATUS[order.status]||order.status)}</p>
+        <p>${order.region?`${esc(order.region)} · `:''}${esc(order.city)} · Нова пошта: ${esc(order.delivery_details)}</p>
+        ${order.note?`<p class="sub">Коментар: ${esc(order.note)}</p>`:''}
+        <ul class="order-lines">${items.map(item=>`<li>${esc(item.name)}${item.size?` · ${esc(item.size)}`:''} × ${Number(item.quantity)||0} — ${fmt((Number(item.unit_price)||0)*(Number(item.quantity)||0))}</li>`).join('')}</ul>
+        <p><b>Попередня сума: ${fmt(Number(order.subtotal)||0)}</b></p>
+      </article>`;
+    }).join(''):'<p class="cart-empty">Замовлень за цим номером поки немає.</p>'}
+    <button type="button" class="btn ghost" data-a="customer-orders">Перевірити інший номер</button></div>`;
+  }catch(error){
+    console.error('Customer order lookup failed:',error);
+    dialog.innerHTML=`<div class="dialog-top"><h3>Мої замовлення</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div>
+    <div class="order-list"><p>Не вдалося завантажити замовлення. Перевірте налаштування SMS та політику доступу в Supabase.</p>
+    <button type="button" class="btn ghost" data-a="customer-orders">Спробувати ще раз</button></div>`;
   }
 }
 function reconcileCart(){
@@ -401,6 +462,7 @@ function shell(){
   <section class="blk" id="cart"><div class="wrap">
     <div class="cart-head"><div><h2>Кошик</h2><p class="sub" style="margin:0">Перевірте товари й розміри перед оформленням.</p></div><a class="btn ghost sm" href="#catalog">До каталогу</a></div>
     <div id="cart-body"></div>
+    <div class="order-history-entry"><button class="btn ghost" type="button" data-a="customer-orders">Мої замовлення</button></div>
     <div class="cart-summary" id="cart-summary" hidden>
       <div><span class="sub">Попередня сума товарів</span><div class="cart-total" id="cart-total">0 ₴</div></div>
       <button class="btn" type="button" data-a="checkout">Оформити замовлення</button>
@@ -424,7 +486,7 @@ function shell(){
     ${admin?'<a class="sp admin-login" href="#" data-a="set">Налаштування магазину</a>':'<a class="sp admin-login" href="#" data-a="login">Вхід адміністратора</a>'}
   </div></footer>
   ${admin?`<div id="abar"><div class="wrap"><span class="st" id="ast"></span><button class="btn ghost sm" data-a="orders">Замовлення<span id="order-new-count"></span></button><button class="btn ghost sm" data-a="add">+ Додати товар</button><button class="btn ghost sm" data-a="set">Налаштування</button><button class="btn sm" data-a="logout">Вийти</button></div></div>`:''}
-  <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><div id="toast" role="status"></div>`;
+  <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><dialog id="buyer-orders"></dialog><div id="toast" role="status"></div>`;
   $('#q').value=st.q;$('#sort').value=st.sort;
   side();grid();renderCart();abar();
 }
@@ -483,12 +545,17 @@ async function saveProduct(p,isNew=false){
   if(!data)throw new Error('Product save returned no row');
   return productFromRow(data);
 }
-async function verifyAdmin(session){
+async function verifyAdmin(session,required=true){
   const {data,error}=await supabaseClient.from('store_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
   if(error)throw error;
   if(!data){
-    await supabaseClient.auth.signOut();
-    throw new Error('Цей акаунт не має доступу до адмін-панелі.');
+    if(required){
+      await supabaseClient.auth.signOut();
+      throw new Error('Цей акаунт не має доступу до адмін-панелі.');
+    }
+    admin=false;
+    await loadStore();
+    return;
   }
   admin=true;
   await loadStore();
@@ -522,7 +589,7 @@ async function initialize(){
   try{
     const {data,error}=await supabaseClient.auth.getSession();
     if(error)throw error;
-    if(data.session)await verifyAdmin(data.session);
+    if(data.session)await verifyAdmin(data.session,false);
     else await loadStore();
   }catch(error){
     admin=false;shell();
@@ -667,6 +734,8 @@ const A={
   login,
   logout,
   orders:openOrders,
+  'customer-orders':customerOrders,
+  'resend-order-code':(id,t)=>resendCustomerOrderOtp(t),
   checkout,
   'cart-add':addToCart,
   'cart-qty':(id,t)=>updateCartQuantity(id,t.dataset.size||'',Number(t.dataset.delta)||0),
@@ -716,13 +785,31 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('submit',async e=>{
   const f=e.target;
-  if(!['ef','sf','lf','cf'].includes(f.id))return;
+  if(!['ef','sf','lf','cf','order-phone-form','order-code-form'].includes(f.id))return;
   e.preventDefault();
   const b=f.querySelector('button[type="submit"],button:not([type])');
-  if(b){b.disabled=true;b.textContent='Зберігаю…'}
+  if(b){b.disabled=true;b.textContent=f.id==='order-phone-form'?'Надсилаю код…':f.id==='order-code-form'?'Перевіряю код…':'Зберігаю…'}
   const v=Object.fromEntries(new FormData(f));
   try{
-  if(f.id==='lf'){
+  if(f.id==='order-phone-form'){
+    customerOtpPhone=phoneForOtp(v.phone);
+    if(!customerOtpPhone)throw new Error('Invalid phone number');
+    const {error}=await supabaseClient.auth.signInWithOtp({phone:customerOtpPhone,options:{shouldCreateUser:true}});
+    if(error)throw error;
+    $('#buyer-orders').innerHTML=`<form class="f" id="order-code-form" method="dialog"><h3>Підтвердіть номер</h3>
+    <p class="w sub" style="margin:0">Введіть код із SMS, надісланого на ${esc(customerOtpPhone)}.</p>
+    <label class="w">SMS-код<input name="token" inputmode="numeric" autocomplete="one-time-code" minlength="4" maxlength="8" required></label>
+    <div class="acts w"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button type="submit" class="btn">Перевірити код</button></div>
+    <button type="button" class="btn ghost w" data-a="resend-order-code">Надіслати код ще раз</button></form>`;
+    toast('SMS-код надіслано.');
+  }else if(f.id==='order-code-form'){
+    const {data,error}=await supabaseClient.auth.verifyOtp({phone:customerOtpPhone,token:v.token.trim(),type:'sms'});
+    if(error)throw error;
+    if(!data.session)throw new Error('Phone verification returned no session');
+    admin=false;
+    shell();
+    await showCustomerOrders();
+  }else if(f.id==='lf'){
     const {data,error}=await supabaseClient.auth.signInWithPassword({email:v.email.trim(),password:v.password});
     if(error)throw error;
     await verifyAdmin(data.session);
@@ -775,8 +862,9 @@ document.addEventListener('submit',async e=>{
   }
   }catch(error){
     if(f.id==='cf')console.error('Order submission failed:',error);
-    toast(f.id==='lf'?'Невірний email/пароль або обліковий запис не має прав адміністратора.':f.id==='cf'?'Не вдалося надіслати заявку. Перевірте з’єднання та спробуйте ще раз.':'Не вдалося зберегти зміни. Перевірте з’єднання й повторіть спробу.');
-  }finally{if(b&&b.isConnected){b.disabled=false;b.textContent=f.id==='lf'?'Увійти':f.id==='cf'?'Надіслати заявку':'Зберегти'}}
+    if(f.id==='order-phone-form'||f.id==='order-code-form')console.error('Customer order access failed:',error);
+    toast(f.id==='lf'?'Невірний email/пароль або обліковий запис не має прав адміністратора.':f.id==='cf'?'Не вдалося надіслати заявку. Перевірте з’єднання та спробуйте ще раз.':f.id==='order-phone-form'?'Не вдалося надіслати SMS-код. Перевірте номер і налаштування SMS у Supabase.':f.id==='order-code-form'?'Код недійсний або не вдалося перевірити замовлення. Спробуйте ще раз.':'Не вдалося зберегти зміни. Перевірте з’єднання й повторіть спробу.');
+  }finally{if(b&&b.isConnected){b.disabled=false;b.textContent=f.id==='lf'?'Увійти':f.id==='cf'?'Надіслати заявку':f.id==='order-phone-form'?'Надіслати код':f.id==='order-code-form'?'Перевірити код':'Зберегти'}}
 });
 function splash(){
   try{if(sessionStorage.getItem('jw'))return;sessionStorage.setItem('jw','1')}catch(e){}
