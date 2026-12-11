@@ -199,7 +199,7 @@ alter table public.orders
   add column if not exists region text not null default ''
   check (char_length(region) between 0 and 120);
 
-drop function if exists public.submit_store_order(text, text, text, text, text, jsonb, boolean);
+drop function if exists public.submit_store_order(text, text, text, text, text, text, jsonb, boolean);
 
 create or replace function public.submit_store_order(
   p_customer_name text,

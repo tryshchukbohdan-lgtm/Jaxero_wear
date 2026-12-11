@@ -90,6 +90,8 @@ footer .wrap{display:flex;gap:16px 30px;flex-wrap:wrap;align-items:center}
 footer img{width:40px;height:40px;border-radius:50%}
 footer .sp{margin-left:auto}
 footer a{text-decoration:none}footer a:hover{color:var(--txt)}
+footer a.admin-login{color:var(--ink)!important;text-decoration:none}
+footer a.admin-login:hover,footer a.admin-login:focus-visible{color:var(--ink)!important}
 dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:0;width:min(94vw,760px);max-height:92vh}
 dialog::backdrop{background:#000b}
 .pd{display:grid;grid-template-columns:1fr 1fr}
@@ -144,7 +146,7 @@ h1,h2,h3,.slab{font-family:Manrope,'DM Sans',sans-serif;letter-spacing:-.045em}
 header{background:#0e0e10ed;border-color:var(--line);backdrop-filter:blur(14px)}
 header .wrap{height:76px;gap:32px}
 header .wrap{display:grid;grid-template-columns:1fr auto 1fr}
-.announce{height:26px;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.02em}
+.announce{display:none!important}
 header nav{justify-self:start}
 header .brand{justify-self:center;margin:0;grid-column:2;grid-row:1}
 header nav{grid-column:1;grid-row:1}
@@ -172,7 +174,7 @@ nav{gap:26px;font-size:13px;color:var(--mute)}nav a:hover{color:var(--txt)}
 .hero .row{gap:10px}
 .hero-logo{width:min(100%,340px);justify-self:center;border-radius:50%}
 .salebox{background:#19191c;border:1px solid var(--line);border-radius:3px;padding:26px 28px;position:relative;overflow:hidden}
-.salebox::before{content:"SALE";position:absolute;right:-18px;top:-34px;font:800 136px/1 Manrope,sans-serif;letter-spacing:-.1em;color:#222226}
+.salebox::before{display:none}
 .salebox h2{position:relative;font-size:18px;margin-bottom:12px}
 .sl{position:relative;gap:13px;border-color:var(--line);padding:11px 0}
 .sl .th{width:58px;height:58px;border-radius:2px;background:#252529}
@@ -370,7 +372,6 @@ function updateCartQuantity(id,size,delta){
 
 function shell(){
   $('#app').innerHTML=`
-  <div class="announce"><span>Доставка Новою поштою по всій Україні · Обмін 14 днів</span></div>
   <header><div class="wrap">
     <nav><a href="#catalog">Каталог</a><a href="#cart">Кошик</a><a href="#how">Як замовити</a><a href="#contacts">Контакти</a></nav>
     <a class="brand" href="#top" aria-label="Jaxero Wear — на початок"><img src="${LOGO}" alt=""><span>Jaxero Wear</span></a>
@@ -420,7 +421,7 @@ function shell(){
     <span>Jaxero Wear · кросівки та одяг</span>
     <a href="${esc(D.cfg.channel)}" target="_blank" rel="noopener">Telegram</a>
     <a href="${esc(tgUrl('Привіт!'))}" target="_blank" rel="noopener">Менеджер</a>
-    ${admin?'<a class="sp" href="#" data-a="set">Налаштування магазину</a>':'<a class="sp" href="#" data-a="login">Вхід адміністратора</a>'}
+    ${admin?'<a class="sp admin-login" href="#" data-a="set">Налаштування магазину</a>':'<a class="sp admin-login" href="#" data-a="login">Вхід адміністратора</a>'}
   </div></footer>
   ${admin?`<div id="abar"><div class="wrap"><span class="st" id="ast"></span><button class="btn ghost sm" data-a="orders">Замовлення<span id="order-new-count"></span></button><button class="btn ghost sm" data-a="add">+ Додати товар</button><button class="btn ghost sm" data-a="set">Налаштування</button><button class="btn sm" data-a="logout">Вийти</button></div></div>`:''}
   <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><div id="toast" role="status"></div>`;
@@ -760,6 +761,7 @@ document.addEventListener('submit',async e=>{
     $('#sd').close();shell();toast('Налаштування збережено.');
   }
   }catch(error){
+    if(f.id==='cf')console.error('Order submission failed:',error);
     toast(f.id==='lf'?'Невірний email/пароль або обліковий запис не має прав адміністратора.':f.id==='cf'?'Не вдалося надіслати заявку. Перевірте з’єднання та спробуйте ще раз.':'Не вдалося зберегти зміни. Перевірте з’єднання й повторіть спробу.');
   }finally{if(b&&b.isConnected){b.disabled=false;b.textContent=f.id==='lf'?'Увійти':f.id==='cf'?'Надіслати заявку':'Зберегти'}}
 });
