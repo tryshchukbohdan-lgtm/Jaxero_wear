@@ -1,5 +1,5 @@
 window.STORE_CONFIG = {
-  supabaseUrl: 'https://tvchximdoqspqdzithzf.supabase.co/',
-  supabaseAnonKey: 'sb_publishable_nQLzMwBDEkoO5X53VBMAVQ_CDNr-vpP',
+  supabaseUrl: 'https://gbpqfgjmughkhfrrtuwk.supabase.co/',
+  supabaseAnonKey: 'sb_publishable_Agjr5ZprDak6-VrI9Udu4g_Cko3bBOW',
   telegramBotUsername: ''
 };

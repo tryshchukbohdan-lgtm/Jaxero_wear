@@ -17,19 +17,19 @@
 
 ## Перегляд замовлень покупцем через Telegram
 
-1. Створи бота через **@BotFather** або використай уже наявного. Після оформлення покупець прив’язує замовлення кнопкою в підтвердженні; одноразове посилання діє 24 години.
+1. Використовуй Supabase-проєкт `gbpqfgjmughkhfrrtuwk`. Створи бота через **@BotFather** або використай уже наявного. Після оформлення покупець прив’язує замовлення кнопкою в підтвердженні; одноразове посилання діє 24 години.
 2. У `store-config.js` запиши username бота без `@`:
 
    ```js
    telegramBotUsername: 'my_jaxero_bot'
    ```
 
-3. Виконай оновлений `supabase/schema.sql` у **SQL Editor**. Він створює захищене прив’язування замовлень до Telegram-акаунта та RPC, які повертають покупцеві тільки дату, статус, товари й суму.
+3. Виконай оновлений `supabase/schema.sql` у [SQL Editor цього проєкту](https://supabase.com/dashboard/project/gbpqfgjmughkhfrrtuwk/sql/new). Він створює захищене прив’язування замовлень до Telegram-акаунта та RPC, які повертають покупцеві тільки дату, статус, товари й суму.
 4. Увійди й прив’яжи Supabase-проєкт через CLI, потім розгорни функцію:
 
    ```sh
    supabase login
-   supabase link --project-ref <project-ref>
+   supabase link --project-ref gbpqfgjmughkhfrrtuwk
    supabase functions deploy telegram-customer-orders --no-verify-jwt
    supabase secrets set TELEGRAM_BOT_TOKEN=<bot-token> TELEGRAM_WEBHOOK_SECRET=<random-secret>
    ```
@@ -40,7 +40,7 @@
    ```powershell
    $botToken = '<bot-token>'
    $webhookSecret = '<same-TELEGRAM_WEBHOOK_SECRET>'
-   $projectRef = '<project-ref>'
+   $projectRef = 'gbpqfgjmughkhfrrtuwk'
    $body = @{ url = "https://$projectRef.supabase.co/functions/v1/telegram-customer-orders"; secret_token = $webhookSecret } | ConvertTo-Json
    Invoke-RestMethod -Uri "https://api.telegram.org/bot$botToken/setWebhook" -Method Post -ContentType 'application/json' -Body $body
    ```
@@ -50,8 +50,8 @@
 ## Налаштувати Telegram-сповіщення
 
 1. Створи Telegram-бота через **@BotFather**, напиши боту `/start` і визнач його `chat_id`. Додай бота в потрібний чат/групу, якщо сповіщення мають приходити туди.
-2. У секрети Supabase Edge Functions додай `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` та `ORDER_WEBHOOK_SECRET`. Для бота покупців додай також `TELEGRAM_WEBHOOK_SECRET`. Згенеруй окремі випадкові секрети для двох webhook-механізмів; не використовуй для них токен бота.
-3. Встанови Supabase CLI, увійди та прив’яжи цей проєкт (`supabase login`, `supabase link --project-ref <project-ref>`). Із папки проєкту розгорни функцію:
+2. У [секрети Edge Functions цього проєкту](https://supabase.com/dashboard/project/gbpqfgjmughkhfrrtuwk/functions/secrets) додай `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `ORDER_WEBHOOK_SECRET` та `TELEGRAM_WEBHOOK_SECRET`. Згенеруй окремі випадкові секрети для двох webhook-механізмів; не використовуй для них токен бота.
+3. Встанови Supabase CLI, увійди та прив’яжи цей проєкт (`supabase login`, `supabase link --project-ref gbpqfgjmughkhfrrtuwk`). Із папки проєкту розгорни функцію:
 
    ```sh
    supabase functions deploy notify-order --no-verify-jwt
@@ -60,7 +60,7 @@
 4. У Supabase **SQL Editor** збережи адресу проєкту й той самий `ORDER_WEBHOOK_SECRET` у Vault (підстав свої значення):
 
    ```sql
-   select vault.create_secret('https://<project-ref>.supabase.co', 'order_webhook_url');
+   select vault.create_secret('https://gbpqfgjmughkhfrrtuwk.supabase.co', 'order_webhook_url');
    select vault.create_secret('<ORDER_WEBHOOK_SECRET>', 'order_webhook_secret');
    ```
 
@@ -72,7 +72,7 @@
 
 ```js
 window.STORE_CONFIG = {
-  supabaseUrl: 'https://ТВІЙ-ПРОЄКТ.supabase.co',
+  supabaseUrl: 'https://gbpqfgjmughkhfrrtuwk.supabase.co',
   supabaseAnonKey: 'sb_publishable_...',
   telegramBotUsername: 'my_jaxero_bot'
 };
