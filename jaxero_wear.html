@@ -730,7 +730,7 @@ document.addEventListener('submit',async e=>{
   }else if(f.id==='cf'){
     if(!supabaseClient)throw new Error('Supabase is not configured');
     const items=cart.map(item=>({product_id:item.productId,size:item.size||null,quantity:item.quantity}));
-    const {data,error}=await supabaseClient.rpc('submit_store_order',{
+    const orderArgs={
       p_customer_name:v.customerName.trim(),
       p_phone:v.phone.trim(),
       p_region:v.region.trim(),
@@ -739,7 +739,20 @@ document.addEventListener('submit',async e=>{
       p_note:(v.note||'').trim(),
       p_items:items,
       p_consent:v.consent==='on'
-    });
+    };
+    let {data,error}=await supabaseClient.rpc('submit_store_order',orderArgs);
+    if(error?.code==='PGRST202'){
+      const {p_region,...legacyOrderArgs}=orderArgs;
+      const regionNote=`Область: ${p_region}`;
+      const note=legacyOrderArgs.p_note;
+      if(`${regionNote}\n${note}`.length>1000)throw new Error('Shorten the order comment so the region can be included.');
+      const legacyResult=await supabaseClient.rpc('submit_store_order',{
+        ...legacyOrderArgs,
+        p_note:[regionNote,note].filter(Boolean).join('\n')
+      });
+      data=legacyResult.data;
+      error=legacyResult.error;
+    }
     if(error)throw error;
     if(typeof data!=='string'||!data)throw new Error('Order submission returned no id');
     cart=[];saveCart();renderCart();
