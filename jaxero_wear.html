@@ -58,6 +58,7 @@ section.blk{padding:56px 0}
 .category-filter{display:flex;align-items:center;gap:12px;width:min(100%,360px);margin-bottom:16px}
 .category-filter label{color:var(--mute);font-size:13px;font-weight:600;white-space:nowrap}
 .category-filter select{flex:1;min-width:0;background:var(--white);border:1px solid var(--line);border-radius:3px;padding:11px 12px;color:var(--txt)}
+body:not(.catalog-page) #catalog{display:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
 .chip{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;color:var(--mute)}
 .chip[aria-pressed=true]{background:var(--txt);color:var(--ink);border-color:var(--txt)}
@@ -402,7 +403,7 @@ function updateCartQuantity(id,size,delta){
 function shell(){
   $('#app').innerHTML=`
   <header><div class="wrap">
-    <nav><a href="#catalog">Каталог</a><a href="#cart">Кошик</a><a href="#how">Як замовити</a><a href="#contacts">Контакти</a></nav>
+    <nav><a href="catalog/" target="_blank" rel="noopener">Каталог</a><a href="#cart">Кошик</a><a href="#how">Як замовити</a><a href="#contacts">Контакти</a></nav>
     <a class="brand" href="#top" aria-label="Jaxero Wear — на початок"><img src="${LOGO}" alt=""><span>Jaxero Wear</span></a>
     <div class="header-actions">
       <a class="btn ghost sm cart-link" href="#cart" aria-label="Кошик">Кошик <span data-cart-count>0</span></a>
@@ -412,7 +413,7 @@ function shell(){
   <section class="hero" id="top"><div class="wrap">
     <div class="hero-banner">
       <img src="1.jpg" alt="Jaxero Wear">
-      <div class="hero-copy"><a class="btn" href="#catalog">Перейти в каталог</a></div>
+      <div class="hero-copy"><a class="btn" href="catalog/" target="_blank" rel="noopener">Перейти в каталог</a></div>
     </div>
     <div id="side"></div>
   </div></section>
