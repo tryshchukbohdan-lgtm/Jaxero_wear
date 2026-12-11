@@ -295,7 +295,6 @@ const vis=()=>D.products.filter(p=>admin||!p.hidden);
 const byId=id=>D.products.find(p=>String(p.id)===String(id));
 const plural=n=>n%10==1&&n%100!=11?'товар':(n%10>1&&n%10<5&&(n%100<10||n%100>20))?'товари':'товарів';
 const tgUrl=(msg)=>{const h=(D.cfg.tg||'').replace(/^@/,'').trim();return h?`https://t.me/${encodeURIComponent(h)}?text=${encodeURIComponent(msg)}`:D.cfg.channel};
-const customerBotUrl=(token)=>{const username=String(STORE_CONFIG.telegramBotUsername||'').replace(/^@/,'').trim();return/^[A-Za-z0-9_]{5,32}$/.test(username)?`https://t.me/${username}?start=${encodeURIComponent(token)}`:''};
 const GL={kicks:'<path d="M8 66c0-10 10-12 20-14l12-16 12 12c14 4 28 8 28 20v6H8z"/><path d="M8 68h80"/>',acc:'<rect x="22" y="38" width="52" height="40" rx="8"/><path d="M34 38v-6c0-12 28-12 28 0v6"/>'};
 const GD='<path d="M34 18c4 8 24 8 28 0l22 14-8 16-10-6v44H30V42l-10 6-8-16z"/>';
 const photos=p=>[...new Set((Array.isArray(p.images)?p.images:(p.img?[p.img]:[])).filter(okUrl))];
@@ -800,18 +799,9 @@ document.addEventListener('submit',async e=>{
     }
     if(error)throw error;
     if(typeof data!=='string'||!data)throw new Error('Order submission returned no id');
-    let botStartUrl='';
-    try{
-      const botLinkResult=await supabaseClient.rpc('create_order_telegram_link',{p_order_id:data,p_phone:orderArgs.p_phone});
-      if(botLinkResult.error)throw botLinkResult.error;
-      const linkRow=Array.isArray(botLinkResult.data)?botLinkResult.data[0]:null;
-      if(linkRow&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(linkRow.start_token||''))botStartUrl=customerBotUrl(linkRow.start_token);
-      else throw new Error('Telegram order link RPC returned no valid token.');
-    }catch(error){console.error('Telegram order link creation failed:',error)}
     cart=[];saveCart();renderCart();
     const shortId=data.slice(0,8);
-    const telegramSection=botStartUrl?`<a class="btn" href="${esc(botStartUrl)}" target="_blank" rel="noopener">Прив’язати Telegram і переглядати замовлення</a><p class="sub">Посилання одноразове й діє 24 години; надалі надсилай боту /orders.</p>`:`<p class="sub">Telegram-перегляд ще не налаштований. Збережи повний номер; адміністратор має застосувати схему, налаштувати бота й указати його username.</p>`;
-    $('#cd').innerHTML=`<div class="order-list"><h3>Заявку надіслано</h3><p class="sub">Замовлення <b>#${esc(shortId)}</b> збережене. Повний номер потрібен лише як резервний спосіб перегляду:</p><code style="display:block;overflow-wrap:anywhere">${esc(data)}</code><p class="sub">Менеджер підтвердить наявність, фінальну ціну та доставку; оплату узгодите після цього.</p>${telegramSection}<div class="acts"><button type="button" class="btn ghost" data-a="close">Закрити</button><a class="btn ghost" href="${esc(tgUrl(`Привіт! Я оформив(ла) замовлення #${shortId}.`))}" target="_blank" rel="noopener">Написати менеджеру</a></div></div>`;
+    $('#cd').innerHTML=`<div class="order-list"><h3>Заявку надіслано</h3><p class="sub">Замовлення <b>#${esc(shortId)}</b> збережене. Збережи повний номер, щоб переглянути його статус за телефоном:</p><code style="display:block;overflow-wrap:anywhere">${esc(data)}</code><p class="sub">Менеджер підтвердить наявність, фінальну ціну та доставку; оплату узгодите після цього.</p><div class="acts"><button type="button" class="btn ghost" data-a="close">Закрити</button><a class="btn ghost" href="${esc(tgUrl(`Привіт! Я оформив(ла) замовлення #${shortId}.`))}" target="_blank" rel="noopener">Написати менеджеру</a></div></div>`;
     toast('Заявку збережено.');
   }else if(f.id==='ef'){
     const isNew=!!cur._new;
