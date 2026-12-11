@@ -330,16 +330,58 @@ to authenticated
 using ((select public.is_store_admin()));
 
 drop policy if exists "customers read orders by verified phone" on public.orders;
-create policy "customers read orders by verified phone"
-on public.orders for select
-to authenticated
-using (
-  case
-    when regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g') ~ '^0[0-9]{9}$'
-      then '380' || substr(regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g'), 2)
-    else regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g')
-  end = regexp_replace(coalesce(auth.jwt()->>'phone', ''), '[^0-9]', '', 'g')
-);
+
+create or replace function public.lookup_store_order(p_order_id uuid, p_phone text)
+returns table (id uuid, created_at timestamptz, status text, items jsonb, subtotal bigint)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with input_phone as (
+    select regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g') as digits
+  ),
+  normalized_input as (
+    select case
+      when digits ~ '^0[0-9]{9}$' then '380' || substr(digits, 2)
+      else digits
+    end as digits
+    from input_phone
+  ),
+  candidate as (
+    select
+      o.id,
+      o.created_at,
+      o.status,
+      o.items,
+      o.subtotal,
+      regexp_replace(coalesce(o.phone, ''), '[^0-9]', '', 'g') as digits
+    from public.orders as o
+    where o.id = p_order_id
+  ),
+  normalized_candidate as (
+    select
+      c.id,
+      c.created_at,
+      c.status,
+      c.items,
+      c.subtotal,
+      case
+        when c.digits ~ '^0[0-9]{9}$' then '380' || substr(c.digits, 2)
+        else c.digits
+      end as digits
+    from candidate as c
+  )
+  select c.id, c.created_at, c.status, c.items, c.subtotal
+  from normalized_candidate as c
+  cross join normalized_input as i
+  where c.digits = i.digits
+    and i.digits ~ '^[1-9][0-9]{7,14}$';
+$$;
+
+revoke all on function public.lookup_store_order(uuid, text) from public;
+revoke all on function public.lookup_store_order(uuid, text) from anon, authenticated;
+grant execute on function public.lookup_store_order(uuid, text) to anon, authenticated;
 
 drop policy if exists "admins update orders" on public.orders;
 create policy "admins update orders"

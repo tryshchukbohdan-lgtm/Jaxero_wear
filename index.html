@@ -284,7 +284,7 @@ const supabaseClient=STORE_CONFIG.supabaseUrl&&STORE_CONFIG.supabaseAnonKey&&win
 const CATS=[['kicks','Кросівки'],['hood','Худі та кофти'],['jack','Куртки'],['pant','Штани'],['tee','Футболки'],['acc','Аксесуари']];
 const CL=Object.fromEntries(CATS);
 let admin=false,cur=null,galleryIndex=0,st={cat:'all',q:'',sort:'new',sale:false,sel:{}};
-let cart=[],cartStorageError=false,orderCache=[],customerOtpPhone='';
+let cart=[],cartStorageError=false,orderCache=[];
 const CART_KEY='jw-cart-v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -325,65 +325,30 @@ function saveCart(){
     cartStorageError=true;
   }
 }
-function phoneForOtp(value){
+function normalizePhone(value){
   const digits=String(value||'').replace(/\D/g,'');
   const normalized=digits.length===10&&digits.startsWith('0')?`380${digits.slice(1)}`:digits;
-  return/^[1-9]\d{7,14}$/.test(normalized)?`+${normalized}`:'';
+  return/^[1-9]\d{7,14}$/.test(normalized)?normalized:'';
 }
 function customerOrders(){
   if(!supabaseClient){toast('Перегляд замовлень стане доступним після підключення Supabase.');return}
-  customerOtpPhone='';
   const dialog=$('#buyer-orders');
-  dialog.innerHTML=`<form class="f" id="order-phone-form" method="dialog"><h3>Мої замовлення</h3>
-  <p class="w sub" style="margin:0">Введіть номер телефону, який вказали під час оформлення. Надішлемо SMS-код для підтвердження.</p>
+  dialog.innerHTML=`<form class="f" id="customer-order-lookup" method="dialog"><h3>Мої замовлення</h3>
+  <p class="w sub" style="margin:0">Для захисту від перегляду чужих заявок введіть телефон і повний номер замовлення з підтвердження. SMS не надсилається.</p>
   <label class="w">Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+380..." required></label>
-  <div class="acts w"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button type="submit" class="btn">Надіслати код</button></div></form>`;
+  <label class="w">Повний номер замовлення<input name="orderId" autocomplete="off" maxlength="36" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required></label>
+  <div class="acts w"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button type="submit" class="btn">Знайти замовлення</button></div></form>`;
   if(!dialog.open)dialog.showModal();
 }
-async function resendCustomerOrderOtp(button){
-  button.disabled=true;
-  try{
-    const {error}=await supabaseClient.auth.signInWithOtp({phone:customerOtpPhone,options:{shouldCreateUser:true}});
-    if(error)throw error;
-    toast('Новий код надіслано.');
-  }catch(error){
-    console.error('Customer order OTP resend failed:',error);
-    toast('Не вдалося надіслати SMS-код. Перевірте налаштування SMS.');
-  }finally{button.disabled=false}
-}
-async function showCustomerOrders(){
+function showCustomerOrder(order){
   const dialog=$('#buyer-orders');
-  dialog.innerHTML='<div class="dialog-top"><h3>Мої замовлення</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div><p class="cart-empty" style="padding:22px">Завантажую замовлення…</p>';
-  try{
-    let result=await supabaseClient.from('orders')
-      .select('id,created_at,status,items,subtotal,note,region,city,delivery_details')
-      .order('created_at',{ascending:false}).limit(100);
-    if(result.error?.code==='PGRST204'||result.error?.code==='42703'){
-      result=await supabaseClient.from('orders')
-        .select('id,created_at,status,items,subtotal,note,city,delivery_details')
-        .order('created_at',{ascending:false}).limit(100);
-    }
-    const {data,error}=result;
-    if(error)throw error;
-    const rows=data||[];
-    dialog.innerHTML=`<div class="dialog-top"><h3>Мої замовлення</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div>
-    <div class="order-list">${rows.length?rows.map(order=>{
-      const items=Array.isArray(order.items)?order.items:[];
-      return `<article class="order-card"><h4>Замовлення #${esc(String(order.id).slice(0,8))}</h4>
-        <p class="sub">${esc(new Date(order.created_at).toLocaleString('uk-UA'))} · ${esc(ORDER_STATUS[order.status]||order.status)}</p>
-        <p>${order.region?`${esc(order.region)} · `:''}${esc(order.city)} · Нова пошта: ${esc(order.delivery_details)}</p>
-        ${order.note?`<p class="sub">Коментар: ${esc(order.note)}</p>`:''}
-        <ul class="order-lines">${items.map(item=>`<li>${esc(item.name)}${item.size?` · ${esc(item.size)}`:''} × ${Number(item.quantity)||0} — ${fmt((Number(item.unit_price)||0)*(Number(item.quantity)||0))}</li>`).join('')}</ul>
-        <p><b>Попередня сума: ${fmt(Number(order.subtotal)||0)}</b></p>
-      </article>`;
-    }).join(''):'<p class="cart-empty">Замовлень за цим номером поки немає.</p>'}
-    <button type="button" class="btn ghost" data-a="customer-orders">Перевірити інший номер</button></div>`;
-  }catch(error){
-    console.error('Customer order lookup failed:',error);
-    dialog.innerHTML=`<div class="dialog-top"><h3>Мої замовлення</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div>
-    <div class="order-list"><p>Не вдалося завантажити замовлення. Перевірте налаштування SMS та політику доступу в Supabase.</p>
-    <button type="button" class="btn ghost" data-a="customer-orders">Спробувати ще раз</button></div>`;
-  }
+  const items=Array.isArray(order.items)?order.items:[];
+  dialog.innerHTML=`<div class="dialog-top"><h3>Моє замовлення</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div>
+  <div class="order-list"><article class="order-card"><h4>Замовлення #${esc(String(order.id).slice(0,8))}</h4>
+    <p class="sub">${esc(new Date(order.created_at).toLocaleString('uk-UA'))} · ${esc(ORDER_STATUS[order.status]||order.status)}</p>
+    <ul class="order-lines">${items.map(item=>`<li>${esc(item.name)}${item.size?` · ${esc(item.size)}`:''} × ${Number(item.quantity)||0} — ${fmt((Number(item.unit_price)||0)*(Number(item.quantity)||0))}</li>`).join('')}</ul>
+    <p><b>Попередня сума: ${fmt(Number(order.subtotal)||0)}</b></p>
+  </article><button type="button" class="btn ghost" data-a="customer-orders">Перевірити інше замовлення</button></div>`;
 }
 function reconcileCart(){
   const valid=cart.filter(item=>{
@@ -735,7 +700,6 @@ const A={
   logout,
   orders:openOrders,
   'customer-orders':customerOrders,
-  'resend-order-code':(id,t)=>resendCustomerOrderOtp(t),
   checkout,
   'cart-add':addToCart,
   'cart-qty':(id,t)=>updateCartQuantity(id,t.dataset.size||'',Number(t.dataset.delta)||0),
@@ -785,30 +749,23 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('submit',async e=>{
   const f=e.target;
-  if(!['ef','sf','lf','cf','order-phone-form','order-code-form'].includes(f.id))return;
+  if(!['ef','sf','lf','cf','customer-order-lookup'].includes(f.id))return;
   e.preventDefault();
   const b=f.querySelector('button[type="submit"],button:not([type])');
-  if(b){b.disabled=true;b.textContent=f.id==='order-phone-form'?'Надсилаю код…':f.id==='order-code-form'?'Перевіряю код…':'Зберігаю…'}
+  if(b){b.disabled=true;b.textContent=f.id==='customer-order-lookup'?'Шукаю…':'Зберігаю…'}
   const v=Object.fromEntries(new FormData(f));
   try{
-  if(f.id==='order-phone-form'){
-    customerOtpPhone=phoneForOtp(v.phone);
-    if(!customerOtpPhone)throw new Error('Invalid phone number');
-    const {error}=await supabaseClient.auth.signInWithOtp({phone:customerOtpPhone,options:{shouldCreateUser:true}});
+  if(f.id==='customer-order-lookup'){
+    const phone=normalizePhone(v.phone);
+    const orderId=v.orderId.trim();
+    if(!phone)throw new Error('Invalid phone number');
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId))throw new Error('Invalid order id');
+    const {data,error}=await supabaseClient.rpc('lookup_store_order',{p_order_id:orderId,p_phone:phone});
     if(error)throw error;
-    $('#buyer-orders').innerHTML=`<form class="f" id="order-code-form" method="dialog"><h3>Підтвердіть номер</h3>
-    <p class="w sub" style="margin:0">Введіть код із SMS, надісланого на ${esc(customerOtpPhone)}.</p>
-    <label class="w">SMS-код<input name="token" inputmode="numeric" autocomplete="one-time-code" minlength="4" maxlength="8" required></label>
-    <div class="acts w"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button type="submit" class="btn">Перевірити код</button></div>
-    <button type="button" class="btn ghost w" data-a="resend-order-code">Надіслати код ще раз</button></form>`;
-    toast('SMS-код надіслано.');
-  }else if(f.id==='order-code-form'){
-    const {data,error}=await supabaseClient.auth.verifyOtp({phone:customerOtpPhone,token:v.token.trim(),type:'sms'});
-    if(error)throw error;
-    if(!data.session)throw new Error('Phone verification returned no session');
-    admin=false;
-    shell();
-    await showCustomerOrders();
+    if(!Array.isArray(data)||data.length===0){
+      $('#buyer-orders').innerHTML=`<div class="dialog-top"><h3>Замовлення не знайдено</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div>
+      <div class="order-list"><p>Перевірте телефон і повний номер замовлення.</p><button type="button" class="btn ghost" data-a="customer-orders">Спробувати ще раз</button></div>`;
+    }else showCustomerOrder(data[0]);
   }else if(f.id==='lf'){
     const {data,error}=await supabaseClient.auth.signInWithPassword({email:v.email.trim(),password:v.password});
     if(error)throw error;
@@ -844,7 +801,7 @@ document.addEventListener('submit',async e=>{
     if(typeof data!=='string'||!data)throw new Error('Order submission returned no id');
     cart=[];saveCart();renderCart();
     const shortId=data.slice(0,8);
-    $('#cd').innerHTML=`<div class="order-list"><h3>Заявку надіслано</h3><p class="sub">Номер замовлення <b>#${esc(shortId)}</b>. Заявка збережена в системі магазину. Менеджер підтвердить наявність, фінальну ціну та доставку; оплату узгодите після цього.</p><div class="acts"><button type="button" class="btn ghost" data-a="close">Закрити</button><a class="btn" href="${esc(tgUrl(`Привіт! Я оформив(ла) замовлення #${shortId}.`))}" target="_blank" rel="noopener">Написати менеджеру</a></div></div>`;
+    $('#cd').innerHTML=`<div class="order-list"><h3>Заявку надіслано</h3><p class="sub">Номер замовлення <b>#${esc(shortId)}</b>. Щоб переглянути його пізніше, введіть телефон і повний номер:</p><code style="display:block;overflow-wrap:anywhere">${esc(data)}</code><p class="sub">Заявка збережена в системі магазину. Менеджер підтвердить наявність, фінальну ціну та доставку; оплату узгодите після цього.</p><div class="acts"><button type="button" class="btn ghost" data-a="close">Закрити</button><a class="btn" href="${esc(tgUrl(`Привіт! Я оформив(ла) замовлення #${shortId}.`))}" target="_blank" rel="noopener">Написати менеджеру</a></div></div>`;
     toast('Заявку збережено.');
   }else if(f.id==='ef'){
     const isNew=!!cur._new;
@@ -862,9 +819,9 @@ document.addEventListener('submit',async e=>{
   }
   }catch(error){
     if(f.id==='cf')console.error('Order submission failed:',error);
-    if(f.id==='order-phone-form'||f.id==='order-code-form')console.error('Customer order access failed:',error);
-    toast(f.id==='lf'?'Невірний email/пароль або обліковий запис не має прав адміністратора.':f.id==='cf'?'Не вдалося надіслати заявку. Перевірте з’єднання та спробуйте ще раз.':f.id==='order-phone-form'?'Не вдалося надіслати SMS-код. Перевірте номер і налаштування SMS у Supabase.':f.id==='order-code-form'?'Код недійсний або не вдалося перевірити замовлення. Спробуйте ще раз.':'Не вдалося зберегти зміни. Перевірте з’єднання й повторіть спробу.');
-  }finally{if(b&&b.isConnected){b.disabled=false;b.textContent=f.id==='lf'?'Увійти':f.id==='cf'?'Надіслати заявку':f.id==='order-phone-form'?'Надіслати код':f.id==='order-code-form'?'Перевірити код':'Зберегти'}}
+    if(f.id==='customer-order-lookup')console.error('Customer order lookup failed:',error);
+    toast(f.id==='lf'?'Невірний email/пароль або обліковий запис не має прав адміністратора.':f.id==='cf'?'Не вдалося надіслати заявку. Перевірте з’єднання та спробуйте ще раз.':f.id==='customer-order-lookup'?'Не вдалося перевірити замовлення. Спробуйте ще раз або перевірте налаштування Supabase.':'Не вдалося зберегти зміни. Перевірте з’єднання й повторіть спробу.');
+  }finally{if(b&&b.isConnected){b.disabled=false;b.textContent=f.id==='lf'?'Увійти':f.id==='cf'?'Надіслати заявку':f.id==='customer-order-lookup'?'Знайти замовлення':'Зберегти'}}
 });
 function splash(){
   try{if(sessionStorage.getItem('jw'))return;sessionStorage.setItem('jw','1')}catch(e){}
