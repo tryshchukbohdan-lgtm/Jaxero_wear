@@ -168,6 +168,19 @@ insert into storage.buckets (id, name, public)
 values ('product-images', 'product-images', true)
 on conflict (id) do update set public = true;
 
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'payment-receipts',
+  'payment-receipts',
+  false,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+)
+on conflict (id) do update
+set public = false,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
+
 drop policy if exists "store admins upload product images" on storage.objects;
 create policy "store admins upload product images"
 on storage.objects for insert
@@ -201,6 +214,7 @@ create table if not exists public.orders (
   payment_method text not null default 'bank_transfer'
     check (payment_method in ('bank_transfer', 'cod')),
   payment_notice_at timestamptz,
+  payment_receipt_path text,
   status text not null default 'new' check (status in ('new', 'confirmed', 'cancelled', 'completed')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -213,7 +227,8 @@ alter table public.orders
 alter table public.orders
   add column if not exists payment_method text not null default 'bank_transfer'
     check (payment_method in ('bank_transfer', 'cod')),
-  add column if not exists payment_notice_at timestamptz;
+  add column if not exists payment_notice_at timestamptz,
+  add column if not exists payment_receipt_path text;
 
 drop function if exists public.submit_store_order(text, text, text, text, text, text, jsonb, boolean);
 
@@ -407,7 +422,13 @@ revoke all on function public.lookup_store_order(uuid, text) from public;
 revoke all on function public.lookup_store_order(uuid, text) from anon, authenticated;
 grant execute on function public.lookup_store_order(uuid, text) to anon, authenticated;
 
-create or replace function public.submit_store_payment_notice(p_order_id uuid, p_phone text)
+drop function if exists public.submit_store_payment_notice(uuid, text);
+
+create or replace function public.submit_store_payment_notice(
+  p_order_id uuid,
+  p_phone text,
+  p_receipt_path text
+)
 returns boolean
 language plpgsql
 security definer
@@ -422,12 +443,27 @@ begin
   if v_phone !~ '^[1-9][0-9]{7,14}$' then
     raise exception using errcode = '22023', message = 'Invalid phone number';
   end if;
+  if p_order_id is null
+    or p_receipt_path is null
+    or split_part(p_receipt_path, '/', 1) <> p_order_id::text
+    or split_part(p_receipt_path, '/', 3) <> ''
+    or split_part(p_receipt_path, '/', 2) !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.](jpg|jpeg|png|webp|pdf)$' then
+    raise exception using errcode = '22023', message = 'Invalid payment receipt path';
+  end if;
+  if not exists (
+    select 1 from storage.objects
+    where bucket_id = 'payment-receipts' and name = p_receipt_path
+  ) then
+    raise exception using errcode = '22023', message = 'Payment receipt was not uploaded';
+  end if;
 
   update public.orders
-  set payment_notice_at = coalesce(payment_notice_at, now())
+  set payment_notice_at = coalesce(payment_notice_at, now()),
+      payment_receipt_path = p_receipt_path
   where id = p_order_id
     and payment_method in ('bank_transfer', 'cod')
     and status <> 'cancelled'
+    and payment_receipt_path is null
     and case
       when regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g') ~ '^0[0-9]{9}$'
         then '380' || substr(regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g'), 2)
@@ -441,8 +477,49 @@ begin
 end;
 $$;
 
-revoke all on function public.submit_store_payment_notice(uuid, text) from public;
-grant execute on function public.submit_store_payment_notice(uuid, text) to anon, authenticated;
+revoke all on function public.submit_store_payment_notice(uuid, text, text) from public;
+grant execute on function public.submit_store_payment_notice(uuid, text, text) to anon, authenticated;
+
+create or replace function public.can_upload_store_payment_receipt(p_order_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.orders
+    where id = p_order_id
+      and payment_method in ('bank_transfer', 'cod')
+      and status <> 'cancelled'
+      and payment_receipt_path is null
+  );
+$$;
+
+revoke all on function public.can_upload_store_payment_receipt(uuid) from public;
+grant execute on function public.can_upload_store_payment_receipt(uuid) to anon, authenticated;
+
+drop policy if exists "customers upload order payment receipts" on storage.objects;
+create policy "customers upload order payment receipts"
+on storage.objects for insert
+to anon, authenticated
+with check (
+  bucket_id = 'payment-receipts'
+  and cardinality(storage.foldername(name)) = 1
+  and storage.filename(name) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.](jpg|jpeg|png|webp|pdf)$'
+  and case
+    when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      then public.can_upload_store_payment_receipt(((storage.foldername(name))[1])::uuid)
+    else false
+  end
+);
+
+drop policy if exists "store admins read payment receipts" on storage.objects;
+create policy "store admins read payment receipts"
+on storage.objects for select
+to authenticated
+using (bucket_id = 'payment-receipts' and (select public.is_store_admin()));
 
 drop policy if exists "admins update orders" on public.orders;
 create policy "admins update orders"

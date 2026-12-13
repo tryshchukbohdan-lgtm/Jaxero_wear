@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jaxero Wear — кросівки та одяг з Poizon, Taobao, 1688</title>
-<meta name="description" content="Jaxero Wear — кросівки та одяг під замовлення з Poizon, Taobao, 1688 і Pinduoduo. Доставка по Україні.">
+<meta name="description" content="Jaxero Wear — кросівки та одяг під замовлення з Poizon, Taobao і 1688. Доставка по Україні.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
@@ -96,7 +96,7 @@ footer img{width:40px;height:40px;border-radius:50%}
 footer .sp{margin-left:auto}
 footer a{text-decoration:none}footer a:hover{color:var(--txt)}
 footer button.admin-login{min-height:38px;margin-left:auto;padding:8px 12px;border:1px solid var(--line);border-radius:3px;background:transparent;color:var(--txt);font-size:13px;font-weight:600}
-footer button.admin-login:hover,footer button.admin-login:focus-visible{border-color:var(--vio2);background:var(--vio);color:#fff}
+footer button.admin-login:hover,footer button.admin-login:focus-visible{border-color:var(--vio2);background:transparent;color:var(--txt)}
 dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:0;width:min(94vw,760px);max-height:92vh}
 dialog::backdrop{background:#000b}
 .pd{display:grid;grid-template-columns:1fr 1fr}
@@ -250,6 +250,8 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
 .order-card{padding:16px;background:var(--ink);border:1px solid var(--line);border-radius:12px}
 .order-card h4{margin:0 0 8px;font-size:16px}
 .order-card p{margin:5px 0}
+.payment-receipt{display:grid;gap:6px;color:var(--mute);font-size:13px}
+.payment-receipt input{max-width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--txt)}
 .order-lines{margin:10px 0;padding-left:20px;color:var(--mute)}
 .order-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .order-tools select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
@@ -260,6 +262,7 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:820px){nav{display:none}.hero .wrap{grid-template-columns:1fr;gap:28px}.hero h1{max-width:12ch}.steps{grid-template-columns:1fr 1fr}.facts{grid-template-columns:1fr}.pd{grid-template-columns:1fr}.pd .ph{min-height:0;aspect-ratio:1/1;height:auto}.f{grid-template-columns:1fr}}
 @media(max-width:520px){.wrap{padding-inline:18px}header .wrap{height:64px;gap:7px}.brand{gap:6px}.brand img{width:32px;height:32px}.brand span{font-size:12px}.cart-link{font-size:11px!important;padding:7px 8px!important}.manager-link{font-size:11px!important;padding:7px 8px!important}.manager-full{display:none}.manager-short{display:inline}.hero{padding:38px 0 42px}.hero h1{font-size:clamp(39px,12vw,58px)}.hero-note{font-size:10px;gap:10px}.hero-note span+span{padding-left:10px}.salebox{padding:20px}.src .wrap{gap:10px 17px;font-size:10px}.blk{padding:50px 0!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.meta{padding:10px}.adm{padding:0 10px 10px}.steps{grid-template-columns:1fr}.steps li::before{margin-bottom:10px}.facts{margin-top:24px}.cart-row{grid-template-columns:54px minmax(0,1fr);gap:10px}.cart-thumb{width:54px;height:54px}.cart-controls{grid-column:1/-1;justify-content:flex-end}.cart-summary{align-items:flex-start}.cart-summary .btn{width:100%}.cart-head .btn{white-space:nowrap;padding:8px 10px}.dialog-top{padding:16px}.order-list{padding:12px}}
+@media(max-width:520px){.theme-toggle{width:34px;min-width:34px;padding:7px 0!important}}
 @media(max-width:820px){
   header .wrap{grid-template-columns:1fr auto 1fr}
   header nav{display:none}
@@ -272,6 +275,21 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
   .announce{font-size:9px;padding:0 8px;text-align:center}
   .hero #side{margin-top:36px}
 }
+:root[data-theme="light"]{--paper:#f6f5f7;--white:#fff;--ink:#fff;--panel:#fff;--line:#dedbe1;--txt:#242226;--mute:#69656e;--vio:#8f263b;--vio2:#b83d55;--hot:#ad3045;color-scheme:light}
+:root[data-theme="light"] body{background:var(--paper);background-image:none;color:var(--txt)}
+:root[data-theme="light"] body::before,:root[data-theme="light"] header{background:#fff}
+:root[data-theme="light"] header{background:#fffffff0;border-color:var(--line)}
+:root[data-theme="light"] .salebox,:root[data-theme="light"] .card,:root[data-theme="light"] .facts div,:root[data-theme="light"] dialog{background:var(--white);color:var(--txt)}
+:root[data-theme="light"] .src{background:var(--white)}
+:root[data-theme="light"] .ph{background:linear-gradient(145deg,#efedf1,#faf9fb)}
+:root[data-theme="light"] .cart-thumb,:root[data-theme="light"] .sl .th{background:#efedf1}
+:root[data-theme="light"] .tag{background:#fff;color:var(--txt);border:1px solid var(--line)}
+:root[data-theme="light"] footer{background:var(--white);color:var(--mute)}
+:root[data-theme="light"] footer button.admin-login{background:transparent;color:var(--txt)}
+:root[data-theme="light"] .adm button:hover{border-color:var(--vio);color:var(--vio)}
+:root[data-theme="light"] #abar{background:var(--white);box-shadow:0 -8px 30px #0002}
+:root[data-theme="light"] #toast{background:#242226;color:#fff}
+footer button.admin-login{background-color:transparent}
 </style>
 </head>
 <body>
@@ -290,6 +308,9 @@ const supabaseClient=STORE_CONFIG.supabaseUrl&&STORE_CONFIG.supabaseAnonKey&&win
 const CATS=[['kicks','Кросівки'],['pant','Штани'],['hood','Худі та кофти'],['jack','Куртки'],['tee','Футболки'],['acc','Аксесуари']];
 const CL=Object.fromEntries(CATS);
 let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,st={cat:'all',q:'',sort:'new',sale:new URLSearchParams(location.search).get('sale')==='1',sel:{}};
+let theme='dark';
+try{if(localStorage.getItem('jw-theme')==='light')theme='light'}catch(error){console.warn('Theme preference could not be read:',error)}
+document.documentElement.dataset.theme=theme;
 let cart=[],cartStorageError=false,orderCache=[];
 const CART_KEY='jw-cart-v1';
 const $=s=>document.querySelector(s);
@@ -425,6 +446,7 @@ function shell(){
     <nav><a href="#catalog" data-view="catalog">Каталог</a><a href="#cart">Кошик</a><a href="#how">Як замовити</a><a href="#contacts">Контакти</a></nav>
     <a class="brand" href="#top" data-view="home" aria-label="Jaxero Wear — на початок"><img src="${LOGO}" alt=""><span>Jaxero Wear</span></a>
     <div class="header-actions">
+      <button class="btn ghost sm theme-toggle" type="button" data-a="theme-toggle" aria-label="${theme==='light'?'Увімкнути темну тему':'Увімкнути світлу тему'}" title="${theme==='light'?'Темна тема':'Світла тема'}">${theme==='light'?'☾':'☼'}</button>
       <a class="btn ghost sm cart-link" href="#cart" aria-label="Кошик">Кошик <span data-cart-count>0</span></a>
       <a class="btn sm manager-link" href="${esc(tgUrl('Привіт! Хочу зробити замовлення.'))}" target="_blank" rel="noopener"><span class="manager-full">Написати менеджеру</span><span class="manager-short">Менеджер</span></a>
     </div>
@@ -436,7 +458,6 @@ function shell(){
     </div>
     <div id="side"></div>
   </div></section>
-  <div class="src"><div class="wrap"><span>Викуп</span><span>Pinduoduo</span><span>Taobao</span><span>1688</span></div></div>
   <section class="blk" id="catalog"><div class="wrap">
     <h2>Каталог</h2>
     <div class="tools">
@@ -689,8 +710,8 @@ function checkout(){
   <label class="w">Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+380..." required></label>
   <label>Область / регіон<input name="region" autocomplete="address-level1" maxlength="120" required></label>
   <label>Місто<input name="city" autocomplete="address-level2" maxlength="120" required></label>
-  <label>Нова пошта<input name="delivery" maxlength="180" placeholder="Відділення або поштомат" required></label>
-  <label class="w">Коментар<textarea name="note" rows="3" maxlength="1000" placeholder="Зручний час для зв’язку тощо"></textarea></label>
+  <label>Нова пошта<input name="delivery" maxlength="180" placeholder="Відділення-поштомат (номер і місто)" required></label>
+  <label class="w">Коментар<textarea name="note" rows="3" maxlength="1000" placeholder="Уточнюйте свої параметри (вага та зріст)"></textarea></label>
   <label class="ck w"><input name="consent" type="checkbox" required> Погоджуюсь на використання моїх контактів лише для обробки цього замовлення.</label>
   ${supabaseClient?'':'<p class="w sub" style="margin:0;color:var(--hot)">Відправлення заявок стане доступним після підключення Supabase за інструкцією SETUP.md.</p>'}
   <div class="acts w"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button class="btn" id="checkout-submit"${supabaseClient&&canTransfer?'':' disabled'}>Надіслати заявку</button></div></form>`;
@@ -716,6 +737,7 @@ function renderOrders(rows){
       <p>${order.region?`${esc(order.region)} · `:''}${esc(order.city)} · Нова пошта: ${esc(order.delivery_details)}</p>
       ${order.note?`<p class="sub">Коментар: ${esc(order.note)}</p>`:''}
       <p><b>Оплата:</b> ${esc(paymentLabel(order))}${order.payment_notice_at?` · <span class="sub">клієнт повідомив про оплату ${esc(new Date(order.payment_notice_at).toLocaleString('uk-UA'))}</span>`:''}</p>
+      ${order.payment_receipt_url?`<p><b>Квитанція:</b> <a href="${esc(order.payment_receipt_url)}" target="_blank" rel="noopener">Переглянути квитанцію</a></p>`:order.payment_receipt_path?'<p class="sub">Квитанція прикріплена, але посилання не створилося. Оновіть список замовлень.</p>':''}
       <ul class="order-lines">${items.map(item=>`<li>${esc(item.name)}${item.size?` · ${esc(item.size)}`:''} × ${Number(item.quantity)||0} — ${fmt((Number(item.unit_price)||0)*(Number(item.quantity)||0))}</li>`).join('')}</ul>
       <p><b>Попередня сума: ${fmt(Number(order.subtotal)||0)}</b></p>
       <div class="order-tools"><label class="sub">Статус <select data-order-status="${esc(order.id)}" data-current="${esc(order.status)}">${Object.entries(ORDER_STATUS).map(([key,label])=>`<option value="${key}"${order.status===key?' selected':''}>${label}</option>`).join('')}</select></label>
@@ -731,7 +753,16 @@ async function openOrders(){
   try{
     const {data,error}=await supabaseClient.from('orders').select('*').order('created_at',{ascending:false}).limit(100);
     if(error)throw error;
-    renderOrders(data);
+    const ordersWithReceipts=await Promise.all(data.map(async order=>{
+      if(!order.payment_receipt_path)return order;
+      const {data:receipt,error:receiptError}=await supabaseClient.storage.from('payment-receipts').createSignedUrl(order.payment_receipt_path,900);
+      if(receiptError){
+        console.error(`Receipt link creation failed for order ${order.id}:`,receiptError);
+        return {...order,payment_receipt_error:true};
+      }
+      return {...order,payment_receipt_url:receipt.signedUrl};
+    }));
+    renderOrders(ordersWithReceipts);
   }catch(error){
     dialog.innerHTML='<div class="dialog-top"><h3>Замовлення</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div><p class="cart-empty" style="padding:22px">Не вдалося завантажити замовлення. Перевірте підключення й оновіть список.</p>';
     toast('Не вдалося завантажити замовлення.');
@@ -754,22 +785,44 @@ async function updateOrderStatus(id,status,select){
   }finally{select.disabled=false}
 }
 async function submitPaymentNotice(id,phone,button){
+  const fileInput=$('#payment-receipt');
+  const file=fileInput?.files?.[0];
+  const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'};
+  if(!file){toast('Додайте скриншот або квитанцію з банку.');fileInput?.focus();return}
+  const extension=Object.hasOwn(extensions,file.type)?extensions[file.type]:null;
+  if(!extension){toast('Додайте квитанцію у форматі JPG, PNG, WEBP або PDF.');return}
+  if(file.size<1||file.size>5242880){toast('Розмір квитанції має бути до 5 МБ.');return}
   button.disabled=true;
   try{
-    const {error}=await supabaseClient.rpc('submit_store_payment_notice',{p_order_id:id,p_phone:phone});
+    const receiptPath=`${id}/${crypto.randomUUID()}.${extension}`;
+    const {error:uploadError}=await supabaseClient.storage.from('payment-receipts').upload(receiptPath,file,{contentType:file.type,upsert:false});
+    if(uploadError)throw uploadError;
+    const {error}=await supabaseClient.rpc('submit_store_payment_notice',{p_order_id:id,p_phone:phone,p_receipt_path:receiptPath});
     if(error)throw error;
-    button.textContent='Повідомлення збережено';
+    button.textContent='Квитанцію надіслано';
+    fileInput.disabled=true;
     const order=orderCache.find(item=>String(item.id)===String(id));
-    if(order){order.payment_notice_at=new Date().toISOString();renderOrders(orderCache)}
-    toast('Повідомлення про оплату або передоплату збережено для адміністратора.');
+    if(order){order.payment_notice_at=new Date().toISOString();order.payment_receipt_path=receiptPath;renderOrders(orderCache)}
+    toast('Квитанцію про оплату надіслано адміністратору.');
   }catch(error){
-    console.error('Payment notice submission failed:',error);
+    console.error('Payment receipt submission failed:',error);
     button.disabled=false;
-    toast('Не вдалося зберегти повідомлення. Напишіть менеджеру в Telegram.');
+    toast('Не вдалося надіслати квитанцію. Перевірте з’єднання та оновлену схему Supabase.');
   }
 }
 const A={
   open:id=>openPd(byId(id)),
+  'theme-toggle':()=>{
+    theme=theme==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=theme;
+    try{localStorage.setItem('jw-theme',theme)}catch(error){console.error('Theme preference could not be saved:',error)}
+    const button=$('[data-a="theme-toggle"]');
+    if(button){
+      button.textContent=theme==='light'?'☾':'☼';
+      button.setAttribute('aria-label',theme==='light'?'Увімкнути темну тему':'Увімкнути світлу тему');
+      button.title=theme==='light'?'Темна тема':'Світла тема';
+    }
+  },
   'photo-prev':id=>{const images=photos(byId(id));galleryIndex=(galleryIndex-1+images.length)%images.length;openPd(byId(id))},
   'photo-next':id=>{const images=photos(byId(id));galleryIndex=(galleryIndex+1)%images.length;openPd(byId(id))},
   'photo-remove':(id,t)=>{cur.images.splice(Number(t.dataset.index),1);cur.img=cur.images[0]||'';renderEditorPhotos()},
@@ -921,11 +974,12 @@ document.addEventListener('submit',async e=>{
     const managerLink=`<a class="btn ghost" href="${esc(tgUrl(orderMessage))}" target="_blank" rel="noopener">Написати менеджеру в Telegram</a>`;
     const bankDetails=`<p>Банк: Альянс</p>${D.cfg.bankRecipient?`<p>Отримувач: <b>${esc(D.cfg.bankRecipient)}</b></p>`:''}${D.cfg.bankIban?`<p>IBAN: <code>${esc(D.cfg.bankIban)}</code></p>`:''}${D.cfg.bankCard?`<p>Картка: <code>${esc(D.cfg.bankCard)}</code></p>`:''}`;
     const transferComment='<p>У коментарі або призначенні переказу нічого вказувати не потрібно.</p>';
+    const receiptField='<label class="payment-receipt">Квитанція з банку (JPG, PNG, WEBP або PDF, до 5 МБ)<input id="payment-receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><p class="sub">Не надсилайте CVV, PIN, паролі або коди підтвердження.</p>';
     const paymentInstructions=v.paymentMethod==='cod'
-      ?`<h3>Накладений платіж Новою поштою</h3><p>Передоплата за замовлення: <b>${fmt(COD_DEPOSIT)}</b> переказом на реквізити нижче. Решта за товари: <b>${orderSubtotal===null?'уточнюється':fmt(Math.max(0,orderSubtotal-COD_DEPOSIT))}</b> — при отриманні. Доставка та комісія перевізника оплачуються окремо.</p>${bankDetails}${transferComment}<button class="btn" type="button" data-a="payment-notice" data-id="${esc(orderId)}" data-phone="${esc(v.phone.trim())}">Я оплатив передоплату 150 грн</button><p class="sub">Кнопка збереже повідомлення про передоплату; її фактичне надходження перевіряє адміністратор.</p>`
+      ?`<h3>Накладений платіж Новою поштою</h3><p>Передоплата за замовлення: <b>${fmt(COD_DEPOSIT)}</b> переказом на реквізити нижче. Решта за товари: <b>${orderSubtotal===null?'уточнюється':fmt(Math.max(0,orderSubtotal-COD_DEPOSIT))}</b> — при отриманні. Доставка та комісія перевізника оплачуються окремо.</p>${bankDetails}${transferComment}${receiptField}<button class="btn" type="button" data-a="payment-notice" data-id="${esc(orderId)}" data-phone="${esc(v.phone.trim())}">Я оплатив передоплату 150 грн</button><p class="sub">Кнопка збереже повідомлення про передоплату; її фактичне надходження перевіряє адміністратор.</p>`
       :orderSubtotal===null
         ?'<p class="sub">Заявка збережена, але точну суму не вдалося перевірити. Дочекайтеся підтвердження менеджера перед переказом.</p>'
-        :`<h3>Оплата переказом</h3><p>До сплати за товари: <b>${fmt(orderSubtotal)}</b>. Доставку Новою поштою оплачують окремо.</p>${bankDetails}${transferComment}<button class="btn" type="button" data-a="payment-notice" data-id="${esc(orderId)}" data-phone="${esc(v.phone.trim())}">Я оплатив</button><p class="sub">Кнопка збереже повідомлення; фактичне зарахування перевіряє адміністратор.</p>`;
+        :`<h3>Оплата переказом</h3><p>До сплати за товари: <b>${fmt(orderSubtotal)}</b>. Доставку Новою поштою оплачують окремо.</p>${bankDetails}${transferComment}${receiptField}<button class="btn" type="button" data-a="payment-notice" data-id="${esc(orderId)}" data-phone="${esc(v.phone.trim())}">Я оплатив</button><p class="sub">Кнопка збереже повідомлення; фактичне зарахування перевіряє адміністратор.</p>`;
     $('#cd').innerHTML=`<div class="order-list"><h3>Замовлення створене</h3><p class="sub">Номер замовлення: <code>${esc(orderId)}</code></p>${paymentInstructions}<div class="acts"><button type="button" class="btn ghost" data-a="close">Закрити</button>${managerLink}</div></div>`;
     toast('Замовлення збережено.');
   }else if(f.id==='ef'){
