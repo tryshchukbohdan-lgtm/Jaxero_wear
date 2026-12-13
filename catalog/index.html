@@ -98,8 +98,8 @@ footer .wrap{display:flex;gap:16px 30px;flex-wrap:wrap;align-items:center}
 footer img{width:40px;height:40px;border-radius:50%}
 footer .sp{margin-left:auto}
 footer a{text-decoration:none}footer a:hover{color:var(--txt)}
-footer a.admin-login{color:var(--ink)!important;text-decoration:none}
-footer a.admin-login:hover,footer a.admin-login:focus-visible{color:var(--ink)!important}
+footer button.admin-login{min-height:38px;margin-left:auto;padding:8px 12px;border:1px solid var(--line);border-radius:3px;background:transparent;color:var(--txt);font-size:13px;font-weight:600}
+footer button.admin-login:hover,footer button.admin-login:focus-visible{border-color:var(--vio2);background:var(--vio);color:#fff}
 dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:0;width:min(94vw,760px);max-height:92vh}
 dialog::backdrop{background:#000b}
 .pd{display:grid;grid-template-columns:1fr 1fr}
@@ -278,6 +278,12 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
 </head>
 <body class="catalog-page">
 <div id="app"></div>
+<script>
+const catalogUrl=new URL('../',location.href);
+catalogUrl.search=new URLSearchParams(location.search);
+catalogUrl.searchParams.set('view','catalog');
+location.replace(catalogUrl);
+</script>
 <script src="../store-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="application/json" id="data">{"cfg":{"tg":"trboh9an","channel":"https://t.me/+Qbi4S80QQuI2ZWNi"},"products":[{"id":6,"name":"Raf Simons Antei","cat":"kicks","kind":"rep","price":4200,"disc":15,"sizes":["40","41","42","43","44","45"],"desc":"Розмірну сітку та фото з різних ракурсів надішле менеджер.","img":"","isNew":true,"hidden":false},{"id":5,"name":"Off-White Out Of Office","cat":"kicks","kind":"orig","price":15800,"disc":0,"sizes":["41","42","43","44"],"desc":"Перед відправкою надсилаємо фото й підтвердження перевірки.","img":"","isNew":false,"hidden":false},{"id":4,"name":"Худі оверсайз, чорне","cat":"hood","kind":"rep","price":1900,"disc":20,"sizes":["S","M","L","XL"],"desc":"Щільний футер з начосом, вільний крій.","img":"","isNew":false,"hidden":false},{"id":3,"name":"Карго-штани, графіт","cat":"pant","kind":"rep","price":1600,"disc":0,"sizes":["S","M","L","XL"],"desc":"Ріпстоп, великі кишені, манжети на шнурі.","img":"","isNew":false,"hidden":false},{"id":2,"name":"Футболка boxy, чорна","cat":"tee","kind":"rep","price":700,"disc":10,"sizes":["S","M","L","XL"],"desc":"Бавовна 260 г/м², укорочений крій.","img":"","isNew":false,"hidden":false},{"id":1,"name":"Сумка через плече","cat":"acc","kind":"rep","price":950,"disc":0,"sizes":[],"desc":"Нейлон, водовідштовхувальна тканина, регульований ремінь.","img":"","isNew":false,"hidden":false}]}</script>
@@ -458,7 +464,7 @@ function shell(){
     <span>Jaxero Wear · кросівки та одяг</span>
     <a href="${esc(D.cfg.channel)}" target="_blank" rel="noopener">Telegram</a>
     <a href="${esc(tgUrl('Привіт!'))}" target="_blank" rel="noopener">Менеджер</a>
-    ${admin?'<a class="sp admin-login" href="#" data-a="set">Налаштування магазину</a>':'<a class="sp admin-login" href="#" data-a="login">Вхід адміністратора</a>'}
+    ${admin?'<button type="button" class="admin-login" data-a="set">Адмінка: налаштування</button>':'<button type="button" class="admin-login" data-a="login">Вхід для адміністратора</button>'}
   </div></footer>
   ${admin?`<div id="abar"><div class="wrap"><span class="st" id="ast"></span><button class="btn ghost sm" data-a="orders">Замовлення<span id="order-new-count"></span></button><button class="btn ghost sm" data-a="add">+ Додати товар</button><button class="btn ghost sm" data-a="set">Налаштування</button><button class="btn sm" data-a="logout">Вийти</button></div></div>`:''}
   <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><dialog id="buyer-orders"></dialog><div id="toast" role="status"></div>`;

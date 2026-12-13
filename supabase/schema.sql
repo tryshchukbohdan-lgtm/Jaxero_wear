@@ -30,8 +30,16 @@ create table if not exists public.store_settings (
   id text primary key check (id = 'main'),
   manager_telegram text not null default 'trboh9an',
   store_telegram text not null default 'https://t.me/+4taP5pQla_w2ZDY6',
+  bank_transfer_recipient text not null default '',
+  bank_transfer_iban text not null default '',
+  bank_transfer_card text not null default '',
   updated_at timestamptz not null default now()
 );
+
+alter table public.store_settings
+  add column if not exists bank_transfer_recipient text not null default '',
+  add column if not exists bank_transfer_iban text not null default '',
+  add column if not exists bank_transfer_card text not null default '';
 
 create or replace function public.is_store_admin()
 returns boolean
@@ -190,6 +198,9 @@ create table if not exists public.orders (
   consented_at timestamptz not null default now(),
   items jsonb not null check (jsonb_typeof(items) = 'array'),
   subtotal bigint not null check (subtotal >= 0),
+  payment_method text not null default 'bank_transfer'
+    check (payment_method in ('bank_transfer', 'cod')),
+  payment_notice_at timestamptz,
   status text not null default 'new' check (status in ('new', 'confirmed', 'cancelled', 'completed')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -198,6 +209,11 @@ create table if not exists public.orders (
 alter table public.orders
   add column if not exists region text not null default ''
   check (char_length(region) between 0 and 120);
+
+alter table public.orders
+  add column if not exists payment_method text not null default 'bank_transfer'
+    check (payment_method in ('bank_transfer', 'cod')),
+  add column if not exists payment_notice_at timestamptz;
 
 drop function if exists public.submit_store_order(text, text, text, text, text, text, jsonb, boolean);
 
@@ -209,7 +225,8 @@ create or replace function public.submit_store_order(
   p_delivery text,
   p_note text,
   p_items jsonb,
-  p_consent boolean
+  p_consent boolean,
+  p_payment_method text
 )
 returns uuid
 language plpgsql
@@ -248,6 +265,9 @@ begin
   end if;
   if p_consent is distinct from true then
     raise exception using errcode = '22023', message = 'Personal data consent is required';
+  end if;
+  if p_payment_method is null or p_payment_method not in ('bank_transfer', 'cod') then
+    raise exception using errcode = '22023', message = 'Invalid payment method';
   end if;
   if p_items is null or jsonb_typeof(p_items) <> 'array' then
     raise exception using errcode = '22023', message = 'Invalid order items';
@@ -300,10 +320,10 @@ begin
   end loop;
 
   insert into public.orders (
-    customer_name, phone, region, city, delivery_details, note, consented_at, items, subtotal
+    customer_name, phone, region, city, delivery_details, note, consented_at, items, subtotal, payment_method
   ) values (
     btrim(p_customer_name), btrim(p_phone), btrim(p_region), btrim(p_city), btrim(p_delivery),
-    btrim(coalesce(p_note, '')), now(), v_items, v_subtotal
+    btrim(coalesce(p_note, '')), now(), v_items, v_subtotal, p_payment_method
   )
   returning id into v_order_id;
 
@@ -320,8 +340,8 @@ alter table public.orders enable row level security;
 revoke all on public.orders from anon, authenticated;
 grant select, update (status) on public.orders to authenticated;
 
-revoke all on function public.submit_store_order(text, text, text, text, text, text, jsonb, boolean) from public;
-grant execute on function public.submit_store_order(text, text, text, text, text, text, jsonb, boolean) to anon, authenticated;
+revoke all on function public.submit_store_order(text, text, text, text, text, text, jsonb, boolean, text) from public;
+grant execute on function public.submit_store_order(text, text, text, text, text, text, jsonb, boolean, text) to anon, authenticated;
 
 drop policy if exists "admins read orders" on public.orders;
 create policy "admins read orders"
@@ -382,6 +402,43 @@ $$;
 revoke all on function public.lookup_store_order(uuid, text) from public;
 revoke all on function public.lookup_store_order(uuid, text) from anon, authenticated;
 grant execute on function public.lookup_store_order(uuid, text) to anon, authenticated;
+
+create or replace function public.submit_store_payment_notice(p_order_id uuid, p_phone text)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_phone text := regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g');
+begin
+  if v_phone ~ '^0[0-9]{9}$' then
+    v_phone := '380' || substr(v_phone, 2);
+  end if;
+  if v_phone !~ '^[1-9][0-9]{7,14}$' then
+    raise exception using errcode = '22023', message = 'Invalid phone number';
+  end if;
+
+  update public.orders
+  set payment_notice_at = coalesce(payment_notice_at, now())
+  where id = p_order_id
+    and payment_method = 'bank_transfer'
+    and status <> 'cancelled'
+    and case
+      when regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g') ~ '^0[0-9]{9}$'
+        then '380' || substr(regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g'), 2)
+      else regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g')
+    end = v_phone;
+
+  if not found then
+    raise exception using errcode = '22023', message = 'Order was not found';
+  end if;
+  return true;
+end;
+$$;
+
+revoke all on function public.submit_store_payment_notice(uuid, text) from public;
+grant execute on function public.submit_store_payment_notice(uuid, text) to anon, authenticated;
 
 drop policy if exists "admins update orders" on public.orders;
 create policy "admins update orders"
