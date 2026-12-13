@@ -275,20 +275,30 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
   .announce{font-size:9px;padding:0 8px;text-align:center}
   .hero #side{margin-top:36px}
 }
-:root[data-theme="light"]{--paper:#f6f5f7;--white:#fff;--ink:#fff;--panel:#fff;--line:#dedbe1;--txt:#242226;--mute:#69656e;--vio:#8f263b;--vio2:#b83d55;--hot:#ad3045;color-scheme:light}
-:root[data-theme="light"] body{background:var(--paper);background-image:none;color:var(--txt)}
-:root[data-theme="light"] body::before,:root[data-theme="light"] header{background:#fff}
-:root[data-theme="light"] header{background:#fffffff0;border-color:var(--line)}
-:root[data-theme="light"] .salebox,:root[data-theme="light"] .card,:root[data-theme="light"] .facts div,:root[data-theme="light"] dialog{background:var(--white);color:var(--txt)}
-:root[data-theme="light"] .src{background:var(--white)}
-:root[data-theme="light"] .ph{background:linear-gradient(145deg,#efedf1,#faf9fb)}
-:root[data-theme="light"] .cart-thumb,:root[data-theme="light"] .sl .th{background:#efedf1}
-:root[data-theme="light"] .tag{background:#fff;color:var(--txt);border:1px solid var(--line)}
-:root[data-theme="light"] footer{background:var(--white);color:var(--mute)}
+:root[data-theme="light"]{--paper:#f1ebe4;--white:#fcf9f5;--ink:#fcf9f5;--panel:#f8f3ed;--line:#ded2c8;--txt:#302825;--mute:#756963;--vio:#7d2c41;--vio2:#a5465a;--hot:#a63448;color-scheme:light}
+:root[data-theme="light"] body{background:var(--paper);background-image:radial-gradient(ellipse at 9% 16%,rgba(125,44,65,.09),transparent 36%),radial-gradient(ellipse at 91% 56%,rgba(148,111,82,.08),transparent 38%),linear-gradient(180deg,#f7f2ec 0%,#eee6de 100%);color:var(--txt)}
+:root[data-theme="light"] body::before{background:var(--paper)}
+:root[data-theme="light"] header{background:#f8f3edf0;border-color:var(--line);box-shadow:0 6px 24px rgba(49,33,25,.08)}
+:root[data-theme="light"] .hero-banner{width:calc(100% - 48px);max-width:1480px;margin:18px auto 0;border-radius:4px;background:#d9c9bb;box-shadow:0 22px 50px rgba(49,33,25,.2)}
+:root[data-theme="light"] .hero-banner img{filter:saturate(.86) brightness(1.06);transition:filter .25s}
+:root[data-theme="light"] .hero-banner::after{background:linear-gradient(180deg,rgba(41,31,28,.02),rgba(41,31,28,.42))}
+:root[data-theme="light"] .hero-copy .btn{background:var(--vio);color:#fff;box-shadow:0 8px 24px rgba(45,24,28,.24)}
+:root[data-theme="light"] .hero-copy .btn:hover{background:var(--vio2);color:#fff}
+:root[data-theme="light"] section.blk{background:rgba(252,249,245,.56);border-block:1px solid rgba(116,83,65,.1)}
+:root[data-theme="light"] .salebox,:root[data-theme="light"] .card,:root[data-theme="light"] .facts div,:root[data-theme="light"] dialog,:root[data-theme="light"] .cart-row,:root[data-theme="light"] .cart-summary,:root[data-theme="light"] .order-card{background:var(--white);color:var(--txt);border-color:var(--line);box-shadow:0 8px 24px rgba(49,33,25,.055)}
+:root[data-theme="light"] .card{border-radius:8px}
+:root[data-theme="light"] .card:hover{border-color:var(--vio2);box-shadow:0 12px 30px rgba(49,33,25,.11)}
+:root[data-theme="light"] .ph{background:linear-gradient(145deg,#e9e0d8,#f8f3ed)}
+:root[data-theme="light"] .cart-thumb,:root[data-theme="light"] .sl .th{background:#eee5dc}
+:root[data-theme="light"] .tag{background:#fcf9f5;color:var(--txt);border:1px solid var(--line)}
+:root[data-theme="light"] .chip[aria-pressed=true],:root[data-theme="light"] .sz button[aria-pressed=true]{background:var(--vio);border-color:var(--vio);color:#fff}
+:root[data-theme="light"] .adm input{background:#fffdf9;color:var(--txt)}
+:root[data-theme="light"] footer{background:rgba(252,249,245,.9);color:var(--mute);border-top:1px solid var(--line)}
 :root[data-theme="light"] footer button.admin-login{background:transparent;color:var(--txt)}
 :root[data-theme="light"] .adm button:hover{border-color:var(--vio);color:var(--vio)}
-:root[data-theme="light"] #abar{background:var(--white);box-shadow:0 -8px 30px #0002}
-:root[data-theme="light"] #toast{background:#242226;color:#fff}
+:root[data-theme="light"] #abar{background:var(--white);box-shadow:0 -8px 30px rgba(49,33,25,.14)}
+:root[data-theme="light"] #abar .st{color:var(--vio)}
+:root[data-theme="light"] #toast{background:#302825;color:#fff}
 footer button.admin-login{background-color:transparent}
 </style>
 </head>
