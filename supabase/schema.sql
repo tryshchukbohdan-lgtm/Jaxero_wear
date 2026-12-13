@@ -5,7 +5,7 @@ create table if not exists public.store_admins (
 create table if not exists public.products (
   id uuid primary key default gen_random_uuid(),
   name text not null,
-  category text not null check (category in ('kicks', 'hood', 'jack', 'pant', 'tee', 'acc')),
+  category text not null check (category in ('kicks', 'hood', 'cardigan', 'jack', 'pant', 'shorts', 'tee', 'belt', 'hat', 'glove', 'acc')),
   kind text not null check (kind in ('orig', 'rep')),
   price integer not null check (price > 0),
   discount smallint not null default 0 check (discount between 0 and 90),
@@ -18,6 +18,17 @@ create table if not exists public.products (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.products
+  drop constraint if exists products_category_check;
+
+alter table public.products
+  add constraint products_category_check
+  check (category in ('kicks', 'hood', 'cardigan', 'jack', 'pant', 'shorts', 'tee', 'belt', 'hat', 'glove', 'acc'));
+
+update public.products set category = 'belt' where category = 'acc' and name ~* '(ремін|belt)';
+update public.products set category = 'hat' where category = 'acc' and name ~* '(шапк|beanie|hat)';
+update public.products set category = 'glove' where category = 'acc' and name ~* '(рукавич|glove)';
 
 alter table public.products
   add column if not exists image_urls text[] not null default '{}';
@@ -33,8 +44,8 @@ create table if not exists public.store_settings (
   bank_transfer_recipient text not null default '',
   bank_transfer_iban text not null default '',
   bank_transfer_card text not null default '',
-  site_theme text not null default 'dark'
-    check (site_theme in ('dark', 'light', 'new-year', 'christmas', 'halloween', 'valentines', 'easter', 'summer', 'autumn', 'ukrainian')),
+  site_theme text not null default 'dark',
+  theme_effects jsonb not null default '{"snow":false,"santa":false,"pumpkin":false,"motion":true,"intensity":45}'::jsonb,
   updated_at timestamptz not null default now()
 );
 
@@ -42,8 +53,34 @@ alter table public.store_settings
   add column if not exists bank_transfer_recipient text not null default '',
   add column if not exists bank_transfer_iban text not null default '',
   add column if not exists bank_transfer_card text not null default '',
-  add column if not exists site_theme text not null default 'dark'
-    check (site_theme in ('dark', 'light', 'new-year', 'christmas', 'halloween', 'valentines', 'easter', 'summer', 'autumn', 'ukrainian'));
+  add column if not exists site_theme text not null default 'dark',
+  add column if not exists theme_effects jsonb not null default '{"snow":false,"santa":false,"pumpkin":false,"motion":true,"intensity":45}'::jsonb;
+
+update public.store_settings
+set theme_effects = jsonb_set(theme_effects, '{pumpkin}', to_jsonb(site_theme = 'halloween'), true)
+where not (theme_effects ? 'pumpkin');
+
+alter table public.store_settings
+  drop constraint if exists store_settings_site_theme_check;
+
+alter table public.store_settings
+  add constraint store_settings_site_theme_check
+  check (site_theme in ('dark', 'classic', 'light', 'new-year', 'christmas', 'winter-magic', 'cyber-night', 'promo-drop', 'halloween', 'valentines', 'easter', 'summer', 'autumn', 'ukrainian'));
+
+alter table public.store_settings
+  drop constraint if exists store_settings_theme_effects_check;
+
+alter table public.store_settings
+  add constraint store_settings_theme_effects_check check (
+    jsonb_typeof(theme_effects) = 'object'
+    and theme_effects ?& array['snow', 'santa', 'pumpkin', 'motion', 'intensity']
+    and jsonb_typeof(theme_effects->'snow') = 'boolean'
+    and jsonb_typeof(theme_effects->'santa') = 'boolean'
+    and jsonb_typeof(theme_effects->'pumpkin') = 'boolean'
+    and jsonb_typeof(theme_effects->'motion') = 'boolean'
+    and jsonb_typeof(theme_effects->'intensity') = 'number'
+    and (theme_effects->>'intensity')::numeric between 0 and 100
+  );
 
 do $$
 begin
