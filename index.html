@@ -170,7 +170,7 @@ nav{gap:26px;font-size:13px;color:var(--mute)}nav a:hover{color:var(--txt)}
 .btn.ghost{background:transparent;border-color:#555158;color:var(--txt)}.btn.ghost:hover{border-color:var(--vio2);background:var(--vio);color:#fff}
 .btn.sm{padding:9px 14px;font-size:12px;border-radius:3px}
 .hero{padding:0 0 58px}.hero .wrap{display:block;max-width:none;padding:0}
-.hero-banner{width:100%;height:clamp(260px,38vw,520px);overflow:hidden;background:#09090b}
+.hero-banner{width:min(100%,1344px,160vh);height:auto;aspect-ratio:16/9;margin:0 auto;overflow:hidden;background:#09090b}
 .hero-banner img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 52%}
 .hero-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.38))}
 .hero-banner{position:relative}
@@ -179,6 +179,26 @@ nav{gap:26px;font-size:13px;color:var(--mute)}nav a:hover{color:var(--txt)}
 .hero-copy .btn{margin-top:24px;border:0;border-radius:999px;background:#fff;color:#111;padding:14px 28px}
 .hero-copy .btn:hover{background:#eee;color:#111}
 .hero #side{max-width:1200px;margin:56px auto 0;padding:0 28px}
+.home-highlights{display:grid;gap:20px}
+.home-highlight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.home-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}
+.home-section-heading h2{margin:0;font-size:21px}
+.home-section-heading p{margin:4px 0 0;color:var(--mute);font-size:12px}
+.home-section-heading button{flex:none;padding:7px 10px;border:1px solid var(--line);border-radius:3px;background:transparent;color:var(--txt);font-size:12px}
+.home-section-heading button:hover{border-color:var(--vio2)}
+.sl.home-product{border-top:1px solid var(--line);cursor:pointer}
+.sl.home-product .t small{display:block;margin-top:3px;color:var(--mute);font-size:11px;font-weight:400}
+.sl.home-product .p{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.home-empty{padding:12px 0;color:var(--mute);font-size:13px}
+.home-category-block{padding:22px 24px;background:var(--white);border:1px solid var(--line)}
+.home-category-block h2{margin:0 0 14px;font-size:21px}
+.home-category-list{display:flex;flex-wrap:wrap;gap:8px}
+.home-category-list button{min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--txt);font-size:12px}
+.home-category-list button:hover{border-color:var(--vio2);background:var(--panel)}
+.home-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.home-benefit{padding:16px;background:var(--white)}
+.home-benefit b{display:block;margin-bottom:4px;font-size:13px}
+.home-benefit span{color:var(--mute);font-size:12px}
 .hero h1{font-family:Manrope,sans-serif;font-size:clamp(42px,6.1vw,76px);max-width:11ch;letter-spacing:-.065em}
 .hero p{color:var(--mute);max-width:47ch;margin:20px 0 26px;font-size:15px}
 .hero .row{gap:10px}
@@ -232,7 +252,7 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
 @keyframes logoSpin{0%,14%{transform:rotateY(0deg)}70%,100%{transform:rotateY(360deg)}}
 @keyframes logoFlight{0%,14%{opacity:0;transform:scale(.72)}20%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translate(-43vw,-43vh) scale(.15)}}
 @media(prefers-reduced-motion:reduce){#sp .sp-flight,#sp .sp-flight img{animation:none}*,*::before,*::after{transition:none!important}}
-@media(max-width:820px){.hero-banner{aspect-ratio:16/7}}
+@media(max-width:820px){.hero-banner{width:100%;max-width:none;aspect-ratio:16/7}}
 .cart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
 .cart-head h2{margin-bottom:8px}
 .cart-list{display:grid;gap:12px}
@@ -279,6 +299,8 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
   .announce{font-size:9px;padding:0 8px;text-align:center}
   .hero #side{margin-top:36px}
 }
+@media(max-width:700px){.home-highlight-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.hero #side{padding-inline:18px}.home-category-block{padding:18px}.home-benefits{grid-template-columns:1fr}}
 :root[data-theme="dark"]{--page-gradient:radial-gradient(ellipse at 85% 22%,#28151b 0,transparent 42%);color-scheme:dark}
 :root[data-theme="light"]{--paper:#f1ebe4;--white:#fcf9f5;--ink:#fcf9f5;--panel:#f8f3ed;--line:#ded2c8;--txt:#302825;--mute:#756963;--vio:#7d2c41;--vio2:#a5465a;--hot:#a63448;--page-gradient:radial-gradient(ellipse at 9% 16%,rgba(125,44,65,.09),transparent 36%),radial-gradient(ellipse at 91% 56%,rgba(148,111,82,.08),transparent 38%),linear-gradient(180deg,#f7f2ec 0%,#eee6de 100%);color-scheme:light}
 :root[data-theme="new-year"]{--paper:#0e1b2b;--white:#17283b;--ink:#17283b;--panel:#1a2e45;--line:#354c63;--txt:#f5f5ee;--mute:#b4c1cd;--vio:#648fa5;--vio2:#e2c36e;--hot:#c85e70;--page-gradient:radial-gradient(ellipse at 18% 12%,rgba(129,183,204,.18),transparent 35%),radial-gradient(ellipse at 88% 40%,rgba(226,195,110,.12),transparent 30%);color-scheme:dark}
@@ -359,6 +381,41 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
 :root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce){.theme-sleigh{display:none!important}:root[data-theme="winter-magic"] header::after,:root[data-theme="promo-drop"] .pill{animation:none}}
 @media(max-width:600px){.theme-preview{grid-template-columns:1fr auto}.theme-preview .btn{grid-column:1/-1}.theme-effects-controls{grid-template-columns:1fr}.category-tabs{margin-inline:-2px}}
+.mobile-menu-toggle{display:none}
+.mobile-drawer{position:fixed;inset:0 auto 0 0;margin:0;width:min(86vw,350px);max-width:350px;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:0 16px 16px 0;overscroll-behavior:contain}
+.mobile-drawer[open]{display:flex;flex-direction:column;gap:20px}
+.mobile-drawer::backdrop{background:rgba(0,0,0,.62)}
+.mobile-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mobile-drawer-head h2{margin:0;font-size:22px}
+.mobile-drawer-close{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--txt);font-size:26px;line-height:1}
+.mobile-drawer-nav{display:flex;flex-direction:column;gap:6px}
+.mobile-drawer-nav a{display:flex;align-items:center;min-height:48px;padding:0 12px;border:1px solid transparent;border-radius:10px;color:var(--txt);font-size:16px;text-decoration:none}
+.mobile-drawer-nav a:hover,.mobile-drawer-nav a:focus-visible{border-color:var(--line);background:var(--panel)}
+@keyframes mobile-drawer-in{from{opacity:.7;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:820px){
+  header .wrap{grid-template-columns:44px minmax(0,1fr) max-content;gap:8px;height:64px}
+  .mobile-menu-toggle{display:grid;place-items:center;grid-column:1;grid-row:1;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--txt)}
+  .mobile-menu-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  header nav{display:none}
+  header .brand{grid-column:2;min-width:0;justify-self:center}
+  .header-actions{grid-column:3;gap:4px;min-width:0}
+  .header-actions .theme-toggle{width:44px;height:44px;min-width:44px;padding:0!important}
+  .header-actions .cart-link{position:relative;display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;gap:0;padding:0!important}
+  .cart-link .cart-label{display:none}
+  .cart-link::before{content:"🛒";font-size:17px}
+  .cart-link [data-cart-count]{position:absolute;top:-2px;right:-2px;min-width:17px;padding:1px 4px;border-radius:999px;background:var(--hot);color:#fff;font-size:10px;line-height:1.3;text-align:center}
+  .header-actions .manager-link{display:inline-flex!important;min-height:44px;padding:8px 10px!important;white-space:nowrap}
+  .manager-full{display:none!important}
+  .manager-short{display:inline!important}
+  .mobile-drawer[open]{animation:mobile-drawer-in .2s ease-out}
+}
+@media(max-width:400px){.brand span{display:none}}
+@media(prefers-reduced-motion:reduce){.mobile-drawer[open]{animation:none}}
+:root[data-theme] .header-actions .manager-link,
+:root[data-theme] .header-actions .manager-link:visited,
+:root[data-theme] .header-actions .manager-link:hover,
+:root[data-theme] .header-actions .manager-link:active,
+:root[data-theme] .header-actions .manager-link:focus-visible{background:#6d3db8;border:1px solid #6d3db8;color:#fff;box-shadow:none;transform:none}
 footer button.admin-login{position:absolute!important;width:1px;height:1px;min-height:0!important;max-height:1px;margin:-1px!important;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0!important}
 footer button.admin-login:focus-visible{position:static!important;width:auto;height:auto;min-height:38px!important;max-height:none;margin-left:auto!important;padding:8px 12px!important;overflow:visible;clip-path:none;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--txt)!important}
 </style>
@@ -604,17 +661,42 @@ function setCatalogView(open,updateHistory=true,scroll=true){
       else window.scrollTo({top:0,behavior:'smooth'});
     });
 }
+function setMobileMenuExpanded(expanded){
+  const toggle=$('#mobile-menu-toggle');
+  if(!toggle)return;
+  toggle.setAttribute('aria-expanded',String(expanded));
+  toggle.setAttribute('aria-label',expanded?'Закрити меню':'Відкрити меню');
+}
+function openMobileMenu(){
+  const menu=$('#mobile-menu');
+  if(menu&&!menu.open){menu.showModal();setMobileMenuExpanded(true)}
+}
+function closeMobileMenu(){
+  const menu=$('#mobile-menu');
+  if(menu?.open)menu.close();
+  setMobileMenuExpanded(false);
+}
 function shell(){
   $('#app').innerHTML=`
   <header><div class="wrap">
-    <nav><a href="#catalog" data-view="catalog">Каталог</a><a href="#cart">Кошик</a><a href="#how">Як замовити</a><a href="#contacts">Контакти</a></nav>
+    <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" data-a="menu-open" aria-label="Відкрити меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+    <nav aria-label="Головна навігація"><a href="#catalog" data-view="catalog">Каталог</a><a href="#cart">Кошик</a><a href="#how">Як замовити</a><a href="#contacts">Контакти</a></nav>
     <a class="brand" href="#top" data-view="home" aria-label="Jaxero Wear — на початок"><img src="${LOGO}" alt=""><span>Jaxero Wear</span></a>
     <div class="header-actions">
       ${themeToggleMarkup()}
-      <a class="btn ghost sm cart-link" href="#cart" aria-label="Кошик">Кошик <span data-cart-count>0</span></a>
+      <a class="btn ghost sm cart-link" href="#cart" aria-label="Кошик"><span class="cart-label">Кошик</span><span data-cart-count>0</span></a>
       <a class="btn sm manager-link" href="${esc(tgUrl('Привіт! Хочу зробити замовлення.'))}" target="_blank" rel="noopener"><span class="manager-full">Написати менеджеру</span><span class="manager-short">Менеджер</span></a>
     </div>
   </div></header>
+  <dialog id="mobile-menu" class="mobile-drawer" aria-labelledby="mobile-menu-title">
+    <div class="mobile-drawer-head"><h2 id="mobile-menu-title">Меню</h2><button class="mobile-drawer-close" type="button" data-a="close" aria-label="Закрити меню">×</button></div>
+    <nav class="mobile-drawer-nav" aria-label="Мобільна навігація">
+      <a href="#catalog" data-view="catalog" data-drawer-link>Каталог</a>
+      <a href="#cart" data-drawer-link>Кошик</a>
+      <a href="#how" data-drawer-link>Як замовити</a>
+      <a href="#contacts" data-drawer-link>Контакти</a>
+    </nav>
+  </dialog>
   <section class="hero" id="top"><div class="wrap">
     <div class="hero-banner">
       <img src="1.jpg" alt="Jaxero Wear">
@@ -647,9 +729,9 @@ function shell(){
     <h2>Як замовити</h2>
     <ol class="steps">
       <li><b>Обираєте річ</b><span>Додаєте товар і потрібний розмір у кошик.</span></li>
-      <li><b>Залишаєте заявку</b><span>Вказуєте контакт і дані для доставки.</span></li>
-      <li><b>Менеджер підтверджує</b><span>Уточнює наявність, фінальну ціну та доставку.</span></li>
-      <li><b>Фото перед відправкою</b><span>Ви бачите товар до відправки. Далі — доставка до вас.</span></li>
+      <li><b>Оформляєте замовлення</b><span>Вказуєте контакти, спосіб доставки та потрібні дані й підтверджуєте заявку.</span></li>
+      <li><b>Менеджер підтверджує</b><span>Уточнює наявність, остаточну суму й деталі доставки.</span></li>
+      <li><b>Менеджер відправляє замовлення</b><span>Після узгодження деталей передає посилку перевізнику та надсилає номер ТТН.</span></li>
     </ol>
   </div></section>
   <footer id="contacts"><div class="wrap">
@@ -661,12 +743,44 @@ function shell(){
   </div></footer>
   ${admin?`<div id="abar"><div class="wrap"><span class="st" id="ast"></span><button class="btn ghost sm" data-a="orders">Замовлення<span id="order-new-count"></span></button><button class="btn ghost sm" data-a="add">+ Додати товар</button><button class="btn ghost sm" data-a="set">Налаштування</button><button class="btn sm" data-a="logout">Вийти</button></div></div>`:''}
   <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><dialog id="buyer-orders"></dialog><div id="toast" role="status"></div>`;
+  const mobileMenu=$('#mobile-menu');
+  mobileMenu.addEventListener('close',()=>setMobileMenuExpanded(false));
+  mobileMenu.addEventListener('click',event=>{
+    if(event.target.closest('[data-drawer-link]'))closeMobileMenu();
+  });
+  mobileMenu.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.preventDefault();closeMobileMenu()}
+  });
   document.body.classList.toggle('catalog-page',catalogView());
   $('#q').value=st.q;$('#sort').value=st.sort;
   side();grid();renderCart();abar();
 }
 function side(){
-  const sales=vis().filter(p=>p.disc>0&&!p.hidden).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)||String(b.id).localeCompare(String(a.id))).slice(0,4);
+  const products=vis().filter(p=>!p.hidden);
+  const recent=(a,b)=>(b.updatedAt||0)-(a.updatedAt||0)||String(b.id).localeCompare(String(a.id));
+  const sales=products.filter(p=>p.disc>0).sort(recent).slice(0,4);
+  const arrivals=products.filter(p=>p.isNew).sort(recent).slice(0,4);
+  const item=p=>`<button class="sl home-product" type="button" data-a="open" data-id="${esc(p.id)}">
+    <span class="th">${thumb(p)}</span><span class="t">${esc(p.name)}<small>${esc(CL[categoryOf(p)]||'')}</small></span>
+    <span class="p">${prc(p)}${p.disc>0?`<span class="pill">−${p.disc}%</span>`:''}</span>
+  </button>`;
+  const box=(title,items,description,emptyText,buttonText,action)=>`<section class="salebox">
+    <div class="home-section-heading"><div><h2>${title}</h2><p>${description}</p></div>${buttonText?`<button type="button" data-a="${action}">${buttonText}</button>`:''}</div>
+    ${items.length?items.map(item).join(''):`<p class="home-empty">${emptyText}</p>`}
+  </section>`;
+  const categories=CATS.filter(([id])=>products.some(p=>categoryOf(p)===id));
+  $('#side').innerHTML=`<div class="home-highlights">
+    <div class="home-highlight-grid">
+      ${box('Товари зі знижкою',sales,'Акційна ціна та попередня вартість.','Знижок зараз немає — перегляньте каталог, щоб знайти потрібну річ.','Усі знижки','sale-catalog')}
+      ${arrivals.length?box('Новинки',arrivals,'Свіжі позиції в каталозі.','','',''):''}
+    </div>
+    ${categories.length?`<section class="home-category-block"><h2>Швидкий вибір категорії</h2><div class="home-category-list">${categories.map(([id,label])=>`<button type="button" data-a="home-category" data-id="${esc(id)}">${esc(label)}</button>`).join('')}</div></section>`:''}
+    <section class="home-benefits" aria-label="Переваги магазину">
+      <div class="home-benefit"><b>Менеджер підтвердить деталі</b><span>Уточнить наявність, остаточну суму та доставку перед відправленням.</span></div>
+      <div class="home-benefit"><b>Фото перед відправкою</b><span>Побачите товар до того, як посилка поїде до вас.</span></div>
+      <div class="home-benefit"><b>Доставка Новою поштою</b><span>Оберіть зручне відділення або поштомат під час оформлення.</span></div>
+    </section>
+  </div>`;
 }
 function card(p){
   return `<article class="card${p.hidden?' off':''}">
@@ -1093,13 +1207,20 @@ async function submitPaymentNotice(id,phone,button){
 const A={
   open:id=>openPd(byId(id)),
   category:id=>{st.cat=id;st.sale=false;grid()},
+  'home-category':id=>{st.cat=id;st.sale=false;st.q='';$('#q').value='';grid();setCatalogView(true)},
+  'sale-catalog':()=>{st.cat='all';st.sale=true;st.sort='sale';st.q='';$('#q').value='';$('#sort').value='sale';grid();setCatalogView(true)},
   'theme-toggle':()=>applyTheme(themeToggleTarget()),
+  'menu-open':openMobileMenu,
   'photo-prev':id=>{const images=photos(byId(id));galleryIndex=(galleryIndex-1+images.length)%images.length;openPd(byId(id))},
   'photo-next':id=>{const images=photos(byId(id));galleryIndex=(galleryIndex+1)%images.length;openPd(byId(id))},
   'photo-remove':(id,t)=>{cur.images.splice(Number(t.dataset.index),1);cur.img=cur.images[0]||'';renderEditorPhotos()},
   size:(id,t)=>{st.sel[id]=t.dataset.v;openPd(byId(id))},
   saleonly:(id,t,e)=>{st.sale=true;st.cat='all';grid()},
-  close:(id,t)=>t.closest('dialog').close(),
+  close:(id,t)=>{
+    const dialog=t.closest('dialog');
+    if(dialog.id==='mobile-menu')closeMobileMenu();
+    else dialog.close();
+  },
   login,
   logout,
   orders:openOrders,
@@ -1136,7 +1257,10 @@ document.addEventListener('click',e=>{
   const anchor=e.target.closest('a[href^="#"]');
   if(anchor&&document.body.classList.contains('catalog-page')&&['how','contacts'].includes(anchor.getAttribute('href').slice(1)))setCatalogView(false,true,false);
   const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.id,t,e);
-  if(e.target.tagName==='DIALOG')e.target.close();
+  if(e.target.tagName==='DIALOG'){
+    if(e.target.id==='mobile-menu')closeMobileMenu();
+    else e.target.close();
+  }
 });
 let adminLogoTapCount=0,adminLogoTapTimer;
 document.addEventListener('click',e=>{
