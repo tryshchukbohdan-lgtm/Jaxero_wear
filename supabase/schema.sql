@@ -56,6 +56,9 @@ alter table public.store_settings
   add column if not exists site_theme text not null default 'dark',
   add column if not exists theme_effects jsonb not null default '{"snow":false,"santa":false,"pumpkin":false,"motion":true,"intensity":45}'::jsonb;
 
+alter table public.store_settings
+  alter column theme_effects set default '{"snow":false,"santa":false,"pumpkin":false,"motion":true,"intensity":45}'::jsonb;
+
 update public.store_settings
 set theme_effects = jsonb_set(theme_effects, '{pumpkin}', to_jsonb(site_theme = 'halloween'), true)
 where not (theme_effects ? 'pumpkin');
