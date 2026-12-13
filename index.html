@@ -663,7 +663,7 @@ function settings(){
   $('#sd').innerHTML=`<form class="f" id="sf" method="dialog"><h3>Налаштування</h3>
   <label class="w">Telegram менеджера (без @)<input name="tg" value="${esc(D.cfg.tg)}" placeholder="наприклад, jaxero_manager"></label>
   <label class="w">Посилання на Telegram магазину<input name="channel" value="${esc(D.cfg.channel)}"></label>
-  <h3 class="w">Переказ на картку / IBAN А-Банку</h3>
+  <h3 class="w">Переказ на картку / IBAN ПУМБ</h3>
   <label class="w">Отримувач<input name="bankRecipient" maxlength="120" value="${esc(D.cfg.bankRecipient)}" placeholder="Ім’я отримувача"></label>
   <label class="w">IBAN<input name="bankIban" maxlength="34" value="${esc(D.cfg.bankIban)}" placeholder="UA..."></label>
   <label class="w">Номер картки<input name="bankCard" inputmode="numeric" maxlength="32" value="${esc(D.cfg.bankCard)}" placeholder="Необов’язково"></label>
@@ -678,7 +678,7 @@ function checkout(){
   $('#cd').innerHTML=`<form class="f" id="cf" method="dialog"><h3>Оформлення замовлення</h3>
   <p class="w sub" style="margin:0">Сума товарів: ${fmt(subtotal)}. Доставка Новою поштою сплачується окремо.</p>
   <label class="w">Спосіб оплати<select name="paymentMethod" required>
-    <option value="bank_transfer"${canTransfer?' selected':' disabled'}>Переказ на картку / IBAN А-Банку</option>
+    <option value="bank_transfer"${canTransfer?' selected':' disabled'}>Переказ на картку / IBAN ПУМБ</option>
     <option value="cod"${canTransfer?'':' selected'}>Накладений платіж (Нова Пошта)</option>
   </select></label>
   ${canTransfer?'':'<p class="w sub" style="margin:0">Переказ тимчасово недоступний: адміністратор ще не додав реквізити. Оберіть накладений платіж.</p>'}
@@ -919,7 +919,7 @@ document.addEventListener('submit',async e=>{
     const paymentInstructions=orderSubtotal===null
       ?'<p class="sub">Заявка збережена, але точну суму не вдалося перевірити. Дочекайтеся підтвердження менеджера перед переказом.</p>'
       :v.paymentMethod==='bank_transfer'
-        ?`<h3>Оплата переказом</h3><p>До сплати за товари: <b>${fmt(orderSubtotal)}</b>. Доставку Новою поштою оплачують окремо.</p><p>Банк: А-Банк</p>${D.cfg.bankRecipient?`<p>Отримувач: <b>${esc(D.cfg.bankRecipient)}</b></p>`:''}${D.cfg.bankIban?`<p>IBAN: <code>${esc(D.cfg.bankIban)}</code></p>`:''}${D.cfg.bankCard?`<p>Картка: <code>${esc(D.cfg.bankCard)}</code></p>`:''}<p>У коментарі до переказу вкажіть: <b>Jaxero ${esc(orderId)}</b></p><button class="btn" type="button" data-a="payment-notice" data-id="${esc(orderId)}" data-phone="${esc(v.phone.trim())}">Я оплатив</button><p class="sub">Кнопка збереже повідомлення в замовленні; фактичне надходження коштів перевіряє адміністратор.</p>`
+        ?`<h3>Оплата переказом</h3><p>До сплати за товари: <b>${fmt(orderSubtotal)}</b>. Доставку Новою поштою оплачують окремо.</p><p>Банк: ПУМБ</p>${D.cfg.bankRecipient?`<p>Отримувач: <b>${esc(D.cfg.bankRecipient)}</b></p>`:''}${D.cfg.bankIban?`<p>IBAN: <code>${esc(D.cfg.bankIban)}</code></p>`:''}${D.cfg.bankCard?`<p>Картка: <code>${esc(D.cfg.bankCard)}</code></p>`:''}<p>У коментарі до переказу вкажіть: <b>Jaxero ${esc(orderId)}</b></p><button class="btn" type="button" data-a="payment-notice" data-id="${esc(orderId)}" data-phone="${esc(v.phone.trim())}">Я оплатив</button><p class="sub">Кнопка збереже повідомлення в замовленні; фактичне надходження коштів перевіряє адміністратор.</p>`
         :`<h3>Накладений платіж</h3><p>Оплата при отриманні у відділенні Нової пошти. Сума товарів: <b>${fmt(orderSubtotal)}</b>; доставка та комісія перевізника оплачуються окремо.</p>`;
     $('#cd').innerHTML=`<div class="order-list"><h3>Замовлення створене</h3><p class="sub">Номер замовлення: <code>${esc(orderId)}</code></p>${paymentInstructions}<div class="acts"><button type="button" class="btn ghost" data-a="close">Закрити</button>${managerLink}</div></div>`;
     toast('Замовлення збережено.');
