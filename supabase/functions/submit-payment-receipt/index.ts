@@ -1,7 +1,8 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
   detectReceiptType,
-  isOrderId,
+  isReceiptSizeValid,
+  isUuid,
   MAX_RECEIPT_BYTES,
   normalizePhone,
 } from '../_shared/receipt-validation.mjs';
@@ -93,7 +94,7 @@ Deno.serve(async (request: Request) => {
   }
   if (
     typeof orderIdValue !== 'string' ||
-    !isOrderId(orderIdValue) ||
+    !isUuid(orderIdValue) ||
     !phone ||
     receiptFiles.length !== 1 ||
     !(fileEntry instanceof File)
@@ -103,7 +104,7 @@ Deno.serve(async (request: Request) => {
 
   const orderId = orderIdValue;
   const file = fileEntry;
-  if (file.size < 1 || file.size > MAX_RECEIPT_BYTES) {
+  if (!isReceiptSizeValid(file.size)) {
     return respond(origin, 413, { error: 'Receipt must be no larger than 5 MB.' });
   }
 
@@ -138,7 +139,7 @@ Deno.serve(async (request: Request) => {
     console.error('Receipt upload claim failed:', claimError.code);
     return respond(origin, 503, { error: 'Could not verify the order. Try again later.' });
   }
-  if (!isOrderId(uploadToken)) {
+  if (!isUuid(uploadToken)) {
     return respond(origin, 409, { error: 'The order was not found or a receipt was already submitted.' });
   }
 

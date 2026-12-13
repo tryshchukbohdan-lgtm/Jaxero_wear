@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { detectReceiptType, isOrderId, normalizePhone } from './receipt-validation.mjs';
+import {
+  detectReceiptType,
+  isReceiptSizeValid,
+  isUuid,
+  MAX_RECEIPT_BYTES,
+  normalizePhone,
+} from './receipt-validation.mjs';
 
 test('detects supported receipt signatures independent of filenames', () => {
   assert.deepEqual(detectReceiptType(Uint8Array.from([0xff, 0xd8, 0xff, 0x00])), {
@@ -24,6 +30,14 @@ test('rejects unsupported and truncated signatures', () => {
   assert.equal(detectReceiptType(Uint8Array.from([0x52, 0x49, 0x46, 0x46])), null);
 });
 
+test('enforces the receipt size limit', () => {
+  assert.equal(isReceiptSizeValid(1), true);
+  assert.equal(isReceiptSizeValid(MAX_RECEIPT_BYTES), true);
+  assert.equal(isReceiptSizeValid(MAX_RECEIPT_BYTES + 1), false);
+  assert.equal(isReceiptSizeValid(0), false);
+  assert.equal(isReceiptSizeValid(Number.NaN), false);
+});
+
 test('normalizes Ukrainian phone numbers and rejects invalid values', () => {
   assert.equal(normalizePhone('+380 (67) 123-45-67'), '380671234567');
   assert.equal(normalizePhone('0671234567'), '380671234567');
@@ -31,7 +45,7 @@ test('normalizes Ukrainian phone numbers and rejects invalid values', () => {
 });
 
 test('accepts only UUID order identifiers', () => {
-  assert.equal(isOrderId('123e4567-e89b-12d3-a456-426614174000'), true);
-  assert.equal(isOrderId('../orders'), false);
-  assert.equal(isOrderId(''), false);
+  assert.equal(isUuid('123e4567-e89b-12d3-a456-426614174000'), true);
+  assert.equal(isUuid('../orders'), false);
+  assert.equal(isUuid(''), false);
 });

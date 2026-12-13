@@ -1,5 +1,9 @@
 export const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
 
+export function isReceiptSizeValid(size) {
+  return Number.isSafeInteger(size) && size > 0 && size <= MAX_RECEIPT_BYTES;
+}
+
 export function detectReceiptType(value) {
   const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
   const startsWith = (...signature) => signature.every((byte, index) => bytes[index] === byte);
@@ -32,7 +36,7 @@ export function normalizePhone(value) {
   return /^[1-9]\d{7,14}$/.test(normalized) ? normalized : null;
 }
 
-export function isOrderId(value) {
+export function isUuid(value) {
   return typeof value === 'string' &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 }

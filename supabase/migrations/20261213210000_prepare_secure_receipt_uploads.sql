@@ -4,10 +4,6 @@ alter table public.orders
   add column if not exists payment_receipt_upload_started_at timestamptz,
   add column if not exists payment_receipt_upload_token uuid;
 
-drop policy if exists "customers upload order payment receipts" on storage.objects;
-drop function if exists public.can_upload_store_payment_receipt(uuid);
-drop function if exists public.submit_store_payment_notice(uuid, text, text);
-
 create or replace function public.claim_store_payment_receipt_upload(
   p_order_id uuid,
   p_phone text
