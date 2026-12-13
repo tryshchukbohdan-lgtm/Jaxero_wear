@@ -319,6 +319,10 @@ begin
     ));
   end loop;
 
+  if p_payment_method = 'cod' and v_subtotal < 150 then
+    raise exception using errcode = '22023', message = 'Cash-on-delivery orders require a subtotal of at least 150 UAH';
+  end if;
+
   insert into public.orders (
     customer_name, phone, region, city, delivery_details, note, consented_at, items, subtotal, payment_method
   ) values (
@@ -422,7 +426,7 @@ begin
   update public.orders
   set payment_notice_at = coalesce(payment_notice_at, now())
   where id = p_order_id
-    and payment_method = 'bank_transfer'
+    and payment_method in ('bank_transfer', 'cod')
     and status <> 'cancelled'
     and case
       when regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g') ~ '^0[0-9]{9}$'

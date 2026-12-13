@@ -455,7 +455,7 @@ function shell(){
     <div class="cart-summary" id="cart-summary" hidden>
       <div><span class="sub">Попередня сума товарів</span><div class="cart-total" id="cart-total">0 ₴</div></div>
       <button class="btn" type="button" data-a="checkout">Оформити замовлення</button>
-      <p class="cart-note">Переказ на картку/IBAN або накладений платіж Новою поштою. Доставка оплачується окремо.</p>
+      <p class="cart-note">Переказ на картку/IBAN Банку Альянс або накладений платіж Новою поштою з передоплатою 150 грн. Доставка оплачується окремо.</p>
     </div>
   </div></section>
   <section class="blk" id="how" style="padding-top:0"><div class="wrap">
@@ -663,7 +663,7 @@ function settings(){
   $('#sd').innerHTML=`<form class="f" id="sf" method="dialog"><h3>Налаштування</h3>
   <label class="w">Telegram менеджера (без @)<input name="tg" value="${esc(D.cfg.tg)}" placeholder="наприклад, jaxero_manager"></label>
   <label class="w">Посилання на Telegram магазину<input name="channel" value="${esc(D.cfg.channel)}"></label>
-  <h3 class="w">Переказ на картку / IBAN ПУМБ</h3>
+  <h3 class="w">Переказ на картку / IBAN Банку Альянс</h3>
   <label class="w">Отримувач<input name="bankRecipient" maxlength="120" value="${esc(D.cfg.bankRecipient)}" placeholder="Ім’я отримувача"></label>
   <label class="w">IBAN<input name="bankIban" maxlength="34" value="${esc(D.cfg.bankIban)}" placeholder="UA..."></label>
   <label class="w">Номер картки<input name="bankCard" inputmode="numeric" maxlength="32" value="${esc(D.cfg.bankCard)}" placeholder="Необов’язково"></label>
@@ -671,17 +671,20 @@ function settings(){
   <div class="acts w"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button class="btn">Зберегти</button></div></form>`;
   $('#sd').showModal();
 }
+const COD_DEPOSIT=150;
 function checkout(){
   if(!cart.length){toast('Спершу додайте товар у кошик.');return}
   const canTransfer=!!(D.cfg.bankIban||D.cfg.bankCard);
   const subtotal=cart.reduce((sum,item)=>{const p=byId(item.productId);return sum+(p?price(p)*item.quantity:0)},0);
+  const canCod=canTransfer&&subtotal>=COD_DEPOSIT;
   $('#cd').innerHTML=`<form class="f" id="cf" method="dialog"><h3>Оформлення замовлення</h3>
   <p class="w sub" style="margin:0">Сума товарів: ${fmt(subtotal)}. Доставка Новою поштою сплачується окремо.</p>
   <label class="w">Спосіб оплати<select name="paymentMethod" required>
-    <option value="bank_transfer"${canTransfer?' selected':' disabled'}>Переказ на картку / IBAN ПУМБ</option>
-    <option value="cod"${canTransfer?'':' selected'}>Накладений платіж (Нова Пошта)</option>
+    ${canTransfer?'':'<option value="" selected disabled>Спосіб оплати недоступний</option>'}
+    <option value="bank_transfer"${canTransfer?' selected':' disabled'}>Переказ на картку / IBAN Банку Альянс</option>
+    <option value="cod"${canCod?'':' disabled'}>Накладений платіж (Нова Пошта, передоплата 150 грн)</option>
   </select></label>
-  ${canTransfer?'':'<p class="w sub" style="margin:0">Переказ тимчасово недоступний: адміністратор ще не додав реквізити. Оберіть накладений платіж.</p>'}
+  ${!canTransfer?'<p class="w sub" style="margin:0">Переказ і передоплата для накладеного платежу недоступні, доки адміністратор не збереже IBAN або номер картки Банку Альянс у налаштуваннях.</p>':canCod?`<p class="w sub" style="margin:0">Для накладеного платежу потрібно внести передоплату ${fmt(COD_DEPOSIT)}. Решта за товари (${fmt(subtotal-COD_DEPOSIT)}) сплачується при отриманні.</p>`:'<p class="w sub" style="margin:0">Накладений платіж із передоплатою 150 грн доступний для замовлень від 150 грн.</p>'}
   <label class="w">Ім’я та прізвище<input name="customerName" autocomplete="name" maxlength="100" required></label>
   <label class="w">Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+380..." required></label>
   <label>Область / регіон<input name="region" autocomplete="address-level1" maxlength="120" required></label>
@@ -690,11 +693,11 @@ function checkout(){
   <label class="w">Коментар<textarea name="note" rows="3" maxlength="1000" placeholder="Зручний час для зв’язку тощо"></textarea></label>
   <label class="ck w"><input name="consent" type="checkbox" required> Погоджуюсь на використання моїх контактів лише для обробки цього замовлення.</label>
   ${supabaseClient?'':'<p class="w sub" style="margin:0;color:var(--hot)">Відправлення заявок стане доступним після підключення Supabase за інструкцією SETUP.md.</p>'}
-  <div class="acts w"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button class="btn" id="checkout-submit"${supabaseClient?'':' disabled'}>Надіслати заявку</button></div></form>`;
+  <div class="acts w"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button class="btn" id="checkout-submit"${supabaseClient&&canTransfer?'':' disabled'}>Надіслати заявку</button></div></form>`;
   $('#cd').showModal();
 }
 const ORDER_STATUS={new:'Нове',confirmed:'Підтверджене',cancelled:'Скасоване',completed:'Виконане'};
-const PAYMENT_METHOD={bank_transfer:'Переказ на картку / IBAN',cod:'Накладений платіж (Нова Пошта)'};
+const PAYMENT_METHOD={bank_transfer:'Переказ на картку / IBAN Банку Альянс',cod:'Накладений платіж (Нова Пошта), передоплата 150 грн'};
 function paymentLabel(order){
   if(PAYMENT_METHOD[order.payment_method])return PAYMENT_METHOD[order.payment_method];
   return String(order.note||'').match(/(?:^|\n)Спосіб оплати: ([^\n]+)/)?.[1]||PAYMENT_METHOD.bank_transfer;
@@ -712,7 +715,7 @@ function renderOrders(rows){
       <p><b>${esc(order.customer_name)}</b> · <a href="tel:${esc(phone.replace(/[^\d+]/g,''))}">${esc(phone)}</a></p>
       <p>${order.region?`${esc(order.region)} · `:''}${esc(order.city)} · Нова пошта: ${esc(order.delivery_details)}</p>
       ${order.note?`<p class="sub">Коментар: ${esc(order.note)}</p>`:''}
-      <p><b>Оплата:</b> ${esc(paymentLabel(order))}${order.payment_notice_at?` · <span class="sub">клієнт повідомив ${esc(new Date(order.payment_notice_at).toLocaleString('uk-UA'))}</span>`:''}</p>
+      <p><b>Оплата:</b> ${esc(paymentLabel(order))}${order.payment_notice_at?` · <span class="sub">клієнт повідомив про оплату ${esc(new Date(order.payment_notice_at).toLocaleString('uk-UA'))}</span>`:''}</p>
       <ul class="order-lines">${items.map(item=>`<li>${esc(item.name)}${item.size?` · ${esc(item.size)}`:''} × ${Number(item.quantity)||0} — ${fmt((Number(item.unit_price)||0)*(Number(item.quantity)||0))}</li>`).join('')}</ul>
       <p><b>Попередня сума: ${fmt(Number(order.subtotal)||0)}</b></p>
       <div class="order-tools"><label class="sub">Статус <select data-order-status="${esc(order.id)}" data-current="${esc(order.status)}">${Object.entries(ORDER_STATUS).map(([key,label])=>`<option value="${key}"${order.status===key?' selected':''}>${label}</option>`).join('')}</select></label>
@@ -758,7 +761,7 @@ async function submitPaymentNotice(id,phone,button){
     button.textContent='Повідомлення збережено';
     const order=orderCache.find(item=>String(item.id)===String(id));
     if(order){order.payment_notice_at=new Date().toISOString();renderOrders(orderCache)}
-    toast('Повідомлення про оплату збережено для адміністратора.');
+    toast('Повідомлення про оплату або передоплату збережено для адміністратора.');
   }catch(error){
     console.error('Payment notice submission failed:',error);
     button.disabled=false;
@@ -914,13 +917,15 @@ document.addEventListener('submit',async e=>{
     }catch(error){console.error('Saved order amount lookup failed:',error)}
     const orderMessage=v.paymentMethod==='bank_transfer'
       ?`Привіт! Повідомляю про переказ за замовленням #${orderId}. Сума: ${orderSubtotal===null?'уточнюється':fmt(orderSubtotal)}.`
-      :`Привіт! Замовлення #${orderId} оформлене з накладеним платежем Новою поштою.`;
+      :`Привіт! Замовлення #${orderId} оформлене з накладеним платежем Новою поштою та передоплатою 150 грн.`;
     const managerLink=`<a class="btn ghost" href="${esc(tgUrl(orderMessage))}" target="_blank" rel="noopener">Написати менеджеру в Telegram</a>`;
-    const paymentInstructions=orderSubtotal===null
-      ?'<p class="sub">Заявка збережена, але точну суму не вдалося перевірити. Дочекайтеся підтвердження менеджера перед переказом.</p>'
-      :v.paymentMethod==='bank_transfer'
-        ?`<h3>Оплата переказом</h3><p>До сплати за товари: <b>${fmt(orderSubtotal)}</b>. Доставку Новою поштою оплачують окремо.</p><p>Банк: ПУМБ</p>${D.cfg.bankRecipient?`<p>Отримувач: <b>${esc(D.cfg.bankRecipient)}</b></p>`:''}${D.cfg.bankIban?`<p>IBAN: <code>${esc(D.cfg.bankIban)}</code></p>`:''}${D.cfg.bankCard?`<p>Картка: <code>${esc(D.cfg.bankCard)}</code></p>`:''}<p>У коментарі до переказу вкажіть: <b>Jaxero ${esc(orderId)}</b></p><button class="btn" type="button" data-a="payment-notice" data-id="${esc(orderId)}" data-phone="${esc(v.phone.trim())}">Я оплатив</button><p class="sub">Кнопка збереже повідомлення в замовленні; фактичне надходження коштів перевіряє адміністратор.</p>`
-        :`<h3>Накладений платіж</h3><p>Оплата при отриманні у відділенні Нової пошти. Сума товарів: <b>${fmt(orderSubtotal)}</b>; доставка та комісія перевізника оплачуються окремо.</p>`;
+    const bankDetails=`<p>Банк: Альянс</p>${D.cfg.bankRecipient?`<p>Отримувач: <b>${esc(D.cfg.bankRecipient)}</b></p>`:''}${D.cfg.bankIban?`<p>IBAN: <code>${esc(D.cfg.bankIban)}</code></p>`:''}${D.cfg.bankCard?`<p>Картка: <code>${esc(D.cfg.bankCard)}</code></p>`:''}`;
+    const transferComment='<p>У коментарі або призначенні переказу нічого вказувати не потрібно.</p>';
+    const paymentInstructions=v.paymentMethod==='cod'
+      ?`<h3>Накладений платіж Новою поштою</h3><p>Передоплата за замовлення: <b>${fmt(COD_DEPOSIT)}</b> переказом на реквізити нижче. Решта за товари: <b>${orderSubtotal===null?'уточнюється':fmt(Math.max(0,orderSubtotal-COD_DEPOSIT))}</b> — при отриманні. Доставка та комісія перевізника оплачуються окремо.</p>${bankDetails}${transferComment}<button class="btn" type="button" data-a="payment-notice" data-id="${esc(orderId)}" data-phone="${esc(v.phone.trim())}">Я оплатив передоплату 150 грн</button><p class="sub">Кнопка збереже повідомлення про передоплату; її фактичне надходження перевіряє адміністратор.</p>`
+      :orderSubtotal===null
+        ?'<p class="sub">Заявка збережена, але точну суму не вдалося перевірити. Дочекайтеся підтвердження менеджера перед переказом.</p>'
+        :`<h3>Оплата переказом</h3><p>До сплати за товари: <b>${fmt(orderSubtotal)}</b>. Доставку Новою поштою оплачують окремо.</p>${bankDetails}${transferComment}<button class="btn" type="button" data-a="payment-notice" data-id="${esc(orderId)}" data-phone="${esc(v.phone.trim())}">Я оплатив</button><p class="sub">Кнопка збереже повідомлення; фактичне зарахування перевіряє адміністратор.</p>`;
     $('#cd').innerHTML=`<div class="order-list"><h3>Замовлення створене</h3><p class="sub">Номер замовлення: <code>${esc(orderId)}</code></p>${paymentInstructions}<div class="acts"><button type="button" class="btn ghost" data-a="close">Закрити</button>${managerLink}</div></div>`;
     toast('Замовлення збережено.');
   }else if(f.id==='ef'){
