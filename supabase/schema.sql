@@ -33,13 +33,33 @@ create table if not exists public.store_settings (
   bank_transfer_recipient text not null default '',
   bank_transfer_iban text not null default '',
   bank_transfer_card text not null default '',
+  site_theme text not null default 'dark'
+    check (site_theme in ('dark', 'light', 'new-year', 'christmas', 'halloween', 'valentines', 'easter', 'summer', 'autumn', 'ukrainian')),
   updated_at timestamptz not null default now()
 );
 
 alter table public.store_settings
   add column if not exists bank_transfer_recipient text not null default '',
   add column if not exists bank_transfer_iban text not null default '',
-  add column if not exists bank_transfer_card text not null default '';
+  add column if not exists bank_transfer_card text not null default '',
+  add column if not exists site_theme text not null default 'dark'
+    check (site_theme in ('dark', 'light', 'new-year', 'christmas', 'halloween', 'valentines', 'easter', 'summer', 'autumn', 'ukrainian'));
+
+do $$
+begin
+  if exists (
+    select 1 from pg_publication
+    where pubname = 'supabase_realtime' and not puballtables
+  ) and not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'store_settings'
+  ) then
+    execute 'alter publication supabase_realtime add table public.store_settings';
+  end if;
+end;
+$$;
 
 create or replace function public.is_store_admin()
 returns boolean
