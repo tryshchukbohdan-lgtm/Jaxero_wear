@@ -46,6 +46,8 @@ create table if not exists public.store_settings (
   bank_transfer_card text not null default '',
   site_theme text not null default 'dark',
   theme_effects jsonb not null default '{"snow":false,"santa":false,"pumpkin":false,"motion":true,"intensity":45}'::jsonb,
+  bot_token text,
+  admin_chat_id text,
   updated_at timestamptz not null default now()
 );
 
@@ -54,7 +56,9 @@ alter table public.store_settings
   add column if not exists bank_transfer_iban text not null default '',
   add column if not exists bank_transfer_card text not null default '',
   add column if not exists site_theme text not null default 'dark',
-  add column if not exists theme_effects jsonb not null default '{"snow":false,"santa":false,"pumpkin":false,"motion":true,"intensity":45}'::jsonb;
+  add column if not exists theme_effects jsonb not null default '{"snow":false,"santa":false,"pumpkin":false,"motion":true,"intensity":45}'::jsonb,
+  add column if not exists bot_token text,
+  add column if not exists admin_chat_id text;
 
 alter table public.store_settings
   alter column theme_effects set default '{"snow":false,"santa":false,"pumpkin":false,"motion":true,"intensity":45}'::jsonb;
@@ -275,6 +279,8 @@ create table if not exists public.orders (
     check (payment_method in ('bank_transfer', 'cod')),
   payment_notice_at timestamptz,
   payment_receipt_path text,
+  payment_receipt_upload_started_at timestamptz,
+  payment_receipt_upload_token uuid,
   status text not null default 'new' check (status in ('new', 'confirmed', 'cancelled', 'completed')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -288,7 +294,9 @@ alter table public.orders
   add column if not exists payment_method text not null default 'bank_transfer'
     check (payment_method in ('bank_transfer', 'cod')),
   add column if not exists payment_notice_at timestamptz,
-  add column if not exists payment_receipt_path text;
+  add column if not exists payment_receipt_path text,
+  add column if not exists payment_receipt_upload_started_at timestamptz,
+  add column if not exists payment_receipt_upload_token uuid;
 
 drop function if exists public.submit_store_order(text, text, text, text, text, text, jsonb, boolean);
 
@@ -483,11 +491,91 @@ revoke all on function public.lookup_store_order(uuid, text) from anon, authenti
 grant execute on function public.lookup_store_order(uuid, text) to anon, authenticated;
 
 drop function if exists public.submit_store_payment_notice(uuid, text);
+drop function if exists public.submit_store_payment_notice(uuid, text, text);
+
+create or replace function public.claim_store_payment_receipt_upload(
+  p_order_id uuid,
+  p_phone text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_phone text := regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g');
+  v_upload_token uuid;
+begin
+  if v_phone ~ '^0[0-9]{9}$' then
+    v_phone := '380' || substr(v_phone, 2);
+  end if;
+  if v_phone !~ '^[1-9][0-9]{7,14}$' then
+    raise exception using errcode = '22023', message = 'Invalid phone number';
+  end if;
+
+  update public.orders
+  set payment_receipt_upload_started_at = now(),
+      payment_receipt_upload_token = gen_random_uuid()
+  where id = p_order_id
+    and payment_method in ('bank_transfer', 'cod')
+    and status <> 'cancelled'
+    and payment_receipt_path is null
+    and (
+      payment_receipt_upload_started_at is null
+      or payment_receipt_upload_started_at <= now() - interval '10 minutes'
+    )
+    and case
+      when regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g') ~ '^0[0-9]{9}$'
+        then '380' || substr(regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g'), 2)
+      else regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g')
+    end = v_phone
+  returning payment_receipt_upload_token into v_upload_token;
+
+  return v_upload_token;
+end;
+$$;
+
+create or replace function public.release_store_payment_receipt_upload(
+  p_order_id uuid,
+  p_phone text,
+  p_upload_token uuid
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_phone text := regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g');
+begin
+  if v_phone ~ '^0[0-9]{9}$' then
+    v_phone := '380' || substr(v_phone, 2);
+  end if;
+  if v_phone !~ '^[1-9][0-9]{7,14}$' then
+    return false;
+  end if;
+
+  update public.orders
+  set payment_receipt_upload_started_at = null,
+      payment_receipt_upload_token = null
+  where id = p_order_id
+    and payment_receipt_path is null
+    and payment_receipt_upload_token = p_upload_token
+    and case
+      when regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g') ~ '^0[0-9]{9}$'
+        then '380' || substr(regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g'), 2)
+      else regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g')
+    end = v_phone;
+
+  return found;
+end;
+$$;
 
 create or replace function public.submit_store_payment_notice(
   p_order_id uuid,
   p_phone text,
-  p_receipt_path text
+  p_receipt_path text,
+  p_upload_token uuid
 )
 returns boolean
 language plpgsql
@@ -504,6 +592,7 @@ begin
     raise exception using errcode = '22023', message = 'Invalid phone number';
   end if;
   if p_order_id is null
+    or p_upload_token is null
     or p_receipt_path is null
     or split_part(p_receipt_path, '/', 1) <> p_order_id::text
     or split_part(p_receipt_path, '/', 3) <> ''
@@ -519,11 +608,15 @@ begin
 
   update public.orders
   set payment_notice_at = coalesce(payment_notice_at, now()),
-      payment_receipt_path = p_receipt_path
+      payment_receipt_path = p_receipt_path,
+      payment_receipt_upload_started_at = null,
+      payment_receipt_upload_token = null
   where id = p_order_id
     and payment_method in ('bank_transfer', 'cod')
     and status <> 'cancelled'
     and payment_receipt_path is null
+    and payment_receipt_upload_token = p_upload_token
+    and payment_receipt_upload_started_at > now() - interval '10 minutes'
     and case
       when regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g') ~ '^0[0-9]{9}$'
         then '380' || substr(regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g'), 2)
@@ -531,49 +624,21 @@ begin
     end = v_phone;
 
   if not found then
-    raise exception using errcode = '22023', message = 'Order was not found';
+    raise exception using errcode = '22023', message = 'Order was not found or upload expired';
   end if;
   return true;
 end;
 $$;
 
-revoke all on function public.submit_store_payment_notice(uuid, text, text) from public;
-grant execute on function public.submit_store_payment_notice(uuid, text, text) to anon, authenticated;
-
-create or replace function public.can_upload_store_payment_receipt(p_order_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1
-    from public.orders
-    where id = p_order_id
-      and payment_method in ('bank_transfer', 'cod')
-      and status <> 'cancelled'
-      and payment_receipt_path is null
-  );
-$$;
-
-revoke all on function public.can_upload_store_payment_receipt(uuid) from public;
-grant execute on function public.can_upload_store_payment_receipt(uuid) to anon, authenticated;
+revoke all on function public.claim_store_payment_receipt_upload(uuid, text) from public, anon, authenticated;
+revoke all on function public.release_store_payment_receipt_upload(uuid, text, uuid) from public, anon, authenticated;
+revoke all on function public.submit_store_payment_notice(uuid, text, text, uuid) from public, anon, authenticated;
+grant execute on function public.claim_store_payment_receipt_upload(uuid, text) to service_role;
+grant execute on function public.release_store_payment_receipt_upload(uuid, text, uuid) to service_role;
+grant execute on function public.submit_store_payment_notice(uuid, text, text, uuid) to service_role;
 
 drop policy if exists "customers upload order payment receipts" on storage.objects;
-create policy "customers upload order payment receipts"
-on storage.objects for insert
-to anon, authenticated
-with check (
-  bucket_id = 'payment-receipts'
-  and cardinality(storage.foldername(name)) = 1
-  and storage.filename(name) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.](jpg|jpeg|png|webp|pdf)$'
-  and case
-    when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-      then public.can_upload_store_payment_receipt(((storage.foldername(name))[1])::uuid)
-    else false
-  end
-);
+drop function if exists public.can_upload_store_payment_receipt(uuid);
 
 drop policy if exists "store admins read payment receipts" on storage.objects;
 create policy "store admins read payment receipts"

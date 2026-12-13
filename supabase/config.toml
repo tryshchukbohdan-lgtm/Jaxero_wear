@@ -1,1 +1,2 @@
-# No Edge Functions are configured for this storefront.
+[functions.submit-payment-receipt]
+verify_jwt = false

@@ -506,7 +506,7 @@ function productToRow(p){
 async function loadStore(){
   const [productsResult,settingsResult]=await Promise.all([
     supabaseClient.from('products').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}),
-    supabaseClient.from('store_settings').select('manager_telegram,store_telegram').eq('id','main').maybeSingle()
+    supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bot_token,admin_chat_id').eq('id','main').maybeSingle()
   ]);
   if(productsResult.error)throw productsResult.error;
   if(settingsResult.error)throw settingsResult.error;
@@ -515,6 +515,8 @@ async function loadStore(){
   if(settingsResult.data){
     D.cfg.tg=settingsResult.data.manager_telegram;
     D.cfg.channel=settingsResult.data.store_telegram;
+    D.cfg.botToken=settingsResult.data.bot_token||'';
+    D.cfg.adminChatId=settingsResult.data.admin_chat_id||'';
   }
   shell();
 }
@@ -634,6 +636,10 @@ function settings(){
   <label class="w">Telegram менеджера (без @)<input name="tg" value="${esc(D.cfg.tg)}" placeholder="наприклад, jaxero_manager"></label>
   <label class="w">Посилання на Telegram магазину<input name="channel" value="${esc(D.cfg.channel)}"></label>
   <p class="w sub" style="margin:0">Покупець оформлює заявку через кошик. Це посилання відкриває чат для додаткових запитань і використовує username менеджера.</p>
+  <h3>Telegram-бот для сповіщень про замовлення</h3>
+  <label class="w">Bot Token<input name="botToken" maxlength="200" value="${esc(D.cfg.botToken||'')}" placeholder="123456789:ABC-DEF... (от @BotFather)"></label>
+  <label class="w">Admin Chat ID<input name="adminChatId" maxlength="50" value="${esc(D.cfg.adminChatId||'')}" placeholder="-1001234567890 (ID чату/групи для сповіщень)"></label>
+  <p class="w sub" style="margin:0">Створіть бота через @BotFather, отримайте токен. Додайте бота в групу/канал, де мають надходити сповіщення, і дізнайтеся Chat ID (наприклад, через @userinfobot).</p>
   <div class="acts w"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button class="btn">Зберегти</button></div></form>`;
   $('#sd').showModal();
 }
@@ -828,10 +834,11 @@ document.addEventListener('submit',async e=>{
     else D.products[D.products.findIndex(p=>String(p.id)===String(cur.id))]=saved;
     touch();$('#ed').close();toast(isNew?'Товар додано до каталогу.':'Зміни товару збережено.');
   }else if(f.id==='sf'){
-    const settings={id:'main',manager_telegram:v.tg.trim(),store_telegram:okUrl(v.channel)&&/^https:/.test(v.channel)?v.channel.trim():D.cfg.channel};
+    const settings={id:'main',manager_telegram:v.tg.trim(),store_telegram:okUrl(v.channel)&&/^https:/.test(v.channel)?v.channel.trim():D.cfg.channel,bot_token:v.botToken?.trim()||null,admin_chat_id:v.adminChatId?.trim()||null};
     const {error}=await supabaseClient.from('store_settings').upsert(settings,{onConflict:'id'});
     if(error)throw error;
     D.cfg.tg=settings.manager_telegram;D.cfg.channel=settings.store_telegram;
+    D.cfg.botToken=settings.bot_token||'';D.cfg.adminChatId=settings.admin_chat_id||'';
     $('#sd').close();shell();toast('Налаштування збережено.');
   }
   }catch(error){

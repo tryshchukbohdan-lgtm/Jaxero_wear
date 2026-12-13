@@ -276,6 +276,7 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
 .order-card p{margin:5px 0}
 .payment-receipt{display:grid;gap:6px;color:var(--mute);font-size:13px}
 .payment-receipt input{max-width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--txt)}
+.receipt-honeypot{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
 .order-lines{margin:10px 0;padding-left:20px;color:var(--mute)}
 .order-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .order-tools select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
@@ -814,18 +815,18 @@ function productToRow(p){
 async function loadStore(){
   const [productsResult,initialSettingsResult]=await Promise.all([
     supabaseClient.from('products').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}),
-    supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bank_transfer_recipient,bank_transfer_iban,bank_transfer_card,site_theme,theme_effects').eq('id','main').maybeSingle()
+    supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bank_transfer_recipient,bank_transfer_iban,bank_transfer_card,site_theme,theme_effects,bot_token,admin_chat_id').eq('id','main').maybeSingle()
   ]);
   let settingsResult=initialSettingsResult;
   if(productsResult.error)throw productsResult.error;
   if(settingsResult.error&&['42703','PGRST204'].includes(settingsResult.error.code)){
-    settingsResult=await supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bank_transfer_recipient,bank_transfer_iban,bank_transfer_card,site_theme').eq('id','main').maybeSingle();
+    settingsResult=await supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bank_transfer_recipient,bank_transfer_iban,bank_transfer_card,site_theme,bot_token,admin_chat_id').eq('id','main').maybeSingle();
   }
   if(settingsResult.error&&['42703','PGRST204'].includes(settingsResult.error.code)){
-    settingsResult=await supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bank_transfer_recipient,bank_transfer_iban,bank_transfer_card').eq('id','main').maybeSingle();
+    settingsResult=await supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bank_transfer_recipient,bank_transfer_iban,bank_transfer_card,bot_token,admin_chat_id').eq('id','main').maybeSingle();
   }
   if(settingsResult.error&&['42703','PGRST204'].includes(settingsResult.error.code)){
-    settingsResult=await supabaseClient.from('store_settings').select('manager_telegram,store_telegram').eq('id','main').maybeSingle();
+    settingsResult=await supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bot_token,admin_chat_id').eq('id','main').maybeSingle();
   }
   if(settingsResult.error)throw settingsResult.error;
   D.products=productsResult.data.map(productFromRow);
@@ -836,6 +837,8 @@ async function loadStore(){
     D.cfg.bankRecipient=settingsResult.data.bank_transfer_recipient||'';
     D.cfg.bankIban=settingsResult.data.bank_transfer_iban||'';
     D.cfg.bankCard=settingsResult.data.bank_transfer_card||'';
+    D.cfg.botToken=settingsResult.data.bot_token||'';
+    D.cfg.adminChatId=settingsResult.data.admin_chat_id||'';
     D.cfg.siteTheme=settingsResult.data.site_theme||'dark';
     D.cfg.themeEffects=normalizeThemeEffects(settingsResult.data.theme_effects||globalThemeEffects);
   }
@@ -1058,21 +1061,25 @@ function settings(){
   themePreviewOriginal={theme,effects:{...themeEffects}};
   themeEffects={...globalThemeEffects};
   themePreviewMotionOverride=false;
-  $('#sd').innerHTML=`<form class="f" id="sf" method="dialog"><h3>Налаштування</h3>
+  $(‘#sd’).innerHTML=`<form class="f" id="sf" method="dialog"><h3>Налаштування</h3>
   <label class="w">Telegram менеджера (без @)<input name="tg" value="${esc(D.cfg.tg)}" placeholder="наприклад, jaxero_manager"></label>
   <label class="w">Посилання на Telegram магазину<input name="channel" value="${esc(D.cfg.channel)}"></label>
-  <label class="w">Загальна тема сайту<select name="siteTheme">${THEME_OPTIONS.map(option=>`<option value="${option.id}"${D.cfg.siteTheme===option.id?' selected':''}>${esc(option.label)}</option>`).join('')}</select></label>
-  <div class="theme-preview w" aria-live="polite"><div><span class="theme-preview-kicker">ПЕРЕГЛЯД ТЕМИ</span><h4 id="theme-preview-title">${esc(themeOption(D.cfg.siteTheme)?.label||'Нічна')}</h4><p id="theme-preview-message">Попередній перегляд кольорів, поверхонь і кнопок.</p></div><span class="pill">NEW DROP</span><span class="btn sm" aria-hidden="true">Приклад кнопки</span><div id="theme-preview-character" class="theme-preview-character" aria-hidden="true" hidden></div></div>
+  <label class="w">Загальна тема сайту<select name="siteTheme">${THEME_OPTIONS.map(option=>`<option value="${option.id}"${D.cfg.siteTheme===option.id?’ selected’:’’}>${esc(option.label)}</option>`).join(‘’)}</select></label>
+  <div class="theme-preview w" aria-live="polite"><div><span class="theme-preview-kicker">ПЕРЕГЛЯД ТЕМИ</span><h4 id="theme-preview-title">${esc(themeOption(D.cfg.siteTheme)?.label||’Нічна’)}</h4><p id="theme-preview-message">Попередній перегляд кольорів, поверхонь і кнопок.</p></div><span class="pill">NEW DROP</span><span class="btn sm" aria-hidden="true">Приклад кнопки</span><div id="theme-preview-character" class="theme-preview-character" aria-hidden="true" hidden></div></div>
   <fieldset class="theme-effects-controls w"><legend>Декоративні ефекти</legend>
-    <label class="ck"><input name="snow" type="checkbox"${globalThemeEffects.snow?' checked':''}> Сніг</label>
-    <label class="ck"><input name="santa" type="checkbox"${globalThemeEffects.santa?' checked':''}> Санта на санях</label>
-    <label class="ck"><input name="pumpkin" type="checkbox"${globalThemeEffects.pumpkin?' checked':''}> Гарбуз говорить на Геловін</label>
-    <label class="ck"><input name="motion" type="checkbox"${globalThemeEffects.motion?' checked':''}> Анімація увімкнена</label>
+    <label class="ck"><input name="snow" type="checkbox"${globalThemeEffects.snow?’ checked’:’’}> Сніг</label>
+    <label class="ck"><input name="santa" type="checkbox"${globalThemeEffects.santa?’ checked’:’’}> Санта на санях</label>
+    <label class="ck"><input name="pumpkin" type="checkbox"${globalThemeEffects.pumpkin?’ checked’:’’}> Гарбуз говорить на Геловін</label>
+    <label class="ck"><input name="motion" type="checkbox"${globalThemeEffects.motion?’ checked’:’’}> Анімація увімкнена</label>
     <label class="ck w"><input name="previewMotion" type="checkbox"> Дозволити рух лише в моєму прев’ю, навіть якщо система його зменшує</label>
     <label class="w">Інтенсивність <output id="theme-intensity-value">${globalThemeEffects.intensity}%</output><input name="intensity" type="range" min="0" max="100" step="5" value="${globalThemeEffects.intensity}"></label>
     <p class="w sub" id="theme-motion-note">Сніг і Санта працюють у зимових темах, гарбуз — у темі Геловіну. Режим «Зменшити рух» вимикає анімації відвідувачам, які його ввімкнули.</p>
   </fieldset>
   <p class="w sub" style="margin:0">Тема й ефекти застосовуються для всіх відвідувачів без перезавантаження.</p>
+  <h3 class="w">Telegram-бот для сповіщень про замовлення</h3>
+  <label class="w">Bot Token<input name="botToken" maxlength="200" value="${esc(D.cfg.botToken||’’)}" placeholder="123456789:ABC-DEF... (от @BotFather)"></label>
+  <label class="w">Admin Chat ID<input name="adminChatId" maxlength="50" value="${esc(D.cfg.adminChatId||’’)}" placeholder="-1001234567890 (ID чату/групи для сповіщень)"></label>
+  <p class="w sub" style="margin:0">Створіть бота через @BotFather, отримайте токен. Додайте бота в групу/канал, де мають надходити сповіщення, і дізнайтеся Chat ID (наприклад, через @userinfobot).</p>
   <h3 class="w">Переказ на картку / IBAN Банку Альянс</h3>
   <label class="w">Отримувач<input name="bankRecipient" maxlength="120" value="${esc(D.cfg.bankRecipient)}" placeholder="Ім’я отримувача"></label>
   <label class="w">IBAN<input name="bankIban" maxlength="34" value="${esc(D.cfg.bankIban)}" placeholder="UA..."></label>
@@ -1181,27 +1188,28 @@ async function updateOrderStatus(id,status,select){
 async function submitPaymentNotice(id,phone,button){
   const fileInput=$('#payment-receipt');
   const file=fileInput?.files?.[0];
-  const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'};
   if(!file){toast('Додайте скриншот або квитанцію з банку.');fileInput?.focus();return}
-  const extension=Object.hasOwn(extensions,file.type)?extensions[file.type]:null;
-  if(!extension){toast('Додайте квитанцію у форматі JPG, PNG, WEBP або PDF.');return}
   if(file.size<1||file.size>5242880){toast('Розмір квитанції має бути до 5 МБ.');return}
   button.disabled=true;
   try{
-    const receiptPath=`${id}/${crypto.randomUUID()}.${extension}`;
-    const {error:uploadError}=await supabaseClient.storage.from('payment-receipts').upload(receiptPath,file,{contentType:file.type,upsert:false});
-    if(uploadError)throw uploadError;
-    const {error}=await supabaseClient.rpc('submit_store_payment_notice',{p_order_id:id,p_phone:phone,p_receipt_path:receiptPath});
+    const body=new FormData();
+    body.set('orderId',String(id));
+    body.set('phone',phone);
+    body.set('receipt',file,file.name);
+    body.set('website',$('#payment-receipt-website')?.value||'');
+    const {data,error}=await supabaseClient.functions.invoke('submit-payment-receipt',{body});
     if(error)throw error;
+    if(typeof data?.paymentReceiptPath!=='string')throw new Error('Receipt submission returned no path');
+    const receiptPath=data.paymentReceiptPath;
     button.textContent='Квитанцію надіслано';
     fileInput.disabled=true;
     const order=orderCache.find(item=>String(item.id)===String(id));
     if(order){order.payment_notice_at=new Date().toISOString();order.payment_receipt_path=receiptPath;renderOrders(orderCache)}
     toast('Квитанцію про оплату надіслано адміністратору.');
   }catch(error){
-    console.error('Payment receipt submission failed:',error);
+    console.error('Payment receipt submission failed:',error instanceof Error?error.message:'Unknown error');
     button.disabled=false;
-    toast('Не вдалося надіслати квитанцію. Перевірте з’єднання та оновлену схему Supabase.');
+    toast('Не вдалося надіслати квитанцію. Перевірте з’єднання та спробуйте ще раз.');
   }
 }
 const A={
@@ -1379,7 +1387,7 @@ document.addEventListener('submit',async e=>{
     const managerLink=`<a class="btn ghost" href="${esc(tgUrl(orderMessage))}" target="_blank" rel="noopener">Написати менеджеру в Telegram</a>`;
     const bankDetails=`<p>Банк: Альянс</p>${D.cfg.bankRecipient?`<p>Отримувач: <b>${esc(D.cfg.bankRecipient)}</b></p>`:''}${D.cfg.bankIban?`<p>IBAN: <code>${esc(D.cfg.bankIban)}</code></p>`:''}${D.cfg.bankCard?`<p>Картка: <code>${esc(D.cfg.bankCard)}</code></p>`:''}`;
     const transferComment='<p>У коментарі або призначенні переказу нічого вказувати не потрібно.</p>';
-    const receiptField='<label class="payment-receipt">Квитанція з банку (JPG, PNG, WEBP або PDF, до 5 МБ)<input id="payment-receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><p class="sub">Не надсилайте CVV, PIN, паролі або коди підтвердження.</p>';
+    const receiptField='<label class="payment-receipt">Квитанція з банку (JPG, PNG, WEBP або PDF, до 5 МБ)<input id="payment-receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><label class="receipt-honeypot" aria-hidden="true">Website<input id="payment-receipt-website" type="text" tabindex="-1" autocomplete="off"></label><p class="sub">Не надсилайте CVV, PIN, паролі або коди підтвердження.</p>';
     const paymentInstructions=v.paymentMethod==='cod'
       ?`<h3>Накладений платіж Новою поштою</h3><p>Передоплата за замовлення: <b>${fmt(COD_DEPOSIT)}</b> переказом на реквізити нижче. Решта за товари: <b>${orderSubtotal===null?'уточнюється':fmt(Math.max(0,orderSubtotal-COD_DEPOSIT))}</b> — при отриманні. Доставка та комісія перевізника оплачуються окремо.</p>${bankDetails}${transferComment}${receiptField}<button class="btn" type="button" data-a="payment-notice" data-id="${esc(orderId)}" data-phone="${esc(v.phone.trim())}">Я оплатив передоплату 150 грн</button><p class="sub">Кнопка збереже повідомлення про передоплату; її фактичне надходження перевіряє адміністратор.</p>`
       :orderSubtotal===null
@@ -1398,11 +1406,12 @@ document.addEventListener('submit',async e=>{
     const selectedTheme=themeOption(v.siteTheme);
     if(!selectedTheme)throw new Error('Unsupported site theme');
     const selectedEffects=normalizeThemeEffects({snow:f.elements.snow.checked,santa:f.elements.santa.checked,pumpkin:f.elements.pumpkin.checked,motion:f.elements.motion.checked,intensity:f.elements.intensity.value});
-    const settings={id:'main',manager_telegram:v.tg.trim(),store_telegram:okUrl(v.channel)&&/^https:/.test(v.channel)?v.channel.trim():D.cfg.channel,bank_transfer_recipient:v.bankRecipient.trim(),bank_transfer_iban:v.bankIban.trim(),bank_transfer_card:v.bankCard.trim(),site_theme:selectedTheme.id,theme_effects:selectedEffects};
+    const settings={id:'main',manager_telegram:v.tg.trim(),store_telegram:okUrl(v.channel)&&/^https:/.test(v.channel)?v.channel.trim():D.cfg.channel,bank_transfer_recipient:v.bankRecipient.trim(),bank_transfer_iban:v.bankIban.trim(),bank_transfer_card:v.bankCard.trim(),site_theme:selectedTheme.id,theme_effects:selectedEffects,bot_token:v.botToken?.trim()||null,admin_chat_id:v.adminChatId?.trim()||null};
     const {error}=await supabaseClient.from('store_settings').upsert(settings,{onConflict:'id'});
     if(error)throw error;
     D.cfg.tg=settings.manager_telegram;D.cfg.channel=settings.store_telegram;
     D.cfg.bankRecipient=settings.bank_transfer_recipient;D.cfg.bankIban=settings.bank_transfer_iban;D.cfg.bankCard=settings.bank_transfer_card;
+    D.cfg.botToken=settings.bot_token||'';D.cfg.adminChatId=settings.admin_chat_id||'';
     D.cfg.siteTheme=settings.site_theme;D.cfg.themeEffects=selectedEffects;
     globalTheme=settings.site_theme;globalThemeEffects=selectedEffects;themeEffects={...selectedEffects};
     cacheThemeEffects(themeEffects);themePreviewOriginal=null;themePreviewMotionOverride=false;applyTheme(globalTheme,true);
