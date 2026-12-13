@@ -117,6 +117,7 @@ dialog::backdrop{background:#000b}
 .sz button[aria-pressed=true]{background:var(--vio);border-color:var(--vio)}
 .x{position:absolute;right:12px;top:12px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:#0d0a15cc;font-size:18px}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:24px}
+#login-error{grid-column:1/-1;margin:0;color:var(--hot);font-size:13px}
 .f h3{grid-column:1/-1;font-size:22px}
 .f label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute)}
 .f label.w,.f .w{grid-column:1/-1}
@@ -288,7 +289,7 @@ const supabaseClient=STORE_CONFIG.supabaseUrl&&STORE_CONFIG.supabaseAnonKey&&win
   :null;
 const CATS=[['kicks','Кросівки'],['pant','Штани'],['hood','Худі та кофти'],['jack','Куртки'],['tee','Футболки'],['acc','Аксесуари']];
 const CL=Object.fromEntries(CATS);
-let admin=false,cur=null,galleryIndex=0,st={cat:'all',q:'',sort:'new',sale:new URLSearchParams(location.search).get('sale')==='1',sel:{}};
+let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,st={cat:'all',q:'',sort:'new',sale:new URLSearchParams(location.search).get('sale')==='1',sel:{}};
 let cart=[],cartStorageError=false,orderCache=[];
 const CART_KEY='jw-cart-v1';
 const $=s=>document.querySelector(s);
@@ -541,13 +542,26 @@ async function saveProduct(p,isNew=false){
   if(!data)throw new Error('Product save returned no row');
   return productFromRow(data);
 }
+async function signOutWithoutReload(){
+  ignoreSignedOutReload=true;
+  try{
+    const {error}=await supabaseClient.auth.signOut();
+    if(error)throw error;
+  }catch(error){
+    ignoreSignedOutReload=false;
+    throw error;
+  }
+}
 async function verifyAdmin(session,required=true){
+  if(!session?.user?.id)throw new Error('No authenticated Supabase session');
   const {data,error}=await supabaseClient.from('store_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
   if(error)throw error;
   if(!data){
     if(required){
-      await supabaseClient.auth.signOut();
-      throw new Error('Цей акаунт не має доступу до адмін-панелі.');
+      await signOutWithoutReload();
+      const accessError=new Error('This Supabase user is not registered as a store admin.');
+      accessError.code='STORE_ADMIN_REQUIRED';
+      throw accessError;
     }
     admin=false;
     await loadStore();
@@ -562,12 +576,13 @@ function login(){
   <p class="w sub" style="margin:0">Увійдіть за email і паролем адміністратора магазину.</p>
   <label class="w">Email<input name="email" type="email" autocomplete="username" required></label>
   <label class="w">Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+  <p class="w" id="login-error" role="alert" aria-live="polite" hidden></p>
   <div class="acts w"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button class="btn" id="login-submit">Увійти</button></div></form>`;
   $('#sd').showModal();
 }
 async function logout(){
-  const {error}=await supabaseClient.auth.signOut();
-  if(error){toast('Не вдалося завершити сесію. Спробуйте ще раз.');return}
+  try{await signOutWithoutReload()}
+  catch(error){console.error('Admin sign-out failed:',error);toast('Не вдалося завершити сесію. Спробуйте ще раз.');return}
   admin=false;
   await loadStore();
   toast('Ви вийшли з адмін-панелі.');
@@ -579,6 +594,7 @@ async function initialize(){
   supabaseClient.auth.onAuthStateChange(event=>{
     if(event==='SIGNED_OUT'){
       admin=false;
+      if(ignoreSignedOutReload){ignoreSignedOutReload=false;return}
       setTimeout(()=>loadStore().catch(()=>toast('Не вдалося оновити каталог. Перезавантажте сторінку.')),0);
     }
   });
@@ -824,8 +840,9 @@ document.addEventListener('submit',async e=>{
   if(!['ef','sf','lf','cf','customer-order-lookup'].includes(f.id))return;
   e.preventDefault();
   const b=f.querySelector('button[type="submit"],button:not([type])');
-  if(b){b.disabled=true;b.textContent=f.id==='customer-order-lookup'?'Шукаю…':'Зберігаю…'}
+  if(b){b.disabled=true;b.textContent=f.id==='lf'?'Перевіряю…':f.id==='customer-order-lookup'?'Шукаю…':'Зберігаю…'}
   const v=Object.fromEntries(new FormData(f));
+  let loginStage='credentials';
   try{
   if(f.id==='customer-order-lookup'){
     const phone=normalizePhone(v.phone);
@@ -841,6 +858,7 @@ document.addEventListener('submit',async e=>{
   }else if(f.id==='lf'){
     const {data,error}=await supabaseClient.auth.signInWithPassword({email:v.email.trim(),password:v.password});
     if(error)throw error;
+    loginStage='admin-check';
     await verifyAdmin(data.session);
     toast('Вхід виконано.');
   }else if(f.id==='cf'){
@@ -923,7 +941,21 @@ document.addEventListener('submit',async e=>{
   }catch(error){
     if(f.id==='cf')console.error('Order submission failed:',error);
     if(f.id==='customer-order-lookup')console.error('Customer order lookup failed:',error);
-    toast(f.id==='lf'?'Невірний email/пароль або обліковий запис не має прав адміністратора.':f.id==='cf'?'Не вдалося надіслати заявку. Перевірте з’єднання та спробуйте ще раз.':f.id==='customer-order-lookup'?'Не вдалося перевірити замовлення. Спробуйте ще раз або перевірте налаштування Supabase.':'Не вдалося зберегти зміни. Перевірте з’єднання й повторіть спробу.');
+    if(f.id==='lf'){
+      admin=false;
+      console.error('Admin sign-in failed:',error);
+      const loginError=$('#login-error');
+      if(loginError){
+        loginError.textContent=error?.code==='STORE_ADMIN_REQUIRED'
+          ?'Email і пароль правильні, але цей користувач не має ролі адміністратора. Додайте його UUID до public.store_admins у Supabase.'
+          :loginStage==='credentials'
+            ?'Не вдалося увійти. Перевірте email, пароль і підтвердження email у Supabase Auth.'
+            :'Вхід пройшов, але не вдалося перевірити права або завантажити дані. Перевірте public.store_admins, supabase/schema.sql і політики доступу.';
+        loginError.hidden=false;
+      }else toast('Не вдалося увійти. Перевірте налаштування Supabase.');
+    }else{
+      toast(f.id==='cf'?'Не вдалося надіслати заявку. Перевірте з’єднання та спробуйте ще раз.':f.id==='customer-order-lookup'?'Не вдалося перевірити замовлення. Спробуйте ще раз або перевірте налаштування Supabase.':'Не вдалося зберегти зміни. Перевірте з’єднання й повторіть спробу.');
+    }
   }finally{if(b&&b.isConnected){b.disabled=false;b.textContent=f.id==='lf'?'Увійти':f.id==='cf'?'Надіслати заявку':f.id==='customer-order-lookup'?'Знайти замовлення':'Зберегти'}}
 });
 function splash(){
