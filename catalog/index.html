@@ -132,6 +132,13 @@ dialog::backdrop{background:#000b}
 .sz button{min-width:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:none}
 .sz button[aria-pressed=true]{background:var(--vio);border-color:var(--vio)}
 .x{position:absolute;right:12px;top:12px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:#0d0a15cc;font-size:18px}
+dialog#pd{position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important}
+dialog#pd .pd{grid-template-columns:minmax(0,1.2fr) minmax(360px,.8fr);height:100dvh;min-height:0}
+dialog#pd .pd-gallery{min-width:0}
+dialog#pd .pd-gallery .ph{height:100%;min-height:0;aspect-ratio:auto}
+dialog#pd .pd-gallery img{object-fit:contain}
+dialog#pd .in{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:clamp(24px,5vw,72px)}
+dialog#pd .x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);right:16px;z-index:20;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.38);background:rgba(9,9,11,.82);font-size:24px;line-height:1;box-shadow:0 5px 18px rgba(0,0,0,.32)}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:24px}
 .f h3{grid-column:1/-1;font-size:22px}
 .f label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute)}
@@ -545,7 +552,10 @@ function shell(){
   side();grid();renderCart();abar();renderReviews();
   ['pd','ed','sd','cd','od','buyer-orders'].forEach(id=>{
     const dialog=$(`#${id}`);
-    dialog?.addEventListener('close',()=>document.body.classList.remove('mobile-product-open'));
+    if(id==='pd'){
+      dialog?.addEventListener('close',()=>document.body.classList.remove('mobile-product-open'));
+      dialog?.addEventListener('cancel',event=>event.preventDefault());
+    }
   });
 }
 function side(){
@@ -741,7 +751,7 @@ function openPd(p){
   <span class="sub">Ціну й доставку менеджер підтвердить перед оплатою.</span></div></div>`;
   if(!$('#pd').open)$('#pd').showModal();
   $('#pd').scrollTop=0;
-  if(matchMedia('(max-width:820px)').matches)document.body.classList.add('mobile-product-open');
+  document.body.classList.add('mobile-product-open');
 }
 function editor(p){
   cur=p?{...p,images:photos(p)}:{id:`draft-${Date.now()}`,name:'',cat:'kicks',kind:'rep',price:'',disc:0,sizes:[],desc:'',img:'',images:[],isNew:true,hidden:false,_new:1};
@@ -942,7 +952,7 @@ const A={
 };
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.id,t,e);
-  if(e.target.tagName==='DIALOG')e.target.close();
+  if(e.target.tagName==='DIALOG'&&e.target.id!=='pd')e.target.close();
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value;grid()}});
 document.addEventListener('change',async e=>{
