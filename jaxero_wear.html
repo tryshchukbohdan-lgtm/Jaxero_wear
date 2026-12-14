@@ -272,6 +272,7 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
 @keyframes logoSpin{0%,14%{transform:rotateY(0deg)}70%,100%{transform:rotateY(360deg)}}
 @keyframes logoFlight{0%,14%{opacity:0;transform:scale(.72)}20%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translate(-43vw,-43vh) scale(.15)}}
 @media(prefers-reduced-motion:reduce){#sp .sp-flight,#sp .sp-flight img{animation:none}*,*::before,*::after{transition:none!important}}
+@media(min-width:821px) and (prefers-reduced-motion:reduce){#sp .sp-flight{animation:logoFlight 2.2s cubic-bezier(.22,.74,.18,1) both}#sp .sp-flight img{animation:logoSpin 2.2s cubic-bezier(.45,.05,.55,.95) both}}
 @media(max-width:820px){.hero-banner{width:100%;max-width:none;height:auto;aspect-ratio:16/9}}
 .cart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
 .cart-head h2{margin-bottom:8px}
@@ -1668,7 +1669,9 @@ document.addEventListener('submit',async e=>{
 function splash(){
   const s=document.createElement('div');s.id='sp';s.innerHTML=`<div class="sp-flight"><img src="${LOGO}" alt="Jaxero Wear"></div>`;document.body.append(s);
   const go=()=>{s.classList.add('out');setTimeout(()=>s.remove(),700)};
-  s.onclick=go;setTimeout(go,window.matchMedia('(prefers-reduced-motion: reduce)').matches?100:2200);
+  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const desktop=window.matchMedia('(min-width: 821px)').matches;
+  s.onclick=go;setTimeout(go,reduceMotion&&!desktop?100:2200);
 }
 initialize();
 </script>
