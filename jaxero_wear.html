@@ -666,6 +666,23 @@ function normalizePhone(value){
   const normalized=digits.length===10&&digits.startsWith('0')?`380${digits.slice(1)}`:digits;
   return/^[1-9]\d{7,14}$/.test(normalized)?normalized:'';
 }
+function orderNoteWithTelegram(note,value){
+  const rawUsername=String(value||'').trim();
+  const username=rawUsername.replace(/^@/,'');
+  if(rawUsername&&!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(username))return null;
+  const telegramLine=username?`Telegram для зв’язку: @${username}`:'';
+  const result=[String(note||'').trim(),telegramLine].filter(Boolean).join('\n');
+  return result.length<=1000?result:null;
+}
+function orderTelegram(order){
+  const stored=String(order.telegram_username||'').trim().replace(/^@/,'');
+  if(/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(stored))return stored;
+  const match=String(order.note||'').match(/(?:^|\n)Telegram для зв’язку:\s*@?([A-Za-z][A-Za-z0-9_]{4,31})(?=\n|$)/);
+  return match?match[1]:'';
+}
+function orderNoteForAdmin(note){
+  return String(note||'').replace(/(?:^|\n)Telegram для зв’язку:\s*@?[A-Za-z][A-Za-z0-9_]{4,31}(?=\n|$)/g,'').trim();
+}
 function customerOrders(){
   if(!supabaseClient){toast('Перегляд замовлень стане доступним після підключення Supabase.');return}
   const dialog=$('#buyer-orders');
@@ -1280,6 +1297,7 @@ function checkout(){
   ${!canTransfer?'<p class="w sub" style="margin:0">Переказ і передоплата для накладеного платежу недоступні, доки адміністратор не збереже IBAN або номер картки Банку Альянс у налаштуваннях.</p>':canCod?`<p class="w sub" style="margin:0">Для накладеного платежу потрібно внести передоплату ${fmt(COD_DEPOSIT)}. Решта за товари (${fmt(subtotal-COD_DEPOSIT)}) сплачується при отриманні.</p>`:'<p class="w sub" style="margin:0">Накладений платіж із передоплатою 150 грн доступний для замовлень від 150 грн.</p>'}
   <label class="w">Ім’я та прізвище<input name="customerName" autocomplete="name" maxlength="100" required></label>
   <label class="w">Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+380..." required></label>
+  <label class="w">Telegram для зв’язку (необов’язково)<input name="telegramUsername" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="33" pattern="@?[A-Za-z][A-Za-z0-9_]{4,31}" placeholder="@username"><span class="sub">Менеджер зможе написати вам у Telegram.</span></label>
   <label>Область / регіон<input name="region" autocomplete="address-level1" maxlength="120" required></label>
   <label>Місто<input name="city" autocomplete="address-level2" maxlength="120" required></label>
   <label>Нова пошта<input name="delivery" maxlength="180" placeholder="Відділення-поштомат (номер і місто)" required></label>
@@ -1303,17 +1321,20 @@ function renderOrders(rows){
   <div class="order-list">${rows.length?rows.map(order=>{
     const items=Array.isArray(order.items)?order.items:[];
     const phone=String(order.phone||'');
+    const customerTelegram=orderTelegram(order);
+    const telegramUrl=customerTelegram?`https://t.me/${encodeURIComponent(customerTelegram)}`:'';
+    const note=orderNoteForAdmin(order.note);
     return `<article class="order-card"><h4>Заявка #${esc(String(order.id).slice(0,8))} · ${esc(ORDER_STATUS[order.status]||order.status)}</h4>
       <p class="sub">${esc(new Date(order.created_at).toLocaleString('uk-UA'))}</p>
       <p><b>${esc(order.customer_name)}</b> · <a href="tel:${esc(phone.replace(/[^\d+]/g,''))}">${esc(phone)}</a></p>
       <p>${order.region?`${esc(order.region)} · `:''}${esc(order.city)} · Нова пошта: ${esc(order.delivery_details)}</p>
-      ${order.note?`<p class="sub">Коментар: ${esc(order.note)}</p>`:''}
+      ${note?`<p class="sub">Коментар: ${esc(note)}</p>`:''}
       <p><b>Оплата:</b> ${esc(paymentLabel(order))}${order.payment_notice_at?` · <span class="sub">клієнт повідомив про оплату ${esc(new Date(order.payment_notice_at).toLocaleString('uk-UA'))}</span>`:''}</p>
       ${order.payment_receipt_url?`<p><b>Квитанція:</b> <a href="${esc(order.payment_receipt_url)}" target="_blank" rel="noopener">Переглянути квитанцію</a></p>`:order.payment_receipt_path?'<p class="sub">Квитанція прикріплена, але посилання не створилося. Оновіть список замовлень.</p>':''}
       <ul class="order-lines">${items.map(item=>`<li>${esc(item.name)}${item.size?` · ${esc(item.size)}`:''} × ${Number(item.quantity)||0} — ${fmt((Number(item.unit_price)||0)*(Number(item.quantity)||0))}</li>`).join('')}</ul>
       <p><b>Попередня сума: ${fmt(Number(order.subtotal)||0)}</b></p>
       <div class="order-tools"><label class="sub">Статус <select data-order-status="${esc(order.id)}" data-current="${esc(order.status)}">${Object.entries(ORDER_STATUS).map(([key,label])=>`<option value="${key}"${order.status===key?' selected':''}>${label}</option>`).join('')}</select></label>
-      <a class="btn ghost sm" href="${esc(tgUrl(`Привіт! Пишу щодо замовлення #${String(order.id).slice(0,8)}.`))}" target="_blank" rel="noopener">Зв’язатися в Telegram</a></div>
+      ${telegramUrl?`<a class="btn ghost sm" href="${esc(telegramUrl)}" target="_blank" rel="noopener">Написати клієнту в Telegram</a>`:'<span class="sub">Telegram не вказано</span>'}</div>
     </article>`;
   }).join(''):'<p class="cart-empty">Замовлень поки немає.</p>'}</div>`;
 }
@@ -1554,6 +1575,8 @@ document.addEventListener('submit',async e=>{
     toast('Вхід виконано.');
   }else if(f.id==='cf'){
     if(!supabaseClient)throw new Error('Supabase is not configured');
+    const orderNote=orderNoteWithTelegram(v.note,v.telegramUsername);
+    if(orderNote===null){toast('Скоротіть коментар, щоб зберегти Telegram у замовленні.');f.elements.note.focus();return}
     const items=cart.map(item=>({product_id:item.productId,size:item.size||null,quantity:item.quantity}));
     const orderArgs={
       p_customer_name:v.customerName.trim(),
@@ -1561,7 +1584,7 @@ document.addEventListener('submit',async e=>{
       p_region:v.region.trim(),
       p_city:v.city.trim(),
       p_delivery:v.delivery.trim(),
-      p_note:(v.note||'').trim(),
+      p_note:orderNote,
       p_items:items,
       p_consent:v.consent==='on',
       p_payment_method:v.paymentMethod
