@@ -982,9 +982,9 @@ async function loadStore(){
   D.cfg.themeEffects=globalThemeEffects;
   themeEffects={...globalThemeEffects};
   cacheThemeEffects(themeEffects);
-  renderReviews();
   applyTheme(globalTheme,true);
   shell();
+  renderReviews();
 }
 function subscribeToStoreTheme(){
   if(!supabaseClient||themeChannel)return;
