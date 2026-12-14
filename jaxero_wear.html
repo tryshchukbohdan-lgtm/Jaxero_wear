@@ -449,10 +449,6 @@ dialog[open]::before{display:none!important}
 .theme-effects{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden}
 .theme-effects canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .theme-snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:var(--theme-intensity)}
-.theme-sleigh{position:absolute;top:15vh;left:-320px;width:clamp(160px,24vw,320px);height:auto;opacity:0;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.28));pointer-events:none}
-.theme-sleigh img{display:block;width:100%;height:auto}
-.theme-sleigh.is-flying{opacity:.94;animation:sleigh-flight 32s linear both}
-.theme-sleigh.is-flying img{animation:sleigh-orientation 32s steps(1,end) both}
 .theme-pumpkin{position:absolute;right:20px;bottom:18px;display:flex;align-items:flex-end;gap:8px;opacity:var(--pumpkin-opacity,.85);pointer-events:none}
 .theme-pumpkin[hidden]{display:none}
 .theme-pumpkin-icon{font-size:clamp(36px,5vw,56px);line-height:1;filter:drop-shadow(0 5px 12px rgba(0,0,0,.32));animation:pumpkin-bob 4.2s ease-in-out infinite}
@@ -471,14 +467,12 @@ dialog[open]::before{display:none!important}
 .theme-preview-character{grid-column:1/-1;align-items:center;justify-content:center;gap:10px;min-height:42px;padding:7px 10px;border-radius:10px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);font-size:13px;font-weight:600}
 .theme-preview-character:not([hidden]){display:flex}
 .theme-preview-character[hidden]{display:none}
-@keyframes sleigh-flight{0%{transform:translate3d(-5vw,0,0)}50%{transform:translate3d(calc(100vw + 640px),0,0)}100%{transform:translate3d(-5vw,0,0)}}
-@keyframes sleigh-orientation{0%,49.99%{transform:scaleX(-1)}50%,100%{transform:none}}
 @keyframes garland-glow{from{opacity:.48}to{opacity:1}}
 @keyframes promo-pulse{0%,100%{box-shadow:0 3px 12px var(--glow)}50%{box-shadow:0 4px 20px var(--glow)}}
 @keyframes cyber-breathe{from{box-shadow:0 0 30px rgba(69,220,255,.1)}to{box-shadow:0 0 52px rgba(193,138,255,.2)}}
 @keyframes pumpkin-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
 :root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-@media(prefers-reduced-motion:reduce){.theme-sleigh{display:none!important}:root[data-theme="winter-magic"] header::after,:root[data-theme="promo-drop"] .pill{animation:none}}
+@media(prefers-reduced-motion:reduce){:root[data-theme="winter-magic"] header::after,:root[data-theme="promo-drop"] .pill{animation:none}}
 @media(max-width:600px){.theme-preview{grid-template-columns:1fr auto}.theme-preview .btn{grid-column:1/-1}.theme-effects-controls{grid-template-columns:1fr}.category-tabs{margin-inline:-2px}}
 .mobile-menu-toggle{display:none}
 .mobile-drawer{position:fixed;inset:0 auto 0 0;margin:0;width:min(86vw,350px);max-width:350px;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:0 16px 16px 0;overscroll-behavior:contain}
@@ -550,7 +544,7 @@ const THEME_OPTIONS=[
   {id:'light',label:'Світла',palette:'light'},
   {id:'new-year',label:'Новорічна',palette:'dark'},
   {id:'christmas',label:'Різдвяна',palette:'dark'},
-  {id:'winter-magic',label:'Winter Magic',palette:'dark',defaultEffects:{snow:true,santa:true,motion:true,intensity:45}},
+  {id:'winter-magic',label:'Winter Magic',palette:'dark',defaultEffects:{snow:true,motion:true,intensity:45}},
   {id:'cyber-night',label:'Cyber / Night',palette:'dark'},
   {id:'promo-drop',label:'Promo / Drop',palette:'dark'},
   {id:'halloween',label:'Геловінська',palette:'dark',defaultEffects:{pumpkin:true,motion:true,intensity:45}},
@@ -560,13 +554,12 @@ const THEME_OPTIONS=[
   {id:'autumn',label:'Осіння',palette:'light'},
   {id:'ukrainian',label:'Українська',palette:'light'}
 ];
-const DEFAULT_THEME_EFFECTS={snow:false,santa:false,pumpkin:false,motion:true,intensity:45};
+const DEFAULT_THEME_EFFECTS={snow:false,pumpkin:false,motion:true,intensity:45};
 function normalizeThemeEffects(value){
   const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
   const intensity=Number(source.intensity);
   return{
     snow:source.snow===true,
-    santa:source.santa===true,
     pumpkin:source.pumpkin===true,
     motion:source.motion!==false,
     intensity:Number.isFinite(intensity)?Math.max(0,Math.min(100,intensity)):DEFAULT_THEME_EFFECTS.intensity
@@ -1198,7 +1191,6 @@ function previewThemeSettings(form,themeChanged=false){
   }
   themeEffects=normalizeThemeEffects({
     snow:form.elements.snow.checked,
-    santa:form.elements.santa.checked,
     pumpkin:form.elements.pumpkin.checked,
     motion:form.elements.motion.checked,
     intensity:form.elements.intensity.value
@@ -1208,7 +1200,7 @@ function previewThemeSettings(form,themeChanged=false){
   $('#theme-preview-title').textContent=selected.label;
   $('#theme-intensity-value').textContent=`${themeEffects.intensity}%`;
   $('#theme-preview-message').textContent=selected.id==='winter-magic'
-    ?'Сніг і проліт саней можна окремо вимкнути нижче.'
+    ?'Сніг можна окремо вимкнути нижче.'
     :selected.id==='cyber-night'
       ?'Неонові акценти, глибокі поверхні та м’яке світіння.'
       :selected.id==='promo-drop'
@@ -1219,9 +1211,7 @@ function previewThemeSettings(form,themeChanged=false){
   const character=$('#theme-preview-character');
   const decoration=selected.id==='halloween'&&themeEffects.pumpkin
     ?'🎃  Бу! Знижки вже тут.'
-    :['winter-magic','new-year','christmas'].includes(selected.id)&&themeEffects.santa
-      ?'🎅🛷  Санта пролітає над сторінкою.'
-      :'';
+    :'';
   character.textContent=decoration;
   character.hidden=!decoration;
   const motionNote=$('#theme-motion-note');
@@ -1250,12 +1240,11 @@ function settings(){
   <div class="theme-preview w" aria-live="polite"><div><span class="theme-preview-kicker">ПЕРЕГЛЯД ТЕМИ</span><h4 id="theme-preview-title">${esc(themeOption(D.cfg.siteTheme)?.label||'Нічна')}</h4><p id="theme-preview-message">Попередній перегляд кольорів, поверхонь і кнопок.</p></div><span class="pill">NEW DROP</span><span class="btn sm" aria-hidden="true">Приклад кнопки</span><div id="theme-preview-character" class="theme-preview-character" aria-hidden="true" hidden></div></div>
   <fieldset class="theme-effects-controls w"><legend>Декоративні ефекти</legend>
     <label class="ck"><input name="snow" type="checkbox"${globalThemeEffects.snow?' checked':''}> Сніг</label>
-    <label class="ck"><input name="santa" type="checkbox"${globalThemeEffects.santa?' checked':''}> Санта на санях</label>
     <label class="ck"><input name="pumpkin" type="checkbox"${globalThemeEffects.pumpkin?' checked':''}> Гарбуз говорить на Геловін</label>
     <label class="ck"><input name="motion" type="checkbox"${globalThemeEffects.motion?' checked':''}> Анімація увімкнена</label>
     <label class="ck w"><input name="previewMotion" type="checkbox"> Дозволити рух лише в моєму прев’ю, навіть якщо система його зменшує</label>
     <label class="w">Інтенсивність <output id="theme-intensity-value">${globalThemeEffects.intensity}%</output><input name="intensity" type="range" min="0" max="100" step="5" value="${globalThemeEffects.intensity}"></label>
-    <p class="w sub" id="theme-motion-note">Сніг і Санта працюють у зимових темах, гарбуз — у темі Геловіну. Режим «Зменшити рух» вимикає анімації відвідувачам, які його ввімкнули.</p>
+    <p class="w sub" id="theme-motion-note">Сніг працює у зимових темах, гарбуз — у темі Геловіну. Режим «Зменшити рух» вимикає анімації відвідувачам, які його ввімкнули.</p>
   </fieldset>
   <p class="w sub" style="margin:0">Тема й ефекти застосовуються для всіх відвідувачів без перезавантаження.</p>
   <h3 class="w">Telegram-бот для сповіщень про замовлення</h3>
@@ -1642,14 +1631,14 @@ document.addEventListener('submit',async e=>{
   }else if(f.id==='sf'){
     const selectedTheme=themeOption(v.siteTheme);
     if(!selectedTheme)throw new Error('Unsupported site theme');
-    const selectedEffects=normalizeThemeEffects({snow:f.elements.snow.checked,santa:f.elements.santa.checked,pumpkin:f.elements.pumpkin.checked,motion:f.elements.motion.checked,intensity:f.elements.intensity.value});
+    const selectedEffects=normalizeThemeEffects({snow:f.elements.snow.checked,pumpkin:f.elements.pumpkin.checked,motion:f.elements.motion.checked,intensity:f.elements.intensity.value});
     const botToken=(v.botToken||D.cfg.botToken||'').trim();
     const adminChatId=(v.adminChatId||D.cfg.adminChatId||'').trim();
     if(botToken||adminChatId){
       if(!/^\d+:[A-Za-z0-9_-]{20,}$/.test(botToken))throw new Error('Введіть коректний Bot Token бота.');
       if(!/^(-?\d+)$/.test(adminChatId))throw new Error('Введіть коректний Telegram Chat ID.');
     }
-    const settings={id:'main',manager_telegram:v.tg.trim(),store_telegram:okUrl(v.channel)&&/^https:/.test(v.channel)?v.channel.trim():D.cfg.channel,bank_transfer_recipient:v.bankRecipient.trim(),bank_transfer_iban:v.bankIban.trim(),bank_transfer_card:v.bankCard.trim(),site_theme:selectedTheme.id,theme_effects:selectedEffects,bot_token:botToken||null,admin_chat_id:adminChatId||null};
+    const settings={id:'main',manager_telegram:v.tg.trim(),store_telegram:okUrl(v.channel)&&/^https:/.test(v.channel)?v.channel.trim():D.cfg.channel,bank_transfer_recipient:v.bankRecipient.trim(),bank_transfer_iban:v.bankIban.trim(),bank_transfer_card:v.bankCard.trim(),site_theme:selectedTheme.id,theme_effects:{...selectedEffects,santa:false},bot_token:botToken||null,admin_chat_id:adminChatId||null};
     const {error}=await supabaseClient.from('store_settings').upsert(settings,{onConflict:'id'});
     if(error)throw error;
     D.cfg.tg=settings.manager_telegram;D.cfg.channel=settings.store_telegram;

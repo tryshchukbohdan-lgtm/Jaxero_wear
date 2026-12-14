@@ -5,19 +5,16 @@
   let layer;
   let canvas;
   let context;
-  let sleigh;
   let pumpkin;
   let pumpkinLine;
   let particles = [];
   let animationFrame = 0;
-  let sleighTimer = 0;
-  let sleighEndTimer = 0;
   let particleWidth = 0;
   let pumpkinTimer = 0;
   let pumpkinTalkTimer = 0;
   let pumpkinLineIndex = 0;
   let lastFrame = 0;
-  let config = {theme: 'dark', snow: false, santa: false, motion: true, intensity: 45, previewOverride: false};
+  let config = {theme: 'dark', snow: false, motion: true, intensity: 45, previewOverride: false};
 
   function ensureLayer() {
     if (layer) return;
@@ -25,10 +22,9 @@
     layer.id = 'theme-effects';
     layer.className = 'theme-effects';
     layer.setAttribute('aria-hidden', 'true');
-    layer.innerHTML = '<canvas class="theme-snow"></canvas><div class="theme-sleigh"><img src="santa-sleigh.webp" alt=""></div><div class="theme-pumpkin"><span class="theme-pumpkin-line"></span><span class="theme-pumpkin-icon">🎃</span></div>';
+    layer.innerHTML = '<canvas class="theme-snow"></canvas><div class="theme-pumpkin"><span class="theme-pumpkin-line"></span><span class="theme-pumpkin-icon">🎃</span></div>';
     document.body.append(layer);
     canvas = layer.querySelector('canvas');
-    sleigh = layer.querySelector('.theme-sleigh');
     pumpkin = layer.querySelector('.theme-pumpkin');
     pumpkinLine = layer.querySelector('.theme-pumpkin-line');
     context = canvas.getContext('2d');
@@ -98,26 +94,6 @@
     animationFrame = requestAnimationFrame(drawSnow);
   }
 
-  function clearSleighTimers() {
-    clearTimeout(sleighTimer);
-    clearTimeout(sleighEndTimer);
-    sleighTimer = 0;
-    sleighEndTimer = 0;
-    if (sleigh) sleigh.classList.remove('is-flying');
-  }
-
-  function scheduleSleigh(delay) {
-    if (!motionEnabled() || !config.santa || !winterThemes.has(config.theme)) return;
-    sleighTimer = window.setTimeout(() => {
-      if (!motionEnabled()) return;
-      sleigh.classList.add('is-flying');
-      sleighEndTimer = window.setTimeout(() => {
-        sleigh.classList.remove('is-flying');
-        scheduleSleigh(26000 + Math.random() * 16000);
-      }, 33000);
-    }, delay);
-  }
-
   function clearPumpkinTimers() {
     clearTimeout(pumpkinTimer);
     clearTimeout(pumpkinTalkTimer);
@@ -143,7 +119,6 @@
     ensureLayer();
     const winter = winterThemes.has(config.theme);
     const snowActive = winter && config.snow && config.intensity > 0;
-    const santaActive = winter && config.santa;
     const pumpkinActive = config.theme === 'halloween' && config.pumpkin;
     const moving = motionEnabled();
     document.documentElement.dataset.motion = moving ? 'on' : 'off';
@@ -153,7 +128,6 @@
     if (animationFrame) cancelAnimationFrame(animationFrame);
     animationFrame = 0;
     lastFrame = 0;
-    clearSleighTimers();
     clearPumpkinTimers();
     pumpkin.hidden = !pumpkinActive;
     if (pumpkinActive) {
@@ -166,7 +140,6 @@
     } else if (context) {
       context.clearRect(0, 0, canvas.width, canvas.height);
     }
-    if (santaActive && moving) scheduleSleigh(6500);
     if (pumpkinActive && moving) schedulePumpkin(2500);
   }
 
@@ -175,7 +148,6 @@
     config = {
       theme: String(next?.theme || 'dark'),
       snow: next?.snow === true,
-      santa: next?.santa === true,
       pumpkin: next?.pumpkin === true,
       motion: next?.motion !== false,
       intensity: Number.isFinite(intensity) ? Math.min(100, Math.max(0, intensity)) : 45,
