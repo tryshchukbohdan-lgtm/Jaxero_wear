@@ -376,6 +376,33 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
 :root[data-theme="winter-magic"] .hero-banner{box-shadow:0 16px 48px rgba(47,113,151,.24),0 0 35px rgba(132,207,230,.12)}
 :root[data-theme="cyber-night"] .hero-banner{border:1px solid rgba(75,239,255,.36);box-shadow:0 0 42px rgba(69,220,255,.13);animation:cyber-breathe 5s ease-in-out infinite alternate}
 :root[data-theme="promo-drop"] .pill{animation:promo-pulse 2.8s ease-in-out infinite}
+header::before,dialog[open]::before{content:"";position:absolute;pointer-events:none;z-index:3}
+header::before{left:10px;right:10px;bottom:-5px;height:10px;border-radius:0 0 50% 50%;opacity:.9}
+dialog[open]{position:relative;isolation:isolate}
+dialog[open]::before{inset:-7px;border-radius:22px;opacity:.88}
+:root[data-theme="new-year"] header::before{border-bottom:3px dotted #f6dc83;background:radial-gradient(circle,#f6dc83 0 2px,transparent 3px) 0 100%/24px 8px repeat-x;filter:drop-shadow(0 2px 5px rgba(246,220,131,.55))}
+:root[data-theme="new-year"] dialog[open]::before{border:2px solid rgba(246,220,131,.72);box-shadow:inset 0 0 18px rgba(129,183,204,.18),0 0 18px rgba(246,220,131,.14)}
+:root[data-theme="christmas"] header::before{border-bottom:3px solid #6b9d67;background:radial-gradient(circle,#d6b66c 0 2px,transparent 3px) 0 100%/20px 8px repeat-x;filter:drop-shadow(0 2px 5px rgba(213,182,108,.4))}
+:root[data-theme="christmas"] dialog[open]::before{border:2px solid rgba(213,182,108,.72);box-shadow:inset 0 0 18px rgba(160,54,69,.12),0 0 16px rgba(213,182,108,.12)}
+:root[data-theme="winter-magic"] dialog[open]::before{border:2px solid rgba(216,239,255,.72);box-shadow:inset 0 0 22px rgba(132,207,230,.18),0 0 18px rgba(132,207,230,.16)}
+:root[data-theme="halloween"] header::before{border-bottom:2px dashed #e78a45;background:radial-gradient(circle,#e78a45 0 2px,transparent 3px) 0 100%/22px 8px repeat-x}
+:root[data-theme="halloween"] dialog[open]::before{border:2px solid rgba(231,138,69,.68);box-shadow:inset 0 0 20px rgba(112,61,143,.15),0 0 16px rgba(231,138,69,.12)}
+:root[data-theme="valentines"] header::before{border-bottom:2px solid rgba(216,94,121,.72);background:radial-gradient(circle,#d85e79 0 2px,transparent 3px) 0 100%/20px 8px repeat-x}
+:root[data-theme="valentines"] dialog[open]::before{border:2px solid rgba(216,94,121,.58);box-shadow:0 0 16px rgba(216,94,121,.12)}
+:root[data-theme="easter"] header::before{border-bottom:2px solid rgba(156,173,98,.72);background:radial-gradient(circle,#9cad62 0 2px,transparent 3px) 0 100%/18px 8px repeat-x}
+:root[data-theme="easter"] dialog[open]::before{border:2px dotted rgba(156,173,98,.68);box-shadow:0 0 16px rgba(145,130,183,.12)}
+:root[data-theme="summer"] header::before{border-bottom:2px solid rgba(224,162,83,.72);background:radial-gradient(circle,#e0a253 0 2px,transparent 3px) 0 100%/22px 8px repeat-x}
+:root[data-theme="summer"] dialog[open]::before{border:2px solid rgba(37,125,131,.62);box-shadow:0 0 16px rgba(224,162,83,.12)}
+:root[data-theme="autumn"] header::before{border-bottom:2px solid rgba(189,136,71,.72);background:radial-gradient(circle,#bd8847 0 2px,transparent 3px) 0 100%/20px 8px repeat-x}
+:root[data-theme="autumn"] dialog[open]::before{border:2px solid rgba(189,136,71,.68);box-shadow:0 0 16px rgba(149,96,47,.12)}
+:root[data-theme="ukrainian"] header::before{border-bottom:3px solid #27518c;background:linear-gradient(90deg,#27518c 0 50%,#e3b844 50% 100%) 0 100%/28px 3px repeat-x}
+:root[data-theme="ukrainian"] dialog[open]::before{border:2px solid rgba(39,81,140,.72);box-shadow:inset 0 -4px 0 rgba(227,184,68,.46),0 0 16px rgba(39,81,140,.12)}
+:root[data-theme="cyber-night"] header::before{border-bottom:2px solid rgba(75,239,255,.58);box-shadow:0 3px 10px rgba(75,239,255,.2)}
+:root[data-theme="cyber-night"] dialog[open]::before{border:2px solid rgba(75,239,255,.62);box-shadow:inset 0 0 18px rgba(75,239,255,.12),0 0 18px rgba(75,239,255,.14)}
+:root[data-theme="promo-drop"] header::before{border-bottom:2px solid var(--vio2);background:radial-gradient(circle,var(--vio2) 0 2px,transparent 3px) 0 100%/16px 8px repeat-x}
+:root[data-theme="promo-drop"] dialog[open]::before{border:2px solid var(--vio2);box-shadow:0 0 18px var(--glow)}
+:root[data-theme="dark"] dialog[open]::before{border:1px solid rgba(177,140,255,.28)}
+:root[data-theme="classic"] dialog[open]::before,:root[data-theme="light"] dialog[open]::before{border:1px solid var(--line);box-shadow:0 0 12px rgba(49,33,25,.08)}
 .theme-effects{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden}
 .theme-snow{display:block!important}
 .theme-effects canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

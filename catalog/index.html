@@ -224,6 +224,10 @@ footer{background:var(--ink);border:0;padding:28px 0 38px;color:#d8d5cf;font-siz
 footer .wrap{gap:16px 26px}footer img{width:36px;height:36px}footer a:hover{color:white}
 dialog{background:var(--white);border-color:var(--line);border-radius:3px}
 dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
+header::before,dialog[open]::before{content:"";position:absolute;pointer-events:none;z-index:3}
+header::before{left:10px;right:10px;bottom:-5px;height:10px;border-radius:0 0 50% 50%;border-bottom:2px solid rgba(177,140,255,.38);background:radial-gradient(circle,#c24359 0 2px,transparent 3px) 0 100%/20px 8px repeat-x;filter:drop-shadow(0 2px 5px rgba(194,67,89,.18))}
+dialog[open]{position:relative;isolation:isolate}
+dialog[open]::before{inset:-7px;border:1px solid rgba(194,67,89,.48);border-radius:11px;box-shadow:0 0 16px rgba(194,67,89,.10)}
 .pd .in{padding:26px}.pd h3{font-size:26px}.sz{gap:7px}
 .sz button{min-width:42px;border-color:var(--line);border-radius:2px}.sz button[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
 .x{background:#252529;color:var(--txt)}
