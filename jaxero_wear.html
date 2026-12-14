@@ -871,9 +871,10 @@ function productToRow(p){
   return{name:p.name,category:categoryOf(p),kind:p.kind,price:p.price,discount:p.disc,sizes:p.sizes,description:p.desc,image_url:images[0]||null,image_urls:images,is_new:p.isNew,hidden:p.hidden};
 }
 async function loadStore(){
-  const [productsResult,initialSettingsResult]=await Promise.all([
+  const [productsResult,initialSettingsResult,reviewsResult]=await Promise.all([
     supabaseClient.from('products').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}),
-    supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bank_transfer_recipient,bank_transfer_iban,bank_transfer_card,site_theme,theme_effects,bot_token,admin_chat_id').eq('id','main').maybeSingle()
+    supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bank_transfer_recipient,bank_transfer_iban,bank_transfer_card,site_theme,theme_effects,bot_token,admin_chat_id').eq('id','main').maybeSingle(),
+    supabaseClient.from('store_reviews').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false})
   ]);
   let settingsResult=initialSettingsResult;
   if(productsResult.error)throw productsResult.error;
@@ -888,6 +889,7 @@ async function loadStore(){
   }
   if(settingsResult.error)throw settingsResult.error;
   D.products=productsResult.data.map(productFromRow);
+  D.reviews=reviewsResult.error?[]:(reviewsResult.data||[]);
   reconcileCart();
   if(settingsResult.data){
     D.cfg.tg=settingsResult.data.manager_telegram;
