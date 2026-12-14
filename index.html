@@ -79,8 +79,8 @@ body.catalog-page .hero,body.catalog-page .src,body.catalog-page #how,body.catal
 .cnt{color:var(--mute);font-size:13px;margin:0 0 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
 .reviews-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.review-actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
 .review-card{position:relative;aspect-ratio:4/5;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#09090b;isolation:isolate}
-.review-card:nth-child(3n+2){margin-top:24px}
 .review-card::before{content:"";position:absolute;inset:-18px;background:var(--review-image) center/cover no-repeat;filter:blur(16px) brightness(.72);opacity:.9;transform:scale(1.08);z-index:-2}
 .review-card::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,transparent 45%,rgba(0,0,0,.32));z-index:-1}
 .review-card img{width:100%;height:100%;display:block;object-fit:contain;position:relative}
@@ -319,8 +319,9 @@ dialog::backdrop{background:#17171599;backdrop-filter:blur(3px)}
   .hero #side{margin-top:36px}
 }
 @media(max-width:700px){.home-highlight-grid{grid-template-columns:1fr}}
-@media(max-width:520px){.hero #side{padding-inline:18px}.home-category-block{padding:18px}.home-benefits{grid-template-columns:1fr}}
-@media(max-width:820px){.reviews-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.review-card:nth-child(3n+2){margin-top:0}.review-card:nth-child(even){margin-top:12px}}
+@media(max-width:520px){.hero #side{padding-inline:18px}.home-category-block{padding:18px}.home-benefits{grid-template-columns:1fr;display:none}}
+@media(max-width:820px){.reviews-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.reviews-grid .review-card{margin-top:0}.reviews-grid.is-collapsed{position:relative;max-height:calc(93.75vw - 37px);overflow:hidden}.reviews-grid.is-collapsed .review-card:nth-child(n+3){filter:blur(4px);opacity:.72}.reviews-grid.is-collapsed::after{content:"";position:absolute;inset:auto 0 0;height:16%;background:linear-gradient(transparent,var(--ink));backdrop-filter:blur(3px);pointer-events:none;z-index:3}}
+@media(max-width:520px){.reviews-grid.is-collapsed{max-height:calc(93.75vw - 33.25px)}}
 @media(max-width:520px){
   header .wrap{height:64px;grid-template-columns:40px minmax(0,1fr) auto;gap:6px}
   header .brand{grid-column:2;justify-self:center}
@@ -569,14 +570,14 @@ function readCachedThemeEffects(){
   try{return normalizeThemeEffects(JSON.parse(localStorage.getItem('jw-theme-effects')||'null'))}
   catch(error){console.warn('Theme effect preference could not be read:',error);return{...DEFAULT_THEME_EFFECTS}}
 }
-const D={...DEFAULT_DATA,cfg:{...DEFAULT_DATA.cfg,tg:'trboh9an',channel:'https://t.me/+4taP5pQla_w2ZDY6',bankRecipient:'',bankIban:'',bankCard:'',siteTheme:'dark',themeEffects:{...DEFAULT_THEME_EFFECTS}},products:[...DEFAULT_DATA.products],reviews:[]};
+const D={...DEFAULT_DATA,cfg:{...DEFAULT_DATA.cfg,tg:'trboh9an',channel:'https://t.me/+4taP5pQla_w2ZDY6',bankRecipient:'',bankIban:'',bankCard:'',siteTheme:'dark',themeEffects:{...DEFAULT_THEME_EFFECTS}},products:[...DEFAULT_DATA.products],reviews:[],reviewLoadError:''};
 const STORE_CONFIG=window.STORE_CONFIG||{};
 const supabaseClient=STORE_CONFIG.supabaseUrl&&STORE_CONFIG.supabaseAnonKey&&window.supabase?.createClient
   ?window.supabase.createClient(STORE_CONFIG.supabaseUrl,STORE_CONFIG.supabaseAnonKey)
   :null;
 const CATS=[['kicks','Кросівки'],['hood','Худі та зіп-худі'],['cardigan','Кардігани'],['jack','Куртки'],['pant','Штани'],['shorts','Шорти'],['tee','Футболки та тішки'],['belt','Ремені'],['hat','Шапки'],['glove','Рукавички']];
 const CL={...Object.fromEntries(CATS),acc:'Інше'};
-let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,st={cat:'all',q:'',sort:'new',sale:new URLSearchParams(location.search).get('sale')==='1',sel:{}};
+let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,reviewExpanded=false,reviewMobileMode=window.matchMedia('(max-width: 820px)').matches,st={cat:'all',q:'',sort:'new',sale:new URLSearchParams(location.search).get('sale')==='1',sel:{}};
 let theme='dark',globalTheme='dark',themeChannel=null;
 let themeEffects=readCachedThemeEffects(),globalThemeEffects={...themeEffects},themePreviewOriginal=null,themePreviewMotionOverride=false;
 try{const savedTheme=localStorage.getItem('jw-theme');if(THEME_OPTIONS.some(option=>option.id===savedTheme))theme=savedTheme}catch(error){console.warn('Theme preference could not be read:',error)}
@@ -785,6 +786,7 @@ function shell(){
     <nav class="mobile-drawer-nav" aria-label="Мобільна навігація">
       <a href="#catalog" data-view="catalog" data-drawer-link>Каталог</a>
       <a href="#cart" data-drawer-link>Кошик</a>
+      <a href="#reviews" data-drawer-link>Відгуки</a>
       <a href="#how" data-drawer-link>Як замовити</a>
       <a href="#contacts" data-drawer-link>Контакти</a>
     </nav>
@@ -821,6 +823,10 @@ function shell(){
     <div class="home-section-heading"><div><h2>Відгуки покупців</h2><p>Скріншоти та фото реальних замовлень.</p></div></div>
     ${admin?`<div class="review-admin"><label class="btn ghost sm" for="review-files">Додати фото відгуків</label><input id="review-files" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>`:''}
     <div class="reviews-grid" id="reviews-grid"></div>
+    <div class="review-actions">
+      <button class="btn ghost sm" id="reviews-more" type="button" data-a="toggle-reviews" aria-expanded="false" hidden>Більше відгуків</button>
+      <a class="btn sm" href="https://t.me/c/2250133666/1186" target="_blank" rel="noopener">Перейти на канал з відгуками</a>
+    </div>
   </div></section>
   <section class="blk" id="how" style="padding-top:0"><div class="wrap">
     <h2>Як замовити</h2>
@@ -854,7 +860,7 @@ function shell(){
   });
   document.body.classList.toggle('catalog-page',catalogView());
   $('#q').value=st.q;$('#sort').value=st.sort;
-  side();grid();renderCart();abar();
+  side();grid();renderCart();abar();renderReviews();
 }
 function side(){
   const products=vis().filter(p=>!p.hidden);
@@ -906,12 +912,27 @@ function touch(){side();grid();reconcileCart();abar()}
 function renderReviews(){
   const grid=$('#reviews-grid');
   if(!grid)return;
-  grid.innerHTML=D.reviews.length?D.reviews.map(review=>`
+  const reviews=Array.isArray(D.reviews)?D.reviews:[];
+  grid.innerHTML=D.reviewLoadError?`<div class="empty">${esc(D.reviewLoadError)}</div>`:reviews.length?reviews.map(review=>`
     <article class="review-card" style="--review-image:url('${esc(review.image_url)}')">
       <img src="${esc(review.image_url)}" alt="Відгук покупця" loading="lazy">
       ${admin?`<button type="button" data-a="delete-review" data-id="${esc(review.id)}" aria-label="Видалити відгук">×</button>`:''}
     </article>`).join(''):`<div class="empty">Відгуки ще не додані.</div>`;
+  const more=$('#reviews-more');
+  const canExpand=window.matchMedia('(max-width: 820px)').matches&&reviews.length>2;
+  grid.classList.toggle('is-collapsed',canExpand&&!reviewExpanded);
+  if(more){
+    more.hidden=!canExpand;
+    more.textContent=reviewExpanded?'Згорнути відгуки':'Більше відгуків';
+    more.setAttribute('aria-expanded',String(reviewExpanded));
+  }
 }
+window.addEventListener('resize',()=>{
+  const mobile=window.matchMedia('(max-width: 820px)').matches;
+  if(mobile===reviewMobileMode)return;
+  reviewMobileMode=mobile;
+  renderReviews();
+});
 async function uploadReview(file){
   if(file.size<1||file.size>5242880)throw new Error('Розмір фото має бути до 5 МБ');
   const blob=await shrink(file);
@@ -963,7 +984,14 @@ async function loadStore(){
   }
   if(settingsResult.error)throw settingsResult.error;
   D.products=productsResult.data.map(productFromRow);
-  D.reviews=reviewsResult.error?[]:(reviewsResult.data||[]);
+  if(reviewsResult.error){
+    console.error('Failed to load store reviews:',reviewsResult.error);
+    D.reviews=[];
+    D.reviewLoadError='Не вдалося завантажити відгуки. Спробуйте оновити сторінку.';
+  }else{
+    D.reviews=reviewsResult.data||[];
+    D.reviewLoadError='';
+  }
   reconcileCart();
   if(settingsResult.data){
     D.cfg.tg=settingsResult.data.manager_telegram;
@@ -984,7 +1012,6 @@ async function loadStore(){
   cacheThemeEffects(themeEffects);
   applyTheme(globalTheme,true);
   shell();
-  renderReviews();
 }
 function subscribeToStoreTheme(){
   if(!supabaseClient||themeChannel)return;
@@ -1418,7 +1445,8 @@ const A={
   'customer-orders':customerOrders,
   checkout,
   'payment-notice':(id,t)=>submitPaymentNotice(id,t.dataset.phone,t),
-  'delete-review':async(id,t)=>{if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Точно?';setTimeout(()=>{t.textContent='×';delete t.dataset.sure},3000);return}try{await deleteReview(id)}catch(error){toast('Не вдалося видалити відгук.')}},
+  'delete-review':async(id,t)=>{if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Точно?';setTimeout(()=>{t.textContent='×';delete t.dataset.sure},3000);return}try{await deleteReview(id)}catch(error){console.error('Review deletion failed:',error);toast(error instanceof Error?error.message:error&&typeof error.message==='string'?error.message:'Не вдалося видалити відгук.')}},
+  'toggle-reviews':()=>{reviewExpanded=!reviewExpanded;renderReviews()},
   'cart-add':addToCart,
   'cart-qty':(id,t)=>updateCartQuantity(id,t.dataset.size||'',Number(t.dataset.delta)||0),
   'cart-remove':(id,t)=>{cart=cart.filter(x=>x.productId!==String(id)||x.size!==(t.dataset.size||''));saveCart();renderCart()},
@@ -1475,7 +1503,7 @@ document.addEventListener('change',async e=>{
     try{
       for(const file of files)await uploadReview(file);
       toast('Фото відгуків додано.');
-    }catch(error){console.error('Review upload failed:',error);toast(error instanceof Error?error.message:'Не вдалося завантажити відгуки.')}
+    }catch(error){console.error('Review upload failed:',error);toast(error instanceof Error?error.message:error&&typeof error.message==='string'?error.message:'Не вдалося завантажити відгуки.')}
   }
   else if(t.dataset.orderStatus)updateOrderStatus(t.dataset.orderStatus,t.value,t);
   else if(t.dataset.disc){

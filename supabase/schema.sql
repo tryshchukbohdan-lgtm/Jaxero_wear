@@ -67,6 +67,20 @@ create table if not exists public.store_reviews (
   created_at timestamptz not null default now()
 );
 
+create or replace function public.is_store_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.store_admins
+    where user_id = (select auth.uid())
+  );
+$$;
+
 alter table public.store_reviews enable row level security;
 
 revoke all on public.store_reviews from anon, authenticated;
@@ -134,20 +148,6 @@ begin
     execute 'alter publication supabase_realtime add table public.store_settings';
   end if;
 end;
-$$;
-
-create or replace function public.is_store_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1
-    from public.store_admins
-    where user_id = (select auth.uid())
-  );
 $$;
 
 create or replace function public.set_updated_at()
