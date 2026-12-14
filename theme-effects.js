@@ -24,7 +24,7 @@
     layer.id = 'theme-effects';
     layer.className = 'theme-effects';
     layer.setAttribute('aria-hidden', 'true');
-    layer.innerHTML = '<canvas class="theme-snow"></canvas><div class="theme-sleigh">🎅🛷</div><div class="theme-pumpkin"><span class="theme-pumpkin-line"></span><span class="theme-pumpkin-icon">🎃</span></div>';
+    layer.innerHTML = '<canvas class="theme-snow"></canvas><div class="theme-sleigh"><img src="santa-sleigh.webp" alt=""></div><div class="theme-pumpkin"><span class="theme-pumpkin-line"></span><span class="theme-pumpkin-icon">🎃</span></div>';
     document.body.append(layer);
     canvas = layer.querySelector('canvas');
     sleigh = layer.querySelector('.theme-sleigh');
