@@ -13,6 +13,7 @@ declare
   v_items text := '';
   v_item jsonb;
   v_message text;
+  v_payment text;
 begin
   select * into v_settings
   from public.store_settings
@@ -32,12 +33,19 @@ begin
       ' x ' || coalesce(v_item->>'unit_price', '0') || ' грн';
   end loop;
 
+  v_payment := case
+    when new.payment_method = 'cod'
+      then 'Накладений платіж (передоплата 150 грн)'
+    else 'Переказ на картку / IBAN Банку Альянс'
+  end;
+
   v_message :=
     '🆕 Нове замовлення #' || substr(new.id::text, 1, 8) || E'\n\n' ||
     'Клієнт: ' || new.customer_name || E'\n' ||
     'Телефон: ' || new.phone || E'\n' ||
     'Місто: ' || new.city || E'\n' ||
     'Доставка: ' || new.delivery_details || E'\n\n' ||
+    'Оплата: ' || v_payment || E'\n\n' ||
     'Товари:' || E'\n' || v_items || E'\n\n' ||
     'Разом: ' || new.subtotal::text || ' грн';
 
