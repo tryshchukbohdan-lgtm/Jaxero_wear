@@ -1264,8 +1264,12 @@ async function submitPaymentNotice(id,phone,button){
     body.set('phone',phone);
     body.set('receipt',file,file.name);
     body.set('website',$('#payment-receipt-website')?.value||'');
-    const {data,error}=await supabaseClient.functions.invoke('submit-payment-receipt',{body});
-    if(error)throw error;
+    const receiptResponse=await fetch(`${STORE_CONFIG.supabaseUrl.replace(/\/$/,'')}/functions/v1/submit-payment-receipt`,{
+      method:'POST',
+      body,
+    });
+    const data=await receiptResponse.json().catch(()=>null);
+    if(!receiptResponse.ok)throw new Error(data?.error||'Receipt submission failed');
     if(typeof data?.paymentReceiptPath!=='string')throw new Error('Receipt submission returned no path');
     const receiptPath=data.paymentReceiptPath;
     button.textContent='Квитанцію надіслано';
