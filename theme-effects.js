@@ -122,6 +122,8 @@
     const pumpkinActive = config.theme === 'halloween' && config.pumpkin;
     const moving = motionEnabled();
     document.documentElement.dataset.motion = moving ? 'on' : 'off';
+    const garlandMoving = (window.matchMedia('(min-width: 821px)').matches || config.previewOverride || !motionPreference.matches) && !document.hidden;
+    document.documentElement.dataset.garlandMotion = garlandMoving ? 'on' : 'off';
     document.documentElement.style.setProperty('--theme-intensity', String(config.intensity / 100));
     canvas.hidden = !snowActive || !moving;
 
