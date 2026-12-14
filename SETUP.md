@@ -19,6 +19,8 @@ Telegram-боти для сповіщень про нові замовлення
 
 Для раніше налаштованого Supabase-проєкту один раз виконай `supabase/disable-telegram-bots.sql` у **SQL Editor**. Він вимикає старі bot RPC/сповіщення та зберігає стару таблицю прив’язок без доступу з сайту. Потім виконай актуальний `supabase/schema.sql` (він додасть нові поля `bot_token` та `admin_chat_id`), а потім `supabase/migrations/20261213_enable_telegram_bot_notifications.sql` для створення тригера.
 
+Щоб увімкнути лічильник переглядів на вже налаштованому проєкті, виконай `supabase/migrations/20261214220500_site_view_count.sql` у **SQL Editor**. Лічильник рахує завантаження сторінок після встановлення; попередню статистику він не відновлює.
+
 ## 2. Підключити сайт
 
 У `store-config.js` вкажи **Project URL** і **Publishable key** з розділу **Project Settings → API Keys**:

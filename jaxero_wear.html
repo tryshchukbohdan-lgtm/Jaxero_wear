@@ -867,14 +867,14 @@ function shell(){
     <a href="${esc(tgUrl('Привіт!'))}" target="_blank" rel="noopener">Менеджер</a>
     ${admin?'<button type="button" class="admin-login" data-a="set">Адмінка: налаштування</button>':'<button type="button" class="admin-login" data-a="login" aria-keyshortcuts="Alt+Shift+A">Вхід для адміністратора</button>'}
   </div></footer>
-  ${admin?`<div id="abar"><div class="wrap"><span class="st" id="ast"></span><button class="btn ghost sm" data-a="orders">Замовлення<span id="order-new-count"></span></button><button class="btn ghost sm" data-a="add">+ Додати товар</button><button class="btn ghost sm" data-a="set">Налаштування</button><button class="btn sm" data-a="logout">Вийти</button></div></div>`:''}
-  <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><dialog id="buyer-orders"></dialog><div id="toast" role="status"></div>`;
+  ${admin?`<div id="abar"><div class="wrap"><span class="st" id="ast"></span><button class="btn ghost sm" data-a="orders">Замовлення<span id="order-new-count"></span></button><button class="btn ghost sm" data-a="views">Перегляди</button><button class="btn ghost sm" data-a="add">+ Додати товар</button><button class="btn ghost sm" data-a="set">Налаштування</button><button class="btn sm" data-a="logout">Вийти</button></div></div>`:''}
+  <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><dialog id="vd"></dialog><dialog id="buyer-orders"></dialog><div id="toast" role="status"></div>`;
   const mobileMenu=$('#mobile-menu');
   mobileMenu.addEventListener('close',()=>setMobileMenuExpanded(false));
   mobileMenu.addEventListener('click',event=>{
     if(event.target.closest('[data-drawer-link]'))closeMobileMenu();
   });
-  ['pd','ed','sd','cd','od','buyer-orders'].forEach(id=>{
+  ['pd','ed','sd','cd','od','vd','buyer-orders'].forEach(id=>{
     const dialog=$(`#${id}`);
     if(id==='pd'){
       dialog?.addEventListener('close',()=>document.body.classList.remove('mobile-product-open'));
@@ -1130,10 +1130,18 @@ async function logout(){
   await loadStore();
   toast('Ви вийшли з адмін-панелі.');
 }
+async function recordSiteView(){
+  if(!supabaseClient)return;
+  try{
+    const {error}=await supabaseClient.rpc('increment_site_view');
+    if(error)throw error;
+  }catch(error){console.error('Site view tracking failed:',error)}
+}
 async function initialize(){
   loadCart();applyTheme(theme);shell();splash();
   if(cartStorageError)toast('Не вдалося відновити збережений кошик; додайте товари ще раз.');
   if(!supabaseClient)return;
+  recordSiteView();
   supabaseClient.auth.onAuthStateChange(event=>{
     if(event==='SIGNED_OUT'){
       admin=false;
@@ -1375,6 +1383,22 @@ async function openOrders(){
     toast('Не вдалося завантажити замовлення.');
   }
 }
+async function openSiteViews(){
+  if(!admin||!supabaseClient){toast('Статистика доступна адміністратору після підключення Supabase.');return}
+  const dialog=$('#vd');
+  dialog.innerHTML='<div class="dialog-top"><h3>Перегляди сайту</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div><p class="cart-empty" style="padding:22px">Завантажую…</p>';
+  if(!dialog.open)dialog.showModal();
+  try{
+    const {data,error}=await supabaseClient.from('site_stats').select('total_views').eq('id',1).single();
+    if(error)throw error;
+    const totalViews=Number(data?.total_views);
+    if(!Number.isSafeInteger(totalViews)||totalViews<0)throw new Error('Invalid site view count response');
+    dialog.innerHTML=`<div class="dialog-top"><h3>Перегляди сайту</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div><p class="cart-total" style="padding:22px 22px 0">${totalViews.toLocaleString('uk-UA')} переглядів</p><p class="cart-empty" style="padding:8px 22px 18px">Лічильник рахує завантаження сторінок після підключення.</p><div class="acts" style="padding:0 22px 22px"><button type="button" class="btn ghost" data-a="views">Оновити</button><button type="button" class="btn" data-a="close">Готово</button></div>`;
+  }catch(error){
+    console.error('Site view count failed:',error);
+    dialog.innerHTML='<div class="dialog-top"><h3>Перегляди сайту</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div><p class="cart-empty" style="padding:22px">Не вдалося завантажити статистику. Перевірте, чи виконана міграція лічильника переглядів.</p><div class="acts" style="padding:0 22px 22px"><button type="button" class="btn ghost" data-a="views">Повторити</button></div>';
+  }
+}
 async function updateOrderStatus(id,status,select){
   const previous=select.dataset.current;
   if(!Object.hasOwn(ORDER_STATUS,status)){select.value=previous;return}
@@ -1480,6 +1504,7 @@ const A={
   login,
   logout,
   orders:openOrders,
+  views:openSiteViews,
   'customer-orders':customerOrders,
   checkout,
   'payment-notice':(id,t)=>submitPaymentNotice(id,t.dataset.phone,t),
