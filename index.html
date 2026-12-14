@@ -1665,7 +1665,6 @@ document.addEventListener('submit',async e=>{
   }finally{if(b&&b.isConnected){b.disabled=false;b.textContent=f.id==='lf'?'Увійти':f.id==='cf'?'Надіслати заявку':f.id==='customer-order-lookup'?'Знайти замовлення':'Зберегти'}}
 });
 function splash(){
-  try{if(sessionStorage.getItem('jw'))return;sessionStorage.setItem('jw','1')}catch(e){}
   const s=document.createElement('div');s.id='sp';s.innerHTML=`<div class="sp-flight"><img src="${LOGO}" alt="Jaxero Wear"></div>`;document.body.append(s);
   const go=()=>{s.classList.add('out');setTimeout(()=>s.remove(),700)};
   s.onclick=go;setTimeout(go,window.matchMedia('(prefers-reduced-motion: reduce)').matches?100:2200);
