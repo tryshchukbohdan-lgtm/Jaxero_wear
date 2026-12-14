@@ -12,6 +12,7 @@
   let animationFrame = 0;
   let sleighTimer = 0;
   let sleighEndTimer = 0;
+  let particleWidth = 0;
   let pumpkinTimer = 0;
   let pumpkinTalkTimer = 0;
   let pumpkinLineIndex = 0;
@@ -51,14 +52,20 @@
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
     const amount = Math.max(6, Math.round(Math.min(72, width / 18) * config.intensity / 100));
-    particles = Array.from({length: amount}, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: 0.8 + Math.random() * 2.2,
-      speed: 0.35 + Math.random() * 0.9,
-      drift: (Math.random() - 0.5) * 0.55,
-      phase: Math.random() * Math.PI * 2
-    }));
+    const previousWidth = particleWidth || width;
+    particles = Array.from({length: amount}, (_, index) => {
+      const particle = particles[index];
+      if (particle) return {...particle, x: particle.x * width / previousWidth};
+      return {
+        x: Math.random() * width,
+        y: -Math.random() * Math.min(height, 180),
+        radius: 0.8 + Math.random() * 2.2,
+        speed: 0.35 + Math.random() * 0.9,
+        drift: (Math.random() - 0.5) * 0.55,
+        phase: Math.random() * Math.PI * 2
+      };
+    });
+    particleWidth = width;
   }
 
   function drawSnow(now) {
@@ -107,7 +114,7 @@
       sleighEndTimer = window.setTimeout(() => {
         sleigh.classList.remove('is-flying');
         scheduleSleigh(26000 + Math.random() * 16000);
-      }, 17000);
+      }, 33000);
     }, delay);
   }
 
