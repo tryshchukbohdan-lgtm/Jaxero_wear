@@ -52,6 +52,48 @@ async function releaseClaim(
   }
 }
 
+async function sendReceiptTelegramNotice(
+  client: ReturnType<typeof createClient>,
+  orderId: string,
+  phone: string,
+) {
+  try {
+    const { data: settings, error: settingsError } = await client
+      .from('store_settings')
+      .select('bot_token,admin_chat_id')
+      .eq('id', 'main')
+      .single();
+    if (settingsError || !settings?.bot_token || !settings?.admin_chat_id) return;
+
+    const text =
+      `💳 <b>Квитанція оплати отримана</b>\n\n` +
+      `Номер замовлення: <code>${orderId.slice(0, 8)}</code>\n` +
+      `Телефон: ${phone}\n` +
+      `Перевірте квитанцію в адмінці Jaxero Wear.`;
+
+    const response = await fetch(
+      `https://api.telegram.org/bot${settings.bot_token}/sendMessage`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: settings.admin_chat_id,
+          text,
+          parse_mode: 'HTML',
+          disable_web_page_preview: true,
+        }),
+      },
+    );
+    const result = await response.json();
+    if (!result.ok) console.error('Receipt Telegram API error:', result);
+  } catch (error) {
+    console.error(
+      'Receipt Telegram notice failed:',
+      error instanceof Error ? error.message : 'Unknown error',
+    );
+  }
+}
+
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get('origin') || '';
   if (origin && !ALLOWED_ORIGINS.has(origin)) {
@@ -172,6 +214,8 @@ Deno.serve(async (request: Request) => {
       p_upload_token: uploadToken,
     });
     if (noticeError) throw new Error(`Receipt notice save failed: ${noticeError.code}`);
+
+    await sendReceiptTelegramNotice(client, orderId, phone);
 
     return respond(origin, 200, { ok: true, paymentReceiptPath: receiptPath });
   } catch (error) {
