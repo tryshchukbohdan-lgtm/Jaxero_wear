@@ -37,10 +37,10 @@ Publishable key призначений для браузера. **Не вста�
 1. Завантаж репозиторій до GitHub у гілку `main` або `master`.
 2. Відкрий у репозиторії **Settings → Pages**.
 3. У розділі **Build and deployment** обери **Source: GitHub Actions**.
-4. Після налаштування DNS і GitHub Pages Custom domain основна адреса сайту — `https://jaxero-wear.com/`. Поки домен не налаштований, сайт доступний за адресою `https://tryshchukbohdan-lgtm.github.io/Jaxero_wear/`.
+4. Після налаштування DNS і GitHub Pages Custom domain основна адреса сайту — `https://jaxerowear.com/`. Поки домен не налаштований, сайт доступний за адресою `https://tryshchukbohdan-lgtm.github.io/Jaxero_wear/`.
 5. У Supabase відкрий **Authentication → URL Configuration** і додай адресу сайту (GitHub Pages або кастомний домен) до **Site URL** та **Redirect URLs**.
-   - Site URL: `https://jaxero-wear.com`
-   - Redirect URLs: `https://jaxero-wear.com/**`
+   - Site URL: `https://jaxerowear.com`
+   - Redirect URLs: `https://jaxerowear.com/**`
 6. Відкрий головну сторінку сайту й натисни **Alt+Shift+A** або п’ять разів швидко натисни логотип, щоб відкрити прихований вхід адміністратора. Увійди з email і паролем, створеними в кроці 4. Після входу редагування товарів, знижок, реквізитів, теми для всіх відвідувачів і статусів замовлень записується в Supabase.
 
 У **Налаштуваннях** можна вибрати одну з 14 тем, зокрема Classic / Clean, Winter Magic, Cyber / Night і Promo / Drop. У зимових темах можна ввімкнути сніг, у геловінській — гарбуз із репліками. Є окремі перемикачі ефектів і анімацій та повзунок інтенсивності. Перед збереженням тема показується в живому попередньому перегляді; Canvas-шар не перехоплює кліки. Системний режим **prefers-reduced-motion** зупиняє рухомі ефекти. Збережені тема й ефекти застосовуються до всіх відвідувачів без перезавантаження через Supabase Realtime; якщо Realtime недоступний, вони завантажаться після оновлення.
@@ -98,7 +98,7 @@ Publishable key призначений для браузера. **Не вста�
 
 ---
 
-## 7. DNS для домену `jaxero-wear.com`
+## 7. DNS для домену `jaxerowear.com`
 
 У DNS-панелі реєстратора домену створи записи для кореневого домену:
 
@@ -110,4 +110,4 @@ Publishable key призначений для браузера. **Не вста�
 | **A** | `@` | `185.199.111.153` |
 | **CNAME** | `www` | `tryshchukbohdan-lgtm.github.io` |
 
-Потім у **GitHub → Settings → Pages → Custom domain** введи `jaxero-wear.com` → Save. Після того як DNS перевірка пройде, увімкни **Enforce HTTPS**.
+Потім у **GitHub → Settings → Pages → Custom domain** введи `jaxerowear.com` → Save. Після того як DNS перевірка пройде, увімкни **Enforce HTTPS**.
