@@ -1301,6 +1301,16 @@ async function testTelegramSettings(){
     });
     const result=await response.json();
     if(!response.ok||!result.ok)throw new Error(result.description||'Telegram API не прийняв запит.');
+    if(supabaseClient){
+      const {error}=await supabaseClient.from('store_settings').upsert({
+        id:'main',
+        bot_token:botToken,
+        admin_chat_id:chatId,
+      },{onConflict:'id'});
+      if(error)throw error;
+      D.cfg.botToken=botToken;
+      D.cfg.adminChatId=chatId;
+    }
     toast('Тестове сповіщення надіслано.');
   }catch(error){
     console.error('Telegram test failed:',error);
