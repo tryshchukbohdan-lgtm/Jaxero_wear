@@ -11,7 +11,7 @@ const RECEIPT_BUCKET = 'payment-receipts';
 const MAX_FORM_BYTES = MAX_RECEIPT_BYTES + 128 * 1024;
 const ALLOWED_ORIGINS = new Set([
   'https://tryshchukbohdan-lgtm.github.io',
-  'https://jaxero-wear.pp.ua',
+  'https://jaxerowear.com',
   'http://127.0.0.1:8765',
   'http://localhost:8765',
 ]);
@@ -100,7 +100,7 @@ Deno.serve(async (request: Request) => {
     return respond('', 403, { error: 'Origin is not allowed.' });
   }
   if (request.method === 'OPTIONS') {
-    return new Response('ok', { status: 204, headers: headersFor(origin) });
+    return new Response(null, { status: 204, headers: headersFor(origin) });
   }
   if (request.method !== 'POST') {
     return respond(origin, 405, { error: 'Method not allowed.' });

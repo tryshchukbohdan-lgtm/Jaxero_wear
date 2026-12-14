@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const ALLOWED_ORIGINS = new Set([
   'https://tryshchukbohdan-lgtm.github.io',
-  'https://jaxero-wear.pp.ua',
+  'https://jaxerowear.com',
   'http://127.0.0.1:8765',
   'http://localhost:8765',
 ]);
@@ -104,7 +104,7 @@ Deno.serve(async (request: Request) => {
 
   // Handle CORS preflight
   if (request.method === 'OPTIONS') {
-    return new Response('ok', { status: 204, headers: headersFor(origin) });
+    return new Response(null, { status: 204, headers: headersFor(origin) });
   }
 
   // Only allow POST
