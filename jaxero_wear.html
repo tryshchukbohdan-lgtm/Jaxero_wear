@@ -1143,10 +1143,13 @@ function settings(){
   </fieldset>
   <p class="w sub" style="margin:0">Тема й ефекти застосовуються для всіх відвідувачів без перезавантаження.</p>
   <h3 class="w">Telegram-бот для сповіщень про замовлення</h3>
-  <label class="w">Bot Token бота<input name="botToken" type="password" maxlength="200" value="${esc(D.cfg.botToken||'')}" placeholder="123456789:ABC-DEF..." autocomplete="off"></label>
-  <label class="w">Telegram Chat ID для сповіщень<input name="adminChatId" maxlength="50" value="${esc(D.cfg.adminChatId||'')}" placeholder="-1001234567890" inputmode="text" autocomplete="off"></label>
-  <p class="w sub" style="margin:0">Отримайте Bot Token у @BotFather. Додайте бота в приватну групу або канал і вставте її Chat ID, наприклад <code>-1001234567890</code>. Для перевірки натисніть «Надіслати тест».</p>
-  <div class="acts w"><button type="button" class="btn ghost" data-a="test-telegram">Надіслати тест</button></div>
+  ${D.cfg.botToken&&D.cfg.adminChatId
+    ?`<div class="w"><p class="sub" style="margin:0">Telegram налаштовано. Нові замовлення надсилаються в збережений Chat ID.</p><div class="acts" style="margin-top:10px"><button type="button" class="btn ghost" data-a="change-telegram">Змінити Bot Token</button></div></div>
+       <div id="telegram-edit-fields" class="w" hidden><label class="w">Новий Bot Token бота<input name="botToken" type="password" maxlength="200" placeholder="123456789:ABC-DEF..." autocomplete="off"></label><p class="w sub" style="margin:0">Chat ID залишиться тим самим. Після перевірки новий Token буде збережено автоматично.</p><div class="acts w"><button type="button" class="btn ghost" data-a="test-telegram">Надіслати тест і зберегти</button></div></div>`
+    :`<label class="w">Bot Token бота<input name="botToken" type="password" maxlength="200" value="" placeholder="123456789:ABC-DEF..." autocomplete="off"></label>
+       <label class="w">Telegram Chat ID для сповіщень<input name="adminChatId" maxlength="50" value="" placeholder="-1001234567890" inputmode="text" autocomplete="off"></label>
+       <p class="w sub" style="margin:0">Введіть дані лише один раз. Після успішного тесту вони збережуться в базі.</p>
+       <div class="acts w"><button type="button" class="btn ghost" data-a="test-telegram">Надіслати тест і зберегти</button></div>`}
   <h3 class="w">Переказ на картку / IBAN Банку Альянс</h3>
   <label class="w">Отримувач<input name="bankRecipient" maxlength="120" value="${esc(D.cfg.bankRecipient)}" placeholder="Ім’я отримувача"></label>
   <label class="w">IBAN<input name="bankIban" maxlength="34" value="${esc(D.cfg.bankIban)}" placeholder="UA..."></label>
@@ -1287,8 +1290,8 @@ async function testTelegramSettings(){
   const form=$('#sf');
   if(!form)return;
   const values=Object.fromEntries(new FormData(form));
-  const botToken=(values.botToken||'').trim();
-  const chatId=(values.adminChatId||'').trim();
+  const botToken=(values.botToken||D.cfg.botToken||'').trim();
+  const chatId=(values.adminChatId||D.cfg.adminChatId||'').trim();
   if(!/^\d+:[A-Za-z0-9_-]{20,}$/.test(botToken)){toast('Невірний формат Bot Token.');return}
   if(!/^(-?\d+)$/.test(chatId)){toast('Невірний формат Telegram Chat ID.');return}
   const button=form.querySelector('[data-a="test-telegram"]');
@@ -1321,6 +1324,7 @@ async function testTelegramSettings(){
 }
 const A={
   open:id=>openPd(byId(id)),
+  'change-telegram':()=>{const fields=$('#telegram-edit-fields');if(fields)fields.hidden=false;fields?.querySelector('input')?.focus()},
   'test-telegram':()=>testTelegramSettings(),
   category:id=>{st.cat=id;st.sale=false;grid()},
   'home-category':id=>{st.cat=id;st.sale=false;st.q='';$('#q').value='';grid();setCatalogView(true)},
@@ -1522,8 +1526,8 @@ document.addEventListener('submit',async e=>{
     const selectedTheme=themeOption(v.siteTheme);
     if(!selectedTheme)throw new Error('Unsupported site theme');
     const selectedEffects=normalizeThemeEffects({snow:f.elements.snow.checked,santa:f.elements.santa.checked,pumpkin:f.elements.pumpkin.checked,motion:f.elements.motion.checked,intensity:f.elements.intensity.value});
-    const botToken=(v.botToken||'').trim();
-    const adminChatId=(v.adminChatId||'').trim();
+    const botToken=(v.botToken||D.cfg.botToken||'').trim();
+    const adminChatId=(v.adminChatId||D.cfg.adminChatId||'').trim();
     if(botToken||adminChatId){
       if(!/^\d+:[A-Za-z0-9_-]{20,}$/.test(botToken))throw new Error('Введіть коректний Bot Token бота.');
       if(!/^(-?\d+)$/.test(adminChatId))throw new Error('Введіть коректний Telegram Chat ID.');
