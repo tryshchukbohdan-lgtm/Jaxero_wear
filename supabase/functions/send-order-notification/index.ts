@@ -70,7 +70,7 @@ function formatOrderMessage(data: {
     `🕐 <b>Час:</b> ${date}\n\n` +
     `📋 <b>Товари:</b>\n${itemsText}\n\n` +
     `💰 <b>Разом:</b> ${data.subtotal} грн\n\n` +
-    `<a href="https://jaxero-wear.com/#orders">Відкрити в адмінці</a>`
+    `<a href="https://tryshchukbohdan-lgtm.github.io/Jaxero_wear/#orders">Відкрити в адмінці</a>`
   );
 }
 

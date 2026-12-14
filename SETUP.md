@@ -37,7 +37,7 @@ Publishable key призначений для браузера. **Не вста�
 1. Завантаж репозиторій до GitHub у гілку `main` або `master`.
 2. Відкрий у репозиторії **Settings → Pages**.
 3. У розділі **Build and deployment** обери **Source: GitHub Actions**.
-4. Після наступного push або ручного запуску workflow **Deploy to GitHub Pages** сайт буде доступний за адресою `https://<username>.github.io/<repository>/` (або твоїм кастомним доменом, напр. `https://jaxero-wear.pp.ua`).
+4. Після наступного push або ручного запуску workflow **Deploy to GitHub Pages** основна адреса сайту — `https://tryshchukbohdan-lgtm.github.io/Jaxero_wear/`. Кастомний домен можна підключити окремо пізніше.
 5. У Supabase відкрий **Authentication → URL Configuration** і додай адресу сайту (GitHub Pages або кастомний домен) до **Site URL** та **Redirect URLs**.
    - Site URL: `https://jaxero-wear.pp.ua`
    - Redirect URLs: `https://jaxero-wear.pp.ua/**`

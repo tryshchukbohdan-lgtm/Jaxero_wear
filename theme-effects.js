@@ -35,7 +35,8 @@
   }
 
   function motionEnabled() {
-    return config.motion && (config.previewOverride || !motionPreference.matches) && !document.hidden;
+    const desktop = window.matchMedia('(min-width: 821px)').matches;
+    return config.motion && (desktop || config.previewOverride || !motionPreference.matches) && !document.hidden;
   }
 
   function resizeCanvas() {
