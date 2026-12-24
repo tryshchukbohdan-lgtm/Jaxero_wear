@@ -1101,12 +1101,61 @@ dialog::backdrop{background:rgba(8,8,10,.72);backdrop-filter:blur(10px)}
 :focus-visible{outline:2px solid var(--premium-accent)!important;outline-offset:3px}
 
 .mobile-menu-toggle{display:none}
+.main-menu-button{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:38px;
+  padding:8px 12px;
+  border:1px solid var(--premium-line);
+  border-radius:999px;
+  background:transparent;
+  color:var(--premium-ink);
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.main-menu-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.main-menu-button:hover,.main-menu-button:focus-visible{border-color:var(--premium-accent);background:rgba(184,154,114,.08)}
 .mobile-drawer{width:min(86vw,390px)!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0 0 0 auto!important;border:0!important;border-left:1px solid var(--premium-line)!important;border-radius:0!important}
 .mobile-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--premium-line)}
 .mobile-drawer-head h2{margin:0;font-size:22px}
 .mobile-drawer-close{width:40px;height:40px;border:1px solid var(--premium-line);border-radius:50%;background:transparent;color:var(--premium-ink)}
 .mobile-drawer-nav{display:grid;padding:12px 20px}
 .mobile-drawer-nav a{padding:15px 0;border-bottom:1px solid var(--premium-line);text-decoration:none;font-size:16px;font-weight:700}
+body.mobile-menu-open{overflow:hidden;overscroll-behavior:none}
+
+.breadcrumbs{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+  min-width:0;
+  margin:0 0 18px;
+  color:var(--premium-muted);
+  font-size:12px;
+  line-height:1.4;
+}
+.breadcrumbs a{
+  max-width:min(32vw,260px);
+  overflow:hidden;
+  color:var(--premium-muted);
+  text-decoration:none;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.breadcrumbs a:hover{color:var(--premium-ink)}
+.breadcrumbs [aria-current="page"]{
+  min-width:0;
+  max-width:min(42vw,360px);
+  overflow:hidden;
+  color:var(--premium-ink);
+  font-weight:700;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.breadcrumbs-separator{opacity:.55}
+.pd-breadcrumbs{margin:-4px 0 2px}
 
 @media(max-width:1100px){
   .catalog-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1150,6 +1199,10 @@ dialog::backdrop{background:rgba(8,8,10,.72);backdrop-filter:blur(10px)}
 }
 @media(max-width:520px){
   .wrap{padding-inline:14px}
+  .breadcrumbs{gap:5px;font-size:11px;margin-bottom:14px}
+  .breadcrumbs a{max-width:28vw}
+  .breadcrumbs [aria-current="page"]{max-width:38vw}
+  .pd-breadcrumbs{margin-bottom:4px}
   header .brand span{display:none}
   .brand img{width:36px;height:36px}
   .hero-banner{height:64vh;min-height:480px}
@@ -1532,18 +1585,67 @@ function setMobileMenuExpanded(expanded){
 }
 function openMobileMenu(){
   const menu=$('#mobile-menu');
-  if(menu&&!menu.open){menu.showModal();setMobileMenuExpanded(true)}
+  if(menu&&!menu.open){menu.showModal();document.body.classList.add('mobile-menu-open');setMobileMenuExpanded(true)}
 }
 function closeMobileMenu(){
   const menu=$('#mobile-menu');
   if(menu?.open)menu.close();
+  document.body.classList.remove('mobile-menu-open');
   setMobileMenuExpanded(false);
+}
+function resetCatalogFilters(){
+  st.cat='all';
+  st.q='';
+  st.sale=false;
+  st.season='all';
+  st.brand='all';
+  st.size='all';
+  st.available=false;
+  st.sort='new';
+  const query=$('#q');if(query)query.value='';
+  const season=$('#season-filter');if(season)season.value='all';
+  const brand=$('#brand-filter');if(brand)brand.value='all';
+  const size=$('#size-filter');if(size)size.value='all';
+  const availability=$('#availability-filter');if(availability)availability.value='all';
+  const sort=$('#sort');if(sort)sort.value='new';
+}
+function breadcrumbMarkup(p=null,context=''){
+  const items=[`<a href="#top" data-breadcrumb="home">Головна</a>`];
+  if(p){
+    const catId=categoryOf(p);
+    const node=categoryById(catId);
+    const parent=node?.parentId?categoryById(node.parentId):null;
+    if(parent){
+      items.push(`<a href="#catalog" data-breadcrumb="category" data-category="${esc(parent.id)}">${esc(parent.label)}</a>`);
+      items.push(`<a href="#catalog" data-breadcrumb="category" data-category="${esc(node.id)}">${esc(node.label)}</a>`);
+    }else{
+      items.push(`<a href="#catalog" data-breadcrumb="category" data-category="${esc(node?.id||catId)}">${esc(node?.label||CL[catId]||'Каталог')}</a>`);
+    }
+    items.push(`<span aria-current="page">${esc(p.name)}</span>`);
+  }else if(context==='cart'){
+    items.push(`<span aria-current="page">Кошик</span>`);
+  }else if(catalogView()){
+    items.push(`<a href="#catalog" data-breadcrumb="catalog">Каталог</a>`);
+    if(st.cat&&st.cat!=='all'){
+      const node=categoryById(st.cat);
+      const parent=node?.parentId?categoryById(node.parentId):null;
+      if(parent){
+        items.push(`<a href="#catalog" data-breadcrumb="category" data-category="${esc(parent.id)}">${esc(parent.label)}</a>`);
+        items.push(`<span aria-current="page">${esc(node.label)}</span>`);
+      }else{
+        items.push(`<span aria-current="page">${esc(node?.label||'Каталог')}</span>`);
+      }
+    }
+  }else{
+    items.push(`<span aria-current="page">Кошик</span>`);
+  }
+  return `<nav class="breadcrumbs" aria-label="Breadcrumb">${items.map((item,index)=>`${index?'<span class="breadcrumbs-separator" aria-hidden="true">/</span>':''}${item}`).join('')}</nav>`;
 }
 function shell(){
   $('#app').innerHTML=`
   <header><div class="wrap">
     <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" data-a="menu-open" aria-label="Відкрити меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
-    <nav aria-label="Головна навігація"><a href="#catalog" data-view="catalog">Каталог</a><a href="#cart">Кошик</a><a href="#how">Як замовити</a><a href="#contacts">Контакти</a></nav>
+    <nav aria-label="Головна навігація"><button class="main-menu-button" type="button" data-a="menu-open" aria-haspopup="dialog" aria-controls="mobile-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg><span>Головне меню</span></button><a href="#catalog" data-view="catalog">Каталог</a><a href="#cart">Кошик</a><a href="#how">Як замовити</a><a href="#contacts">Контакти</a></nav>
     <a class="brand" href="#top" data-view="home" aria-label="Jaxero Wear — на початок"><img src="${LOGO}" alt=""><span>Jaxero Wear</span></a>
     <div class="header-actions">
       ${themeToggleMarkup()}
@@ -1569,6 +1671,7 @@ function shell(){
     <div id="side"></div>
   </div></section>
   <section class="blk" id="catalog"><div class="wrap">
+    ${breadcrumbMarkup()}
     <h2>Каталог</h2>
     <div class="category-menu" id="category-menu" aria-label="Категорії магазину"></div>
     <div class="catalog-filters" aria-label="Фільтри каталогу">
@@ -1592,6 +1695,7 @@ function shell(){
     <div class="grid" id="grid"></div>
   </div></section>
   <section class="blk" id="cart"><div class="wrap">
+    ${breadcrumbMarkup(null,'cart')}
     <div class="cart-head"><div><h2>Кошик</h2><p class="sub" style="margin:0">Перевірте товари й розміри перед оформленням.</p></div><a class="btn ghost sm" href="#catalog" data-view="catalog">До каталогу</a></div>
     <div id="cart-body"></div>
     <div class="order-history-entry"><button class="btn ghost" type="button" data-a="customer-orders">Мої замовлення</button></div>
@@ -1629,7 +1733,10 @@ function shell(){
   ${admin?`<div id="abar"><div class="wrap"><span class="st" id="ast"></span><button class="btn ghost sm" data-a="orders">Замовлення<span id="order-new-count"></span></button><button class="btn ghost sm" data-a="views">Перегляди</button><button class="btn ghost sm" data-a="add">+ Додати товар</button><button class="btn ghost sm" data-a="set">Налаштування</button><button class="btn sm" data-a="logout">Вийти</button></div></div>`:''}
   <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><dialog id="vd"></dialog><dialog id="buyer-orders"></dialog><div id="toast" role="status"></div>`;
   const mobileMenu=$('#mobile-menu');
-  mobileMenu.addEventListener('close',()=>setMobileMenuExpanded(false));
+  mobileMenu.addEventListener('close',()=>{
+    document.body.classList.remove('mobile-menu-open');
+    setMobileMenuExpanded(false);
+  });
   mobileMenu.addEventListener('click',event=>{
     if(event.target.closest('[data-drawer-link]'))closeMobileMenu();
   });
@@ -1978,6 +2085,7 @@ function openPd(p){
   galleryIndex=Math.min(galleryIndex,Math.max(images.length-1,0));
   const msg=`Привіт! Хочу замовити: ${p.name}${sz?`, розмір ${sz}`:''} (${fmt(price(p))})`;
   $('#pd').innerHTML=`<button class="x" data-a="close" aria-label="Закрити">✕</button><div class="pd"><div class="pd-gallery"><div class="ph" style="cursor:default">${images[galleryIndex]?`<img src="${esc(images[galleryIndex])}" alt="${esc(p.name)} — фото ${galleryIndex+1}">`:`<svg viewBox="0 0 96 96" aria-hidden="true">${GL[p.cat]||GD}</svg>`}${tags(p)}</div>${images.length>1?`<div class="gallery-controls"><button type="button" data-a="photo-prev" data-id="${esc(p.id)}" aria-label="Попереднє фото">‹</button><span class="gallery-count">${galleryIndex+1} / ${images.length}</span><button type="button" data-a="photo-next" data-id="${esc(p.id)}" aria-label="Наступне фото">›</button></div>`:''}</div><div class="in">
+  <div class="pd-breadcrumbs">${breadcrumbMarkup(p)}</div>
   <h3>${esc(p.name)}</h3><div class="sub">${esc(CL[categoryOf(p)]||'')}</div><div class="pr">${prc(p)}</div>
   <p style="margin:0;color:var(--mute)">${esc(p.desc)}</p>
   ${p.sizes.length?`<div><div class="sub" style="margin-bottom:6px">Розмір</div><div class="sz">${p.sizes.map(s=>`<button data-a="size" data-id="${p.id}" data-v="${esc(s)}" aria-pressed="${sz===s}">${esc(s)}</button>`).join('')}</div></div>`:''}
@@ -2341,6 +2449,27 @@ const A={
   set:(id,t,e)=>{e.preventDefault();settings()},
 };
 document.addEventListener('click',e=>{
+  const breadcrumb=e.target.closest('[data-breadcrumb]');
+  if(breadcrumb){
+    e.preventDefault();
+    if($('#pd')?.open)$('#pd').close();
+    document.body.classList.remove('mobile-product-open');
+    if(breadcrumb.dataset.breadcrumb==='home'){
+      resetCatalogFilters();
+      grid();
+      setCatalogView(false);
+    }else if(breadcrumb.dataset.breadcrumb==='catalog'){
+      resetCatalogFilters();
+      grid();
+      setCatalogView(true);
+    }else if(breadcrumb.dataset.breadcrumb==='category'){
+      resetCatalogFilters();
+      st.cat=breadcrumb.dataset.category||'all';
+      grid();
+      setCatalogView(true);
+    }
+    return;
+  }
   const viewLink=e.target.closest('[data-view]');
   if(viewLink){
     e.preventDefault();
