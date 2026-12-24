@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jaxero Wear — кросівки та одяг з Poizon, Taobao, 1688</title>
 <meta name="description" content="Jaxero Wear — кросівки та одяг під замовлення з Poizon, Taobao і 1688. Доставка по Україні.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jaxero Wear — premium shop">
+<meta property="og:description" content="Кросівки, одяг та аксесуари для обмежених дропів.">
+<meta property="og:image" content="https://tryshchukbohdan-lgtm.github.io/Jaxero_wear/1.jpg">
 <link rel="canonical" href="https://jaxerowear.com/">
 <meta property="og:url" content="https://jaxerowear.com/">
 <link rel="icon" type="image/svg+xml" href="https://tryshchukbohdan-lgtm.github.io/Jaxero_wear/favicon.svg">
@@ -974,6 +978,8 @@ nav a{font-size:13px;font-weight:600;letter-spacing:.01em}
 .home-section-heading button:hover,.home-category-list button:hover{border-color:var(--premium-accent);background:rgba(184,154,114,.08)}
 .sl.home-product{min-height:74px;border-top:1px solid var(--premium-line)}
 .sl.home-product .th,.cart-thumb{border-radius:10px}
+.sl.home-product{text-decoration:none;color:var(--premium-ink)}
+.nm a{text-decoration:none;color:inherit}
 .sl.home-product .t{font-size:13px}
 .sl.home-product .p{font-size:13px}
 .pill{border-radius:999px;background:var(--premium-accent);color:#fff}
@@ -1156,6 +1162,108 @@ body.mobile-menu-open{overflow:hidden;overscroll-behavior:none}
 }
 .breadcrumbs-separator{opacity:.55}
 .pd-breadcrumbs{margin:-4px 0 2px}
+.product-page{
+  min-height:100dvh;
+  padding-bottom:64px;
+}
+.product-page-main{
+  max-width:1240px;
+  margin:0 auto;
+  padding:28px 32px 64px;
+}
+.product-page-main>.breadcrumbs{margin-bottom:22px}
+.product-page-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);
+  gap:42px;
+  align-items:start;
+}
+.product-gallery{
+  display:grid;
+  grid-template-columns:72px minmax(0,1fr);
+  gap:12px;
+  min-width:0;
+}
+.product-thumbnails{
+  display:grid;
+  align-content:start;
+  gap:8px;
+}
+.product-thumbnail{
+  aspect-ratio:1;
+  padding:0;
+  overflow:hidden;
+  border:1px solid var(--premium-line);
+  border-radius:10px;
+  background:var(--premium-surface-solid);
+}
+.product-thumbnail img{width:100%;height:100%;object-fit:cover}
+.product-thumbnail[aria-current="true"]{border-color:var(--premium-accent);box-shadow:0 0 0 2px rgba(184,154,114,.18)}
+.product-main-photo{
+  position:relative;
+  aspect-ratio:4/5;
+  overflow:hidden;
+  border:1px solid var(--premium-line);
+  border-radius:var(--radius-lg);
+  background:var(--premium-surface-solid);
+}
+.product-main-photo img{width:100%;height:100%;object-fit:cover}
+.product-gallery-nav{
+  position:absolute;
+  left:12px;
+  right:12px;
+  bottom:12px;
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  pointer-events:none;
+}
+.product-gallery-nav button{width:44px;height:44px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(10,10,12,.72);color:#fff;pointer-events:auto;backdrop-filter:blur(8px)}
+.product-info{
+  position:sticky;
+  top:96px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  min-width:0;
+  padding:28px;
+  border:1px solid var(--premium-line);
+  border-radius:var(--radius-lg);
+  background:var(--premium-surface);
+  box-shadow:var(--shadow-card);
+  backdrop-filter:blur(12px);
+}
+.product-info h1{font-size:clamp(30px,4vw,48px);line-height:1}
+.product-info .sub{font-size:13px}
+.product-price{display:flex;align-items:baseline;gap:10px}
+.product-price strong{font-size:26px}
+.product-price s{color:var(--premium-muted);font-size:16px}
+.product-price .pill{font-size:11px}
+.product-description{margin:0;color:var(--premium-muted);line-height:1.7}
+.product-options{display:grid;gap:16px}
+.product-option{display:grid;gap:8px}
+.product-option-title{color:var(--premium-muted);font-size:12px;font-weight:700}
+.product-option-list{display:flex;flex-wrap:wrap;gap:8px}
+.product-option-list button{
+  min-width:44px;
+  min-height:44px;
+  padding:8px 12px;
+  border:1px solid var(--premium-line);
+  border-radius:999px;
+  background:transparent;
+  color:var(--premium-ink);
+}
+.product-option-list button[aria-pressed="true"]{border-color:var(--premium-accent);background:var(--premium-accent);color:#fff}
+.product-option-list button[disabled]{opacity:.42;text-decoration:line-through}
+.product-stock{display:flex;align-items:center;gap:8px;color:var(--premium-muted);font-size:12px}
+.product-stock::before{content:"";width:7px;height:7px;border-radius:50%;background:#63a56b;box-shadow:0 0 10px rgba(99,165,107,.55)}
+.product-characteristics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;overflow:hidden;border:1px solid var(--premium-line);border-radius:12px;background:var(--premium-line)}
+.product-characteristics div{min-width:0;padding:12px;background:var(--premium-surface-solid)}
+.product-characteristics dt{color:var(--premium-muted);font-size:11px}
+.product-characteristics dd{margin:3px 0 0;font-size:13px;font-weight:700}
+.product-share{display:grid;gap:10px}
+.product-share-actions{display:flex;flex-wrap:wrap;gap:8px}
+.product-share-actions .btn{min-height:40px;padding:8px 12px;font-size:12px}
 
 @media(max-width:1100px){
   .catalog-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1164,6 +1272,13 @@ body.mobile-menu-open{overflow:hidden;overscroll-behavior:none}
 }
 @media(max-width:820px){
   :root{--control-height:44px}
+  .product-page-main{padding:18px 14px 48px}
+  .product-page-grid{grid-template-columns:1fr;gap:18px}
+  .product-gallery{grid-template-columns:1fr}
+  .product-thumbnails{order:2;grid-template-columns:repeat(5,58px);overflow-x:auto}
+  .product-info{position:static;padding:18px}
+  .product-info h1{font-size:34px}
+  .product-main-photo{border-radius:var(--radius-md)}
   .wrap{padding-inline:18px}
   header{height:64px}
   header .wrap{height:64px;grid-template-columns:44px 1fr auto!important;gap:6px}
@@ -1332,7 +1447,7 @@ const CATS=[
   ['drops','Дропи']
 ];
 const CL={...Object.fromEntries(CATS),acc:'Інше'};
-let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,reviewExpanded=false,reviewMobileMode=window.matchMedia('(max-width: 820px)').matches,st={
+let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,productGalleryIndex=0,reviewExpanded=false,reviewMobileMode=window.matchMedia('(max-width: 820px)').matches,st={
   cat:'all',
   q:'',
   sort:'new',
@@ -1341,7 +1456,8 @@ let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,reviewExpand
   brand:'all',
   size:'all',
   available:false,
-  sel:{}
+  sel:{},
+  colorSel:{}
 };
 let theme='dark',globalTheme='dark',themeChannel=null;
 let themeEffects=readCachedThemeEffects(),globalThemeEffects={...themeEffects},themePreviewOriginal=null,themePreviewMotionOverride=false;
@@ -1523,11 +1639,13 @@ function reconcileCart(){
   renderCart();
 }
 function renderCart(){
-  const body=$('#cart-body');if(!body)return;
   const entries=cart.map(item=>({item,p:byId(item.productId)})).filter(x=>x.p&&!x.p.hidden);
   const count=entries.reduce((sum,x)=>sum+x.item.quantity,0);
   document.querySelectorAll('[data-cart-count]').forEach(node=>node.textContent=String(count));
-  $('#cart-summary').hidden=!entries.length;
+  const body=$('#cart-body');
+  const summary=$('#cart-summary');
+  if(summary)summary.hidden=!entries.length;
+  if(!body)return;
   if(!entries.length){
     body.innerHTML='<p class="cart-empty">Кошик поки порожній. Оберіть товар у каталозі й додайте його сюди.</p>';
     return;
@@ -1549,7 +1667,10 @@ function addToCart(id){
     if(item.quantity>=20){toast('У кошику можна додати не більше 20 одиниць цього товару.');return}
     item.quantity++;
   }else cart.push({productId:String(id),size,quantity:1});
-  saveCart();renderCart();$('#pd').close();toast('Товар додано до кошика.');
+  saveCart();renderCart();
+  const productDialog=$('#pd');
+  if(productDialog?.open)productDialog.close();
+  toast('Товар додано до кошика.');
 }
 function updateCartQuantity(id,size,delta){
   const item=cart.find(x=>x.productId===String(id)&&x.size===size);
@@ -1562,6 +1683,36 @@ function updateCartQuantity(id,size,delta){
 
 function catalogView(){
   return new URLSearchParams(location.search).get('view')==='catalog';
+}
+function productViewId(){
+  return new URLSearchParams(location.search).get('product')||'';
+}
+function productUrl(p){
+  const url=new URL(location.href);
+  url.search='';
+  url.hash='';
+  url.searchParams.set('product',String(p.id));
+  return url.toString();
+}
+function setProductMeta(p){
+  const title=`${p.name} — Jaxero Wear`;
+  const description=p.desc?String(p.desc).slice(0,180):`${brandOf(p)?brandOf(p)+' · ':''}${CL[categoryOf(p)]||'Товар'} · Jaxero Wear`;
+  const image=photos(p)[0]?new URL(photos(p)[0],location.href).toString():new URL('1.jpg',location.href).toString();
+  document.title=title;
+  const setMeta=(selector,attr,value)=>{
+    let node=document.querySelector(selector);
+    if(!node){node=document.createElement('meta');const isProperty=selector.includes('property');node.setAttribute(isProperty?'property':'name',isProperty?selector.match(/property="([^"]+)"/)?.[1]:selector.match(/name="([^"]+)"/)?.[1]);document.head.append(node)}
+    node.setAttribute(attr,value);
+  };
+  setMeta('meta[name="description"]','content',description);
+  setMeta('meta[property="og:type"]','content','product');
+  setMeta('meta[property="og:title"]','content',title);
+  setMeta('meta[property="og:description"]','content',description);
+  setMeta('meta[property="og:image"]','content',image);
+  setMeta('meta[property="og:url"]','content',productUrl(p));
+  let canonical=document.querySelector('link[rel="canonical"]');
+  if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.append(canonical)}
+  canonical.href=productUrl(p);
 }
 function setCatalogView(open,updateHistory=true,scroll=true){
   if(updateHistory&&catalogView()!==open){
@@ -1592,6 +1743,23 @@ function closeMobileMenu(){
   if(menu?.open)menu.close();
   document.body.classList.remove('mobile-menu-open');
   setMobileMenuExpanded(false);
+}
+function setupMobileMenu(){
+  const mobileMenu=$('#mobile-menu');
+  if(!mobileMenu)return;
+  mobileMenu.addEventListener('close',()=>{
+    document.body.classList.remove('mobile-menu-open');
+    setMobileMenuExpanded(false);
+  });
+  mobileMenu.addEventListener('click',event=>{
+    if(event.target.closest('[data-drawer-link]'))closeMobileMenu();
+  });
+  mobileMenu.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.preventDefault();closeMobileMenu()}
+  });
+  mobileMenu.addEventListener('click',event=>{
+    if(event.target===mobileMenu)closeMobileMenu();
+  });
 }
 function resetCatalogFilters(){
   st.cat='all';
@@ -1641,7 +1809,91 @@ function breadcrumbMarkup(p=null,context=''){
   }
   return `<nav class="breadcrumbs" aria-label="Breadcrumb">${items.map((item,index)=>`${index?'<span class="breadcrumbs-separator" aria-hidden="true">/</span>':''}${item}`).join('')}</nav>`;
 }
+function productHeaderMarkup(){
+  return `<header><div class="wrap">
+    <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" data-a="menu-open" aria-label="Відкрити меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+    <nav aria-label="Головна навігація"><button class="main-menu-button" type="button" data-a="menu-open" aria-haspopup="dialog" aria-controls="mobile-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg><span>Головне меню</span></button><a href="${esc(location.pathname)}?view=catalog">Каталог</a><a href="${esc(location.pathname)}#cart">Кошик</a></nav>
+    <a class="brand" href="${esc(location.pathname)}" aria-label="Jaxero Wear — на початок"><img src="${LOGO}" alt=""><span>Jaxero Wear</span></a>
+    <div class="header-actions">${themeToggleMarkup()}<a class="btn ghost sm cart-link" href="${esc(location.pathname)}#cart" aria-label="Кошик"><span class="cart-label">Кошик</span><span data-cart-count>0</span></a></div>
+  </div></header>
+  <dialog id="mobile-menu" class="mobile-drawer" aria-labelledby="mobile-menu-title">
+    <div class="mobile-drawer-head"><h2 id="mobile-menu-title">Меню</h2><button class="mobile-drawer-close" type="button" data-a="close" aria-label="Закрити меню">×</button></div>
+    <nav class="mobile-drawer-nav" aria-label="Мобільна навігація">
+      <a href="${esc(location.pathname)}" data-drawer-link>Головна</a>
+      <a href="${esc(location.pathname)}?view=catalog" data-drawer-link>Каталог</a>
+      <a href="${esc(location.pathname)}#cart" data-drawer-link>Кошик</a>
+    </nav>
+  </dialog>`;
+}
+function productPageMarkup(p){
+  const images=photos(p);
+  productGalleryIndex=Math.min(productGalleryIndex,Math.max(images.length-1,0));
+  const currentImage=images[productGalleryIndex]||'';
+  const selectedSize=st.sel[p.id]||'';
+  const colors=Array.isArray(p.colors)?p.colors.filter(Boolean):p.color?[p.color]:[];
+  const selectedColor=st.colorSel[p.id]||colors[0]||'';
+  const stock=availabilityOf(p);
+  const characteristics=[
+    ['Бренд',brandOf(p)||'Jaxero Wear'],
+    ['Категорія',CL[categoryOf(p)]||'Товар'],
+    ['Сезон',p.season&&p.season!=='all-season'?(String(p.season).charAt(0).toUpperCase()+String(p.season).slice(1)):'Всесезонний'],
+    ['Тип',p.kind==='orig'?'Оригінал':'Репліка / аналог'],
+  ];
+  const url=productUrl(p);
+  const telegramShare=`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(p.name)}`;
+  const facebookShare=`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+  const viberShare=`viber://forward?text=${encodeURIComponent(`${p.name} ${url}`)}`;
+  return `<div class="product-page">${productHeaderMarkup()}
+  <main class="product-page-main">${breadcrumbMarkup(p)}
+    <div class="product-page-grid">
+      <section class="product-gallery" aria-label="Галерея товару">
+        <div class="product-thumbnails">${images.map((image,index)=>`<button class="product-thumbnail" type="button" data-a="product-photo" data-index="${index}" data-id="${esc(p.id)}" aria-label="Фото ${index+1}" aria-current="${index===productGalleryIndex?'true':'false'}"><img src="${esc(image)}" alt="" loading="${index?'lazy':'eager'}"></button>`).join('')}</div>
+        <div class="product-main-photo">${currentImage?`<img src="${esc(currentImage)}" alt="${esc(p.name)}">`:`<svg viewBox="0 0 96 96" aria-hidden="true">${GL[categoryOf(p)]||GD}</svg>`}
+          ${images.length>1?`<div class="product-gallery-nav"><button type="button" data-a="product-photo-prev" data-id="${esc(p.id)}" aria-label="Попереднє фото">‹</button><button type="button" data-a="product-photo-next" data-id="${esc(p.id)}" aria-label="Наступне фото">›</button></div>`:''}
+        </div>
+      </section>
+      <aside class="product-info">
+        <div><h1>${esc(p.name)}</h1><div class="sub">${esc(brandOf(p)||CL[categoryOf(p)]||'Jaxero Wear')}</div></div>
+        <div class="product-price">${prc(p)}${p.disc>0?`<span class="pill">−${p.disc}%</span>`:''}</div>
+        <p class="product-description">${esc(p.desc||'Опис товару уточнюється менеджером перед замовленням.')}</p>
+        <div class="product-stock">${stock?'В наявності':'Уточнити наявність'}</div>
+        <div class="product-options">
+          ${colors.length?`<div class="product-option"><div class="product-option-title">Колір: ${esc(selectedColor)}</div><div class="product-option-list">${colors.map(color=>`<button type="button" data-a="product-color" data-id="${esc(p.id)}" data-value="${esc(color)}" aria-pressed="${selectedColor===color}" ${stock?'':'disabled'}>${esc(color)}</button>`).join('')}</div></div>`:''}
+          ${p.sizes.length?`<div class="product-option"><div class="product-option-title">Розмір: ${esc(selectedSize||'не вибрано')}</div><div class="product-option-list">${p.sizes.map(size=>`<button type="button" data-a="product-size" data-id="${esc(p.id)}" data-value="${esc(size)}" aria-pressed="${selectedSize===size}" ${stock?'':'disabled'}>${esc(size)}</button>`).join('')}</div></div>`:''}
+        </div>
+        <dl class="product-characteristics">${characteristics.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+        <button class="btn" type="button" data-a="product-cart" data-id="${esc(p.id)}">Додати до кошика</button>
+        <div class="product-share"><div class="sub">Поділитися</div><div class="product-share-actions">
+          <button class="btn ghost" type="button" data-a="copy-link" data-url="${esc(url)}">Копіювати посилання</button>
+          <button class="btn ghost" type="button" data-a="native-share" data-url="${esc(url)}" data-title="${esc(p.name)}">Поділитися</button>
+          <a class="btn ghost" href="${esc(telegramShare)}" target="_blank" rel="noopener">Telegram</a>
+          <a class="btn ghost" href="${esc(viberShare)}" target="_blank" rel="noopener">Viber</a>
+          <a class="btn ghost" href="${esc(facebookShare)}" target="_blank" rel="noopener">Facebook</a>
+        </div></div>
+      </aside>
+    </div>
+  </main><div id="toast" role="status"></div></div>`;
+}
+function renderProductView(){
+  const id=productViewId();
+  if(!id)return false;
+  const p=byId(id);
+  if(p&&!p.hidden){
+    setProductMeta(p);
+    $('#app').innerHTML=productPageMarkup(p);
+    setupMobileMenu();
+    renderCart();
+    return true;
+  }
+  if(p&&p.hidden)return false;
+  $('#app').innerHTML=`<main class="product-page-main"><h1>Товар не знайдено</h1><a class="btn" href="${esc(location.pathname)}?view=catalog">Повернутися в каталог</a></main>`;
+  return true;
+}
 function shell(){
+  if(productViewId()){
+    renderProductView();
+    return;
+  }
   $('#app').innerHTML=`
   <header><div class="wrap">
     <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" data-a="menu-open" aria-label="Відкрити меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
@@ -1759,10 +2011,10 @@ function side(){
   const recent=(a,b)=>(b.updatedAt||0)-(a.updatedAt||0)||String(b.id).localeCompare(String(a.id));
   const sales=products.filter(p=>p.disc>0).sort(recent).slice(0,4);
   const arrivals=products.filter(p=>p.isNew).sort(recent).slice(0,4);
-  const item=p=>`<button class="sl home-product" type="button" data-a="open" data-id="${esc(p.id)}">
+  const item=p=>`<a class="sl home-product" href="${esc(productUrl(p))}">
     <span class="th">${thumb(p)}</span><span class="t">${esc(p.name)}<small>${esc(CL[categoryOf(p)]||'')}</small></span>
     <span class="p">${prc(p)}${p.disc>0?`<span class="pill">−${p.disc}%</span>`:''}</span>
-  </button>`;
+  </a>`;
   const box=(title,items,description,emptyText,buttonText,action)=>`<section class="salebox">
     <div class="home-section-heading"><div><h2>${title}</h2><p>${description}</p></div>${buttonText?`<button type="button" data-a="${action}">${buttonText}</button>`:''}</div>
     ${items.length?items.map(item).join(''):`<p class="home-empty">${emptyText}</p>`}
@@ -1783,8 +2035,8 @@ function side(){
 }
 function card(p){
   return `<article class="card${p.hidden?' off':''}">
-  <button class="ph" data-a="open" data-id="${p.id}" aria-label="${esc(p.name)}">${thumb(p)}${tags(p)}</button>
-  <div class="meta"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(CL[categoryOf(p)]||'')}</div><div class="pr">${prc(p)}</div></div>
+  <a class="ph" href="${esc(productUrl(p))}" aria-label="${esc(p.name)}">${thumb(p)}${tags(p)}</a>
+  <div class="meta"><div class="nm"><a href="${esc(productUrl(p))}">${esc(p.name)}</a></div><div class="sub">${esc(CL[categoryOf(p)]||'')}</div><div class="pr">${prc(p)}</div></div>
   ${admin?`<div class="adm"><label>−<input type="number" min="0" max="90" value="${p.disc||0}" data-disc="${p.id}" aria-label="Знижка, %">%</label><button data-a="edit" data-id="${p.id}">Змінити</button><button data-a="hide" data-id="${p.id}">${p.hidden?'Показати':'Сховати'}</button><button data-a="del" data-id="${p.id}">Видалити</button></div>`:''}
   </article>`;
 }
@@ -2402,6 +2654,31 @@ async function testTelegramSettings(){
 }
 const A={
   open:id=>openPd(byId(id)),
+  'product-photo':(id,t)=>{productGalleryIndex=Number(t.dataset.index)||0;renderProductView()},
+  'product-photo-prev':id=>{const p=byId(id);const images=photos(p);productGalleryIndex=(productGalleryIndex-1+images.length)%images.length;renderProductView()},
+  'product-photo-next':id=>{const p=byId(id);const images=photos(p);productGalleryIndex=(productGalleryIndex+1)%images.length;renderProductView()},
+  'product-size':(id,t)=>{st.sel[id]=t.dataset.value||'';renderProductView()},
+  'product-color':(id,t)=>{st.colorSel[id]=t.dataset.value||'';renderProductView()},
+  'product-cart':id=>addToCart(id),
+  'copy-link':async(id,t)=>{
+    const url=t.dataset.url||location.href;
+    try{
+      await navigator.clipboard.writeText(url);
+      toast('Посилання скопійовано.');
+    }catch(error){
+      const input=document.createElement('textarea');input.value=url;input.style.position='fixed';input.style.opacity='0';document.body.append(input);input.select();
+      try{document.execCommand('copy');toast('Посилання скопійовано.')}catch(copyError){toast('Не вдалося скопіювати посилання.')}
+      input.remove();
+    }
+  },
+  'native-share':async(id,t)=>{
+    const data={title:t.dataset.title||document.title,text:t.dataset.title||'',url:t.dataset.url||location.href};
+    if(navigator.share){
+      try{await navigator.share(data)}catch(error){if(error?.name!=='AbortError')toast('Не вдалося поділитися посиланням.')}
+    }else{
+      try{await navigator.clipboard.writeText(data.url);toast('Посилання скопійовано.')}catch(error){toast('Немає доступу до Web Share API. Скопіюйте посилання вручну.')}
+    }
+  },
   'change-telegram':()=>{const fields=$('#telegram-edit-fields');if(fields)fields.hidden=false;fields?.querySelector('input')?.focus()},
   'test-telegram':()=>testTelegramSettings(),
   category:id=>{st.cat=id;st.sale=false;grid()},
@@ -2495,7 +2772,10 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.altKey&&e.shiftKey&&e.code==='KeyA'){e.preventDefault();openAdminEntry()}
 });
-window.addEventListener('popstate',()=>document.body.classList.toggle('catalog-page',catalogView()));
+window.addEventListener('popstate',()=>{
+  if(productViewId())shell();
+  else document.body.classList.toggle('catalog-page',catalogView());
+});
 document.addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value;grid()}});
 document.addEventListener('change',async e=>{
   const t=e.target;
