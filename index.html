@@ -1129,7 +1129,7 @@ dialog::backdrop{background:rgba(8,8,10,.72);backdrop-filter:blur(10px)}
 .mobile-drawer-close{width:40px;height:40px;border:1px solid var(--premium-line);border-radius:50%;background:transparent;color:var(--premium-ink)}
 .mobile-drawer-nav{display:grid;padding:12px 20px}
 .mobile-drawer-nav a{padding:15px 0;border-bottom:1px solid var(--premium-line);text-decoration:none;font-size:16px;font-weight:700}
-body.mobile-menu-open{overflow:hidden;overscroll-behavior:none}
+body.mobile-menu-open,body.photo-lightbox-open{overflow:hidden;overscroll-behavior:none}
 
 .breadcrumbs{
   display:flex;
@@ -1208,6 +1208,68 @@ body.mobile-menu-open{overflow:hidden;overscroll-behavior:none}
   background:var(--premium-surface-solid);
 }
 .product-main-photo img{width:100%;height:100%;object-fit:cover}
+.product-main-photo{cursor:zoom-in}
+.photo-lightbox{
+  width:100vw!important;
+  max-width:none!important;
+  height:100dvh!important;
+  max-height:none!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:rgba(8,8,10,.96)!important;
+  overflow:hidden!important;
+}
+.photo-lightbox[open]{display:grid;place-items:center}
+.photo-lightbox::backdrop{background:rgba(8,8,10,.96)}
+.photo-lightbox-image{
+  width:100%;
+  height:100%;
+  display:grid;
+  place-items:center;
+  padding:48px 72px;
+}
+.photo-lightbox-image img{
+  width:100%;
+  height:100%;
+  max-width:calc(100vw - 144px);
+  max-height:calc(100dvh - 96px);
+  object-fit:contain;
+  user-select:none;
+  -webkit-user-drag:none;
+}
+.photo-lightbox-close,
+.photo-lightbox-nav{
+  position:fixed;
+  z-index:3;
+  display:grid;
+  place-items:center;
+  width:48px;
+  height:48px;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:50%;
+  background:rgba(10,10,12,.72);
+  color:#fff;
+  backdrop-filter:blur(10px);
+}
+.photo-lightbox-close{top:16px;right:16px;font-size:24px}
+.photo-lightbox-nav{top:50%;font-size:34px;transform:translateY(-50%)}
+.photo-lightbox-prev{left:16px}
+.photo-lightbox-next{right:16px}
+.photo-lightbox-count{
+  position:fixed;
+  z-index:3;
+  left:50%;
+  bottom:16px;
+  transform:translateX(-50%);
+  padding:6px 10px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:999px;
+  background:rgba(10,10,12,.72);
+  color:#fff;
+  font-size:12px;
+  backdrop-filter:blur(10px);
+}
 .product-gallery-nav{
   position:absolute;
   left:12px;
@@ -1272,6 +1334,11 @@ body.mobile-menu-open{overflow:hidden;overscroll-behavior:none}
 }
 @media(max-width:820px){
   :root{--control-height:44px}
+  .photo-lightbox-image{padding:52px 16px}
+  .photo-lightbox-image img{max-width:calc(100vw - 32px);max-height:calc(100dvh - 104px)}
+  .photo-lightbox-nav{width:44px;height:44px;bottom:16px;top:auto;transform:none}
+  .photo-lightbox-prev{left:16px}
+  .photo-lightbox-next{right:16px}
   .product-page-main{padding:18px 14px 48px}
   .product-page-grid{grid-template-columns:1fr;gap:18px}
   .product-gallery{grid-template-columns:1fr}
@@ -1447,7 +1514,7 @@ const CATS=[
   ['drops','Дропи']
 ];
 const CL={...Object.fromEntries(CATS),acc:'Інше'};
-let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,productGalleryIndex=0,reviewExpanded=false,reviewMobileMode=window.matchMedia('(max-width: 820px)').matches,st={
+let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,productGalleryIndex=0,photoLightboxIndex=0,photoLightboxId='',reviewExpanded=false,reviewMobileMode=window.matchMedia('(max-width: 820px)').matches,st={
   cat:'all',
   q:'',
   sort:'new',
@@ -1848,7 +1915,7 @@ function productPageMarkup(p){
     <div class="product-page-grid">
       <section class="product-gallery" aria-label="Галерея товару">
         <div class="product-thumbnails">${images.map((image,index)=>`<button class="product-thumbnail" type="button" data-a="product-photo" data-index="${index}" data-id="${esc(p.id)}" aria-label="Фото ${index+1}" aria-current="${index===productGalleryIndex?'true':'false'}"><img src="${esc(image)}" alt="" loading="${index?'lazy':'eager'}"></button>`).join('')}</div>
-        <div class="product-main-photo">${currentImage?`<img src="${esc(currentImage)}" alt="${esc(p.name)}">`:`<svg viewBox="0 0 96 96" aria-hidden="true">${GL[categoryOf(p)]||GD}</svg>`}
+        <div class="product-main-photo" data-a="product-zoom" data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="Збільшити фото">${currentImage?`<img src="${esc(currentImage)}" alt="${esc(p.name)}">`:`<svg viewBox="0 0 96 96" aria-hidden="true">${GL[categoryOf(p)]||GD}</svg>`}
           ${images.length>1?`<div class="product-gallery-nav"><button type="button" data-a="product-photo-prev" data-id="${esc(p.id)}" aria-label="Попереднє фото">‹</button><button type="button" data-a="product-photo-next" data-id="${esc(p.id)}" aria-label="Наступне фото">›</button></div>`:''}
         </div>
       </section>
@@ -2330,13 +2397,53 @@ async function initialize(){
   }
 }
 
+function ensurePhotoLightbox(){
+  let dialog=$('#photo-lightbox');
+  if(dialog)return dialog;
+  dialog=document.createElement('dialog');
+  dialog.id='photo-lightbox';
+  dialog.className='photo-lightbox';
+  dialog.setAttribute('aria-label','Збільшене фото товару');
+  document.body.append(dialog);
+  dialog.addEventListener('close',()=>{
+    document.body.classList.remove('photo-lightbox-open');
+  });
+  dialog.addEventListener('click',event=>{
+    if(event.target===dialog)closePhotoLightbox();
+  });
+  return dialog;
+}
+function closePhotoLightbox(){
+  const dialog=$('#photo-lightbox');
+  if(dialog?.open)dialog.close();
+  document.body.classList.remove('photo-lightbox-open');
+}
+function renderPhotoLightbox(){
+  const p=byId(photoLightboxId);
+  if(!p)return;
+  const images=photos(p);
+  if(!images.length)return;
+  photoLightboxIndex=(photoLightboxIndex+images.length)%images.length;
+  const dialog=ensurePhotoLightbox();
+  dialog.innerHTML=`<button class="photo-lightbox-close" type="button" data-a="photo-lightbox-close" aria-label="Закрити збільшене фото">×</button>
+    ${images.length>1?`<button class="photo-lightbox-nav photo-lightbox-prev" type="button" data-a="photo-lightbox-prev" aria-label="Попереднє фото">‹</button><button class="photo-lightbox-nav photo-lightbox-next" type="button" data-a="photo-lightbox-next" aria-label="Наступне фото">›</button>`:''}
+    <div class="photo-lightbox-image"><img src="${esc(images[photoLightboxIndex])}" alt="${esc(p.name)} — фото ${photoLightboxIndex+1}"></div>
+    ${images.length>1?`<div class="photo-lightbox-count">${photoLightboxIndex+1} / ${images.length}</div>`:''}`;
+  if(!dialog.open)dialog.showModal();
+  document.body.classList.add('photo-lightbox-open');
+}
+function openPhotoLightbox(id,index=0){
+  photoLightboxId=String(id);
+  photoLightboxIndex=Number(index)||0;
+  renderPhotoLightbox();
+}
 function openPd(p){
   const sz=st.sel[p.id]||'';
   const images=photos(p);
   galleryIndex=galleryIndex||0;
   galleryIndex=Math.min(galleryIndex,Math.max(images.length-1,0));
   const msg=`Привіт! Хочу замовити: ${p.name}${sz?`, розмір ${sz}`:''} (${fmt(price(p))})`;
-  $('#pd').innerHTML=`<button class="x" data-a="close" aria-label="Закрити">✕</button><div class="pd"><div class="pd-gallery"><div class="ph" style="cursor:default">${images[galleryIndex]?`<img src="${esc(images[galleryIndex])}" alt="${esc(p.name)} — фото ${galleryIndex+1}">`:`<svg viewBox="0 0 96 96" aria-hidden="true">${GL[p.cat]||GD}</svg>`}${tags(p)}</div>${images.length>1?`<div class="gallery-controls"><button type="button" data-a="photo-prev" data-id="${esc(p.id)}" aria-label="Попереднє фото">‹</button><span class="gallery-count">${galleryIndex+1} / ${images.length}</span><button type="button" data-a="photo-next" data-id="${esc(p.id)}" aria-label="Наступне фото">›</button></div>`:''}</div><div class="in">
+  $('#pd').innerHTML=`<button class="x" data-a="close" aria-label="Закрити">✕</button><div class="pd"><div class="pd-gallery"><button class="ph" type="button" data-a="pd-zoom" data-id="${esc(p.id)}" aria-label="Збільшити фото" style="cursor:zoom-in">${images[galleryIndex]?`<img src="${esc(images[galleryIndex])}" alt="${esc(p.name)} — фото ${galleryIndex+1}">`:`<svg viewBox="0 0 96 96" aria-hidden="true">${GL[p.cat]||GD}</svg>`}${tags(p)}</button>${images.length>1?`<div class="gallery-controls"><button type="button" data-a="photo-prev" data-id="${esc(p.id)}" aria-label="Попереднє фото">‹</button><span class="gallery-count">${galleryIndex+1} / ${images.length}</span><button type="button" data-a="photo-next" data-id="${esc(p.id)}" aria-label="Наступне фото">›</button></div>`:''}</div><div class="in">
   <div class="pd-breadcrumbs">${breadcrumbMarkup(p)}</div>
   <h3>${esc(p.name)}</h3><div class="sub">${esc(CL[categoryOf(p)]||'')}</div><div class="pr">${prc(p)}</div>
   <p style="margin:0;color:var(--mute)">${esc(p.desc)}</p>
@@ -2654,6 +2761,11 @@ async function testTelegramSettings(){
 }
 const A={
   open:id=>openPd(byId(id)),
+  'product-zoom':id=>openPhotoLightbox(id,productGalleryIndex),
+  'pd-zoom':id=>openPhotoLightbox(id,galleryIndex),
+  'photo-lightbox-close':closePhotoLightbox,
+  'photo-lightbox-prev':()=>{photoLightboxIndex--;renderPhotoLightbox()},
+  'photo-lightbox-next':()=>{photoLightboxIndex++;renderPhotoLightbox()},
   'product-photo':(id,t)=>{productGalleryIndex=Number(t.dataset.index)||0;renderProductView()},
   'product-photo-prev':id=>{const p=byId(id);const images=photos(p);productGalleryIndex=(productGalleryIndex-1+images.length)%images.length;renderProductView()},
   'product-photo-next':id=>{const p=byId(id);const images=photos(p);productGalleryIndex=(productGalleryIndex+1)%images.length;renderProductView()},
@@ -2771,6 +2883,14 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.altKey&&e.shiftKey&&e.code==='KeyA'){e.preventDefault();openAdminEntry()}
+  const lightbox=$('#photo-lightbox');
+  if(lightbox?.open&&e.key==='Escape'){e.preventDefault();closePhotoLightbox()}
+  else if(lightbox?.open&&e.key==='ArrowLeft'){e.preventDefault();photoLightboxIndex--;renderPhotoLightbox()}
+  else if(lightbox?.open&&e.key==='ArrowRight'){e.preventDefault();photoLightboxIndex++;renderPhotoLightbox()}
+  else if((e.key==='Enter'||e.key===' ')&&document.activeElement?.matches('.product-main-photo')){
+    e.preventDefault();
+    openPhotoLightbox(document.activeElement.dataset.id,productGalleryIndex);
+  }
 });
 window.addEventListener('popstate',()=>{
   if(productViewId())shell();
