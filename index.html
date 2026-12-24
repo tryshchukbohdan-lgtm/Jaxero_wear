@@ -510,6 +510,91 @@ dialog[open]::before{display:none!important}
 }
 @media(max-width:400px){.brand span{display:none}}
 @media(prefers-reduced-motion:reduce){.mobile-drawer[open]{animation:none}}
+.category-menu{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin:0 0 var(--space-6);
+}
+.category-menu-card{
+  position:relative;
+  aspect-ratio:4/5;
+  min-width:0;
+  overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--line) 82%,transparent);
+  border-radius:var(--radius-lg);
+  background:color-mix(in srgb,var(--panel) 72%,transparent);
+  box-shadow:0 12px 34px var(--surface-shadow);
+  backdrop-filter:blur(12px);
+  cursor:pointer;
+  isolation:isolate;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.category-menu-card:hover,
+.category-menu-card:focus-visible{
+  transform:translateY(-3px);
+  border-color:var(--vio2);
+  box-shadow:0 16px 40px var(--surface-shadow-hover),0 0 24px var(--glow);
+}
+.category-menu-card img,
+.category-menu-placeholder{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter:saturate(.82) contrast(.96) brightness(.84);
+  transition:transform .35s ease,filter .35s ease;
+}
+.category-menu-card:hover img{transform:scale(1.035);filter:saturate(.92) contrast(.98) brightness(.88)}
+.category-menu-card::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:linear-gradient(180deg,rgba(0,0,0,.04) 35%,rgba(0,0,0,.72) 100%);
+}
+.category-menu-label{
+  position:absolute;
+  z-index:2;
+  left:14px;
+  right:14px;
+  bottom:13px;
+  color:#fff;
+  font-family:Manrope,'DM Sans',sans-serif;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.25;
+  text-align:left;
+  text-shadow:0 2px 10px rgba(0,0,0,.55);
+}
+.category-menu-card[data-active="true"]{border-color:var(--vio2);box-shadow:0 14px 34px var(--surface-shadow),0 0 0 1px var(--vio2)}
+.catalog-filters{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) repeat(4,minmax(130px,auto));
+  gap:8px;
+  align-items:center;
+  margin-bottom:16px;
+}
+.catalog-filters select,
+.catalog-filters input{
+  width:100%;
+  min-width:0;
+}
+.catalog-filters input{grid-column:1/-1}
+.catalog-filters select{min-height:42px}
+@media(max-width:820px){
+  .category-menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .catalog-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-filters input{grid-column:1/-1}
+}
+@media(max-width:520px){
+  .category-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .category-menu-card{border-radius:var(--radius-md)}
+  .category-menu-label{left:10px;right:10px;bottom:10px;font-size:12px}
+  .catalog-filters{grid-template-columns:1fr}
+  .catalog-filters input{grid-column:auto}
+}
 :root[data-theme] .header-actions .manager-link,
 :root[data-theme] .header-actions .manager-link:visited,
 :root[data-theme] .header-actions .manager-link:hover,
@@ -517,6 +602,215 @@ dialog[open]::before{display:none!important}
 :root[data-theme] .header-actions .manager-link:focus-visible{background:#6d3db8;border:1px solid #6d3db8;color:#fff;box-shadow:none;transform:none}
 footer button.admin-login{position:absolute!important;width:1px;height:1px;min-height:0!important;max-height:1px;margin:-1px!important;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0!important}
 footer button.admin-login:focus-visible{position:static!important;width:auto;height:auto;min-height:38px!important;max-height:none;margin-left:auto!important;padding:8px 12px!important;overflow:visible;clip-path:none;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--txt)!important}
+:root{
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --control-height:44px;
+  --surface-shadow:rgba(0,0,0,.16);
+  --surface-shadow-hover:rgba(0,0,0,.24);
+}
+html{background:var(--paper)}
+body{
+  isolation:isolate;
+  overflow-x:hidden;
+  background:transparent;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:var(--page-gradient);
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+}
+#app{position:relative;z-index:1;min-width:0}
+img,svg,video,canvas{max-width:100%}
+.wrap{width:100%;min-width:0}
+.btn,
+.header-actions .cart-link,
+.header-actions .manager-link,
+.theme-toggle,
+.mobile-menu-toggle,
+.cart-controls button,
+.adm button,
+.dialog-top button,
+.mobile-drawer-close,
+.sz button,
+.chip,
+.home-category-list button,
+.home-section-heading button{
+  min-height:var(--control-height);
+  border-radius:var(--radius-md);
+  transition:border-color .18s ease,background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.btn:not(.ghost){border-radius:var(--radius-md)}
+.btn.sm{min-height:36px}
+.btn:active,
+.header-actions .cart-link:active,
+.header-actions .manager-link:active,
+.chip:active,
+.sz button:active,
+.cart-controls button:active,
+.adm button:active,
+.home-category-list button:active,
+.mobile-drawer-close:active{
+  transform:translateY(1px);
+}
+.btn:focus-visible,
+.header-actions .cart-link:focus-visible,
+.header-actions .manager-link:focus-visible,
+.theme-toggle:focus-visible,
+.mobile-menu-toggle:focus-visible,
+.chip:focus-visible,
+.sz button:focus-visible,
+.cart-controls button:focus-visible,
+.adm button:focus-visible,
+.home-category-list button:focus-visible,
+.home-section-heading button:focus-visible,
+.mobile-drawer-close:focus-visible,
+.dialog-top button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible{
+  outline:2px solid var(--vio2);
+  outline-offset:3px;
+}
+.tools input,
+.tools select,
+.f input,
+.f select,
+.f textarea,
+.category-filter select,
+.payment-receipt input,
+.order-tools select,
+.adm input{
+  min-height:var(--control-height);
+  border-radius:var(--radius-md);
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--txt);
+  box-shadow:none;
+  transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease;
+}
+.tools input:focus,
+.tools select:focus,
+.f input:focus,
+.f select:focus,
+.f textarea:focus,
+.category-filter select:focus,
+.payment-receipt input:focus,
+.order-tools select:focus,
+.adm input:focus{
+  border-color:var(--vio2);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--vio2) 18%,transparent);
+}
+.card,
+.salebox,
+.facts div,
+.cart-row,
+.cart-summary,
+.order-card,
+.theme-preview,
+.home-category-block,
+.home-benefit,
+.theme-effects-controls,
+dialog{
+  border-radius:var(--radius-lg);
+  box-shadow:0 10px 30px var(--surface-shadow);
+}
+.card{min-width:0}
+.card:hover,
+.cart-row:hover,
+.order-card:hover,
+.theme-preview:hover{
+  border-color:var(--vio2);
+  box-shadow:0 14px 36px var(--surface-shadow-hover);
+}
+.tag,
+.pill,
+.chip,
+.sz button,
+.gallery-count,
+.gallery-controls button{
+  border-radius:var(--radius-sm);
+}
+.chip,
+.sz button{
+  min-height:36px;
+}
+.cart-thumb,
+.sl .th,
+.ph,
+.prev,
+.photo-item,
+.review-card,
+.brand img,
+.hero-logo{
+  border-radius:var(--radius-md);
+}
+.grid{min-width:0}
+.card{overflow:hidden}
+.card .meta{min-width:0}
+.nm,.sub,.cart-info b{overflow-wrap:anywhere}
+.category-filter,
+.tools,
+.chips,
+.header-actions,
+.cart-controls,
+.order-tools{
+  min-width:0;
+}
+@media(max-width:820px){
+  body::after{position:fixed;background-size:cover}
+  .wrap{padding-inline:18px}
+  .grid{gap:10px}
+  .card{border-radius:var(--radius-md)}
+  .cart-row,
+  .cart-summary,
+  .order-card,
+  .theme-preview,
+  .home-category-block,
+  .theme-effects-controls{border-radius:var(--radius-md)}
+  .btn,
+  .chip,
+  .sz button,
+  .cart-controls button,
+  .adm button,
+  .home-category-list button,
+  .mobile-drawer-close{touch-action:manipulation}
+  dialog{border-radius:0}
+}
+@media(max-width:520px){
+  :root{--control-height:42px}
+  .wrap{padding-inline:14px}
+  .grid{gap:8px}
+  .btn{padding-inline:14px}
+  .tools input,
+  .tools select,
+  .category-filter select,
+  .f input,
+  .f select,
+  .f textarea{width:100%}
+  .category-filter{width:100%}
+  .header-actions{max-width:calc(100vw - 126px)}
+  .home-highlight-grid,
+  .home-benefits,
+  .facts,
+  .steps{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -580,9 +874,37 @@ const STORE_CONFIG=window.STORE_CONFIG||{};
 const supabaseClient=STORE_CONFIG.supabaseUrl&&STORE_CONFIG.supabaseAnonKey&&window.supabase?.createClient
   ?window.supabase.createClient(STORE_CONFIG.supabaseUrl,STORE_CONFIG.supabaseAnonKey)
   :null;
-const CATS=[['kicks','Кросівки'],['hood','Худі та зіп-худі'],['cardigan','Кардігани'],['jack','Куртки'],['pant','Штани'],['shorts','Шорти'],['tee','Футболки та тішки'],['belt','Ремені'],['hat','Шапки'],['glove','Рукавички']];
+const CATS=[
+  ['kicks','Взуття'],
+  ['outerwear','Верхній одяг'],
+  ['jack','Куртки'],
+  ['coat','Пальта'],
+  ['trench','Тренчі'],
+  ['puffer','Пуховики'],
+  ['vest','Жилети'],
+  ['windbreaker','Вітрівки'],
+  ['hood','Худі та зіп-худі'],
+  ['cardigan','Кардігани'],
+  ['pant','Штани'],
+  ['shorts','Шорти'],
+  ['tee','Футболки та тішки'],
+  ['acc','Аксесуари'],
+  ['belt','Ремені'],
+  ['hat','Шапки'],
+  ['glove','Рукавички']
+];
 const CL={...Object.fromEntries(CATS),acc:'Інше'};
-let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,reviewExpanded=false,reviewMobileMode=window.matchMedia('(max-width: 820px)').matches,st={cat:'all',q:'',sort:'new',sale:new URLSearchParams(location.search).get('sale')==='1',sel:{}};
+let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,reviewExpanded=false,reviewMobileMode=window.matchMedia('(max-width: 820px)').matches,st={
+  cat:'all',
+  q:'',
+  sort:'new',
+  sale:new URLSearchParams(location.search).get('sale')==='1',
+  season:'all',
+  brand:'all',
+  size:'all',
+  available:false,
+  sel:{}
+};
 let theme='dark',globalTheme='dark',themeChannel=null;
 let themeEffects=readCachedThemeEffects(),globalThemeEffects={...themeEffects},themePreviewOriginal=null,themePreviewMotionOverride=false;
 try{const savedTheme=localStorage.getItem('jw-theme');if(THEME_OPTIONS.some(option=>option.id===savedTheme))theme=savedTheme}catch(error){console.warn('Theme preference could not be read:',error)}
@@ -629,13 +951,54 @@ function themeToggleMarkup(){
 const price=p=>Math.round(p.price*(1-(p.disc||0)/100));
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+'\u00a0₴';
 const okUrl=u=>/^(https:\/\/|\/_blob\/|data:image\/)/.test(u||'');
+const CATEGORY_NODES=[
+  {id:'outerwear',slug:'outerwear',parentId:null,sort:10,label:'Верхній одяг'},
+  {id:'jack',slug:'jackets',parentId:'outerwear',sort:11,label:'Куртки'},
+  {id:'coat',slug:'coats',parentId:'outerwear',sort:12,label:'Пальта'},
+  {id:'trench',slug:'trench-coats',parentId:'outerwear',sort:13,label:'Тренчі'},
+  {id:'puffer',slug:'puffer-jackets',parentId:'outerwear',sort:14,label:'Пуховики'},
+  {id:'vest',slug:'vests',parentId:'outerwear',sort:15,label:'Жилети'},
+  {id:'windbreaker',slug:'windbreakers',parentId:'outerwear',sort:16,label:'Вітрівки'},
+  {id:'hood',slug:'hoodies',parentId:'outerwear',sort:17,label:'Худі та зіп-худі'},
+  {id:'cardigan',slug:'cardigans',parentId:'outerwear',sort:18,label:'Кардігани'},
+  {id:'kicks',slug:'footwear',parentId:null,sort:20,label:'Взуття'},
+  {id:'acc',slug:'accessories',parentId:null,sort:30,label:'Аксесуари'},
+  {id:'belt',slug:'belts',parentId:'acc',sort:31,label:'Ремені'},
+  {id:'hat',slug:'hats',parentId:'acc',sort:32,label:'Шапки'},
+  {id:'glove',slug:'gloves',parentId:'acc',sort:33,label:'Рукавички'},
+  {id:'pant',slug:'pants',parentId:null,sort:40,label:'Штани'},
+  {id:'shorts',slug:'shorts',parentId:null,sort:41,label:'Шорти'},
+  {id:'tee',slug:'t-shirts',parentId:null,sort:42,label:'Футболки та тішки'},
+  {id:'drops',slug:'drops',parentId:null,sort:50,label:'Дропи'}
+];
+const categoryById=id=>CATEGORY_NODES.find(node=>node.id===id);
 const categoryOf=p=>{
-  if(p.cat!=='acc')return p.cat;
+  const explicit=String(p.categorySlug||p.category_slug||p.slug||p.cat||'').toLocaleLowerCase('en');
+  const known=CATEGORY_NODES.find(node=>node.id===explicit||node.slug===explicit);
+  if(known)return known.id;
   const name=String(p.name||'').toLocaleLowerCase('uk');
+  if(name.includes('пальт'))return 'coat';
+  if(name.includes('тренч'))return 'trench';
+  if(name.includes('пухов'))return 'puffer';
+  if(name.includes('жилет'))return 'vest';
+  if(name.includes('вітрів'))return 'windbreaker';
+  if(name.includes('куртк'))return 'jack';
+  if(name.includes('худі')||name.includes('hoodie'))return 'hood';
+  if(name.includes('кардіган'))return 'cardigan';
+  if(name.includes('кросів')||name.includes('sneaker'))return 'kicks';
   if(name.includes('ремін')||name.includes('belt'))return 'belt';
   if(name.includes('шапк')||name.includes('beanie')||name.includes('hat'))return 'hat';
   if(name.includes('рукавич')||name.includes('glove'))return 'glove';
-  return p.cat;
+  if(p.cat&&p.cat!=='acc')return p.cat;
+  return p.cat||'acc';
+};
+const brandOf=p=>String(p.brand||p.brandName||p.brand_name||'').trim();
+const seasonOf=p=>String(p.season||p.seasonality||'all-season').trim().toLocaleLowerCase('uk');
+const availabilityOf=p=>{
+  if(typeof p.available==='boolean')return p.available;
+  if(typeof p.stock==='number')return p.stock>0;
+  if(typeof p.quantity==='number')return p.quantity>0;
+  return Array.isArray(p.sizes)?p.sizes.length>0:true;
 };
 const vis=()=>D.products.filter(p=>admin||!p.hidden);
 const byId=id=>D.products.find(p=>String(p.id)===String(id));
@@ -822,8 +1185,20 @@ function shell(){
   </div></section>
   <section class="blk" id="catalog"><div class="wrap">
     <h2>Каталог</h2>
-    <div class="tools">
-      <input id="q" type="search" placeholder="Пошук за назвою" aria-label="Пошук">
+    <div class="category-menu" id="category-menu" aria-label="Категорії магазину"></div>
+    <div class="catalog-filters" aria-label="Фільтри каталогу">
+      <input id="q" type="search" placeholder="Пошук за назвою або брендом" aria-label="Пошук">
+      <select id="season-filter" aria-label="Фільтр за сезоном">
+        <option value="all">Усі сезони</option>
+        <option value="spring">Весна</option>
+        <option value="summer">Літо</option>
+        <option value="autumn">Осінь</option>
+        <option value="winter">Зима</option>
+        <option value="all-season">Всесезонні</option>
+      </select>
+      <select id="brand-filter" aria-label="Фільтр за брендом"><option value="all">Усі бренди</option></select>
+      <select id="size-filter" aria-label="Фільтр за розміром"><option value="all">Усі розміри</option></select>
+      <select id="availability-filter" aria-label="Фільтр за наявністю"><option value="all">Уся наявність</option><option value="available">В наявності</option></select>
       <select id="sort" aria-label="Сортування"><option value="new">Спочатку нові</option><option value="asc">Дешевші</option><option value="desc">Дорожчі</option><option value="sale">Зі знижкою</option></select>
     </div>
     <div class="category-tabs" id="category-tabs" role="group" aria-label="Категорії товарів"></div>
@@ -925,7 +1300,34 @@ function grid(){
   const categories=[['all','Усі товари'],...CATS];
   $('#category-tabs').innerHTML=categories.map(([id,label])=>`<button class="category-tab" type="button" data-a="category" data-id="${id}" aria-pressed="${st.cat===id}">${label}</button>`).join('');
   $('#chips').innerHTML=`<button class="chip" data-a="saleonly" aria-pressed="${st.sale}">Зі знижкою</button>`;
-  let l=vis().filter(p=>(st.cat==='all'||categoryOf(p)===st.cat)&&(!st.sale||p.disc>0)&&(!st.q||p.name.toLowerCase().includes(st.q.toLowerCase())));
+  const menuIds=['outerwear','kicks','acc','drops','jack','coat','trench','puffer'];
+  const menuNodes=menuIds.map(id=>categoryById(id)).filter(Boolean);
+  $('#category-menu').innerHTML=menuNodes.map(node=>{
+    const representative=vis().find(p=>categoryOf(p)===node.id||(node.id==='outerwear'&&['jack','coat','trench','puffer','vest','windbreaker','hood','cardigan'].includes(categoryOf(p)))) || vis()[0];
+    const image=representative?photos(representative)[0]:'';
+    return `<button class="category-menu-card" type="button" data-a="category" data-id="${esc(node.id)}" data-active="${st.cat===node.id}" aria-label="Категорія ${esc(node.label)}">
+      ${image?`<img src="${esc(image)}" alt="" loading="lazy" width="400" height="500">`:'<span class="category-menu-placeholder"></span>'}
+      <span class="category-menu-label">${esc(node.label)}</span>
+    </button>`;
+  }).join('');
+  const brands=[...new Set(vis().map(brandOf).filter(Boolean).sort((a,b)=>a.localeCompare(b,'uk')))];
+  const brandSelect=$('#brand-filter');
+  if(brandSelect){brandSelect.innerHTML=`<option value="all">Усі бренди</option>${brands.map(brand=>`<option value="${esc(brand)}"${st.brand===brand?' selected':''}>${esc(brand)}</option>`).join('')}`}
+  const sizes=[...new Set(vis().flatMap(p=>Array.isArray(p.sizes)?p.sizes.map(size=>String(size)):[]))].sort((a,b)=>a.localeCompare(b,'uk',{numeric:true}));
+  const sizeSelect=$('#size-filter');
+  if(sizeSelect){sizeSelect.innerHTML=`<option value="all">Усі розміри</option>${sizes.map(size=>`<option value="${esc(size)}"${st.size===size?' selected':''}>${esc(size)}</option>`).join('')}`}
+  let l=vis().filter(p=>{
+    const cat=categoryOf(p);
+    const matchesCategory=st.cat==='all'||cat===st.cat||(st.cat==='outerwear'&&['jack','coat','trench','puffer','vest','windbreaker','hood','cardigan'].includes(cat)||(st.cat==='acc'&&['belt','hat','glove'].includes(cat));
+    const brand=brandOf(p);
+    const season=seasonOf(p).replaceAll('_','-');
+    const matchesBrand=!st.brand||st.brand==='all'||brand===st.brand;
+    const matchesSeason=!st.season||st.season==='all'||season===st.season||season==='all-season';
+    const matchesSize=!st.size||st.size==='all'||(Array.isArray(p.sizes)&&p.sizes.map(String).includes(st.size));
+    const matchesAvailable=!st.available||availabilityOf(p);
+    const matchesQuery=!st.q||`${p.name||''} ${brand}`.toLocaleLowerCase('uk').includes(st.q.toLocaleLowerCase('uk'));
+    return matchesCategory&&(!st.sale||p.disc>0)&&matchesBrand&&matchesSeason&&matchesSize&&matchesAvailable&&matchesQuery;
+  });
   if(st.sort==='asc')l.sort((a,b)=>price(a)-price(b));
   if(st.sort==='desc')l.sort((a,b)=>price(b)-price(a));
   if(st.sort==='sale')l.sort((a,b)=>(b.disc||0)-(a.disc||0));
@@ -996,7 +1398,27 @@ async function deleteReview(id){
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function productFromRow(row){
   const images=Array.isArray(row.image_urls)&&row.image_urls.length?row.image_urls:(row.image_url?[row.image_url]:[]);
-  return{id:row.id,name:row.name,cat:row.category,kind:row.kind,price:Number(row.price),disc:row.discount,sizes:row.sizes||[],desc:row.description||'',img:images[0]||'',images,isNew:row.is_new,hidden:row.hidden,updatedAt:new Date(row.updated_at).getTime()};
+  return{
+    id:row.id,
+    name:row.name,
+    cat:row.category,
+    categorySlug:row.category_slug||row.category||null,
+    subcategorySlug:row.subcategory_slug||null,
+    brand:row.brand||row.brand_name||null,
+    season:row.season||row.seasonality||null,
+    stock:row.stock_quantity??row.stock??null,
+    available:typeof row.available==='boolean'?row.available:null,
+    kind:row.kind,
+    price:Number(row.price),
+    disc:row.discount,
+    sizes:row.sizes||[],
+    desc:row.description||'',
+    img:images[0]||'',
+    images,
+    isNew:row.is_new,
+    hidden:row.hidden,
+    updatedAt:new Date(row.updated_at).getTime()
+  };
 }
 function productToRow(p){
   const images=photos(p);
@@ -1560,6 +1982,10 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value;
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.id==='sort'){st.sort=t.value;grid()}
+  else if(t.id==='season-filter'){st.season=t.value;grid()}
+  else if(t.id==='brand-filter'){st.brand=t.value;grid()}
+  else if(t.id==='size-filter'){st.size=t.value;grid()}
+  else if(t.id==='availability-filter'){st.available=t.value==='available';grid()}
   else if(t.id==='review-files'&&t.files.length){
     const files=[...t.files];t.value='';
     try{
