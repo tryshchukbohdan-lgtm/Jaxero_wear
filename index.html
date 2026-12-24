@@ -1240,7 +1240,7 @@ body.mobile-menu-open,body.photo-lightbox-open{overflow:hidden;overscroll-behavi
 }
 .photo-lightbox-close,
 .photo-lightbox-nav{
-  position:fixed;
+  position:absolute;
   z-index:3;
   display:grid;
   place-items:center;
@@ -1257,7 +1257,7 @@ body.mobile-menu-open,body.photo-lightbox-open{overflow:hidden;overscroll-behavi
 .photo-lightbox-prev{left:16px}
 .photo-lightbox-next{right:16px}
 .photo-lightbox-count{
-  position:fixed;
+  position:absolute;
   z-index:3;
   left:50%;
   bottom:16px;
@@ -1758,7 +1758,8 @@ function productUrl(p){
   const url=new URL(location.href);
   url.search='';
   url.hash='';
-  url.searchParams.set('product',String(p.id));
+  const basePath=location.pathname.replace(/[^/]*$/,'');
+  url.pathname=`${basePath}product/${encodeURIComponent(String(p.id))}/`;
   return url.toString();
 }
 function setProductMeta(p){
@@ -1776,7 +1777,13 @@ function setProductMeta(p){
   setMeta('meta[property="og:title"]','content',title);
   setMeta('meta[property="og:description"]','content',description);
   setMeta('meta[property="og:image"]','content',image);
+  setMeta('meta[property="og:image:secure_url"]','content',image);
+  setMeta('meta[property="og:site_name"]','content','Jaxero Wear');
   setMeta('meta[property="og:url"]','content',productUrl(p));
+  setMeta('meta[name="twitter:card"]','content','summary_large_image');
+  setMeta('meta[name="twitter:title"]','content',title);
+  setMeta('meta[name="twitter:description"]','content',description);
+  setMeta('meta[name="twitter:image"]','content',image);
   let canonical=document.querySelector('link[rel="canonical"]');
   if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.append(canonical)}
   canonical.href=productUrl(p);
