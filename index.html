@@ -1911,7 +1911,7 @@ function productPageMarkup(p){
     ['Бренд',brandOf(p)||'Jaxero Wear'],
     ['Категорія',CL[categoryOf(p)]||'Товар'],
     ['Сезон',p.season&&p.season!=='all-season'?(String(p.season).charAt(0).toUpperCase()+String(p.season).slice(1)):'Всесезонний'],
-    ['Тип',p.kind==='orig'?'Оригінал':'Репліка / аналог'],
+    ['Тип',p.kind==='orig'?'Оригінальна модель':'Колекційна версія'],
   ];
   const url=productUrl(p);
   const telegramShare=`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(p.name)}`;
