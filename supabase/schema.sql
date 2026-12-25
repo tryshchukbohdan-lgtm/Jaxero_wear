@@ -40,6 +40,8 @@ alter table public.products
   add column if not exists stock_quantity integer not null default 1 check (stock_quantity between 0 and 9999);
 alter table public.products
   add column if not exists available boolean not null default true;
+alter table public.products
+  add column if not exists is_popular boolean not null default false;
 
 update public.products
 set image_urls = array[image_url]

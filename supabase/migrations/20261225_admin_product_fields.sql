@@ -10,6 +10,8 @@ alter table public.products
 
 alter table public.products
   add column if not exists available boolean not null default true;
+alter table public.products
+  add column if not exists is_popular boolean not null default false;
 
 alter table public.products
   drop constraint if exists products_category_check;
