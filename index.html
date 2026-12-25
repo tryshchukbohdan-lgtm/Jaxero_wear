@@ -152,10 +152,8 @@ dialog::backdrop{background:#000b}
 #abar .st{margin-right:auto;font-size:13px;color:var(--vio2)}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--txt);color:var(--ink);padding:10px 16px;border-radius:10px;font-weight:500;z-index:50;display:none}
 #sp{position:fixed;inset:0;z-index:99;background:var(--ink);display:grid;place-items:center;transition:opacity .6s}
-#sp img{width:min(62vw,300px);border-radius:50%;animation:pop .9s cubic-bezier(.2,.8,.2,1)}
 #sp.out{opacity:0;pointer-events:none}
-@keyframes pop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#sp img{animation:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media (max-width:820px){nav{display:none}.hero .wrap{grid-template-columns:1fr}.hero-logo{width:200px;justify-self:start}.steps{grid-template-columns:1fr 1fr}.facts{grid-template-columns:1fr}.pd{grid-template-columns:1fr}.pd .ph{min-height:0;aspect-ratio:1/1;height:auto}.f{grid-template-columns:1fr}}
 @media (max-width:480px){.steps{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.hero{padding-top:30px}}
 </style>
@@ -269,13 +267,10 @@ dialog#pd .x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);right:
 #abar{background:#141416;border-color:var(--line);box-shadow:0 -8px 30px #0008}
 #abar .st{font-size:11px;color:var(--mute)}
 #toast{background:var(--ink);color:white;border-radius:3px;font-size:13px}
-#sp{background:var(--paper);transition:opacity .5s}
-#sp .sp-flight{width:min(56vw,260px);perspective:800px;animation:logoFlight 2.2s cubic-bezier(.22,.74,.18,1) both}
-#sp .sp-flight img{width:100%;display:block;border-radius:50%;transform-origin:50% 50%;animation:logoSpin 2.2s cubic-bezier(.45,.05,.55,.95) both}
-@keyframes logoSpin{0%,14%{transform:rotateY(0deg)}70%,100%{transform:rotateY(360deg)}}
-@keyframes logoFlight{0%,14%{opacity:0;transform:scale(.72)}20%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translate(-43vw,-43vh) scale(.15)}}
-@media(prefers-reduced-motion:reduce){#sp .sp-flight,#sp .sp-flight img{animation:none}*,*::before,*::after{transition:none!important}}
-@media(min-width:821px) and (prefers-reduced-motion:reduce){#sp .sp-flight{animation:logoFlight 2.2s cubic-bezier(.22,.74,.18,1) both}#sp .sp-flight img{animation:logoSpin 2.2s cubic-bezier(.45,.05,.55,.95) both}}
+#sp{background:var(--paper);transition:opacity .45s}
+#sp .sp-flight{position:absolute;left:50%;top:50%;width:min(56vw,260px);transform:translate(-50%,-50%);will-change:transform,opacity}
+#sp .sp-flight img{width:100%;display:block;border-radius:50%}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 @media(max-width:820px){.hero-banner{width:100%;max-width:none;height:auto;aspect-ratio:16/9}}
 .cart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
 .cart-head h2{margin-bottom:8px}
@@ -1495,6 +1490,11 @@ img[data-optimized-image="true"].is-error{opacity:.38;filter:grayscale(.2)}
 }
 .compact-header nav a:hover{color:var(--premium-ink)}
 .compact-header .brand img{filter:drop-shadow(0 0 12px rgba(143,38,59,.42))}
+.brand img{transform-origin:center;transition:transform .32s cubic-bezier(.2,.8,.2,1),filter .32s ease}
+.brand:hover img,.brand:focus-visible img{transform:translateY(-4px) scale(1.08) rotate(-7deg);filter:drop-shadow(0 0 14px rgba(184,154,114,.62))}
+.brand.is-spinning img{animation:brand-click-spin .72s cubic-bezier(.2,.8,.2,1)}
+@keyframes brand-click-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.brand img{transition:none!important}.brand:hover img,.brand:focus-visible img{transform:none;filter:none}.brand.is-spinning img{animation:none}}
 header::before,header::after{display:none!important}
 :root[data-theme="winter-magic"]{
   --paper:#111114!important;
@@ -3309,7 +3309,15 @@ document.addEventListener('click',e=>{
 });
 let adminLogoTapCount=0,adminLogoTapTimer;
 document.addEventListener('click',e=>{
-  if(!e.target.closest('.brand'))return;
+  const brand=e.target.closest('.brand');
+  if(!brand)return;
+  const logo=brand.querySelector('img');
+  if(logo&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    brand.classList.remove('is-spinning');
+    void logo.offsetWidth;
+    brand.classList.add('is-spinning');
+    logo.addEventListener('animationend',()=>brand.classList.remove('is-spinning'),{once:true});
+  }
   adminLogoTapCount++;
   clearTimeout(adminLogoTapTimer);
   if(adminLogoTapCount===5){adminLogoTapCount=0;openAdminEntry()}
@@ -3544,10 +3552,32 @@ document.addEventListener('submit',async e=>{
 });
 function splash(){
   const s=document.createElement('div');s.id='sp';s.innerHTML=`<div class="sp-flight"><img src="${LOGO}" alt="Jaxero Wear"></div>`;document.body.append(s);
-  const go=()=>{s.classList.add('out');setTimeout(()=>s.remove(),700)};
+  const flight=s.querySelector('.sp-flight');
+  const target=document.querySelector('header .brand img');
   const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const desktop=window.matchMedia('(min-width: 821px)').matches;
-  s.onclick=go;setTimeout(go,reduceMotion&&!desktop?100:2200);
+  let dismissed=false,timer;
+  const dismiss=()=>{
+    if(dismissed)return;
+    dismissed=true;
+    clearTimeout(timer);
+    s.classList.add('out');
+    setTimeout(()=>s.remove(),450);
+  };
+  s.addEventListener('click',dismiss,{once:true});
+  if(reduceMotion||!target||typeof flight.animate!=='function'){timer=setTimeout(dismiss,reduceMotion?100:350);return}
+  const start=flight.getBoundingClientRect(),end=target.getBoundingClientRect();
+  if(!start.width||!end.width){timer=setTimeout(dismiss,350);return}
+  const dx=end.left+end.width/2-(start.left+start.width/2);
+  const dy=end.top+end.height/2-(start.top+start.height/2);
+  const scale=end.width/start.width;
+  const landing=`translate(-50%,-50%) translate(${dx}px,${dy}px) scale(${scale})`;
+  const animation=flight.animate([
+    {transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:0},
+    {transform:landing,opacity:1,offset:.84},
+    {transform:landing,opacity:0,offset:1}
+  ],{duration:1500,easing:'cubic-bezier(.22,.74,.18,1)',fill:'forwards'});
+  animation.addEventListener('finish',dismiss,{once:true});
+  timer=setTimeout(dismiss,1900);
 }
 setupOptimizedImages();
 const imageMutationObserver=new MutationObserver(()=>setupOptimizedImages(document));
