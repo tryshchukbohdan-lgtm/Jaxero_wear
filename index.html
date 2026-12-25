@@ -1534,6 +1534,24 @@ header::before,header::after{display:none!important}
 .product-stock.is-sold-out{color:#d97983}
 .product-stock.is-sold-out::before{background:#b83d4b;box-shadow:none}
 .quick-order-dialog{width:min(92vw,480px);max-height:90dvh;overflow:auto}
+.categories-dialog{width:min(96vw,900px);max-height:92dvh;overflow:auto}
+.category-admin-content{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.8fr);gap:18px;padding:20px}
+.category-admin-list{display:grid;align-content:start;gap:8px;max-height:65vh;overflow:auto}
+.category-admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--premium-surface)}
+.category-admin-name{min-width:0;display:grid;gap:4px}
+.category-admin-name small{color:var(--mute);overflow-wrap:anywhere}
+.category-admin-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.category-admin-actions button:disabled{opacity:.4;cursor:not-allowed}
+.category-admin-form{align-content:start;padding:0}
+.category-admin-form h4,.category-admin-form .sub,.category-admin-form .acts{grid-column:1/-1}
+.category-admin-form h4{margin:0}
+.category-admin-form .ck{display:flex;align-items:center;gap:8px}
+.category-admin-form .ck input{min-height:0}
+.category-admin-form .acts{margin-top:4px}
+.category-admin-form .sub{margin:0}
+.category-admin-form input,.category-admin-form select{width:100%}
+.category-admin-form label{display:grid;gap:6px}
+.category-admin-form label.ck{display:flex}
 .quick-order-form{padding:20px}
 .quick-order-form .dialog-top{padding:0 0 14px;border:0}
 .quick-order-form .dialog-top h3{margin:0}
@@ -1548,6 +1566,12 @@ header::before,header::after{display:none!important}
   .popular-strip{grid-auto-columns:calc((100% - 20px)/3)}
 }
 @media(max-width:820px){
+  .categories-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh}
+  .category-admin-content{grid-template-columns:1fr;padding:16px}
+  .category-admin-list{max-height:38vh}
+  .category-admin-row{align-items:flex-start;flex-direction:column}
+  .category-admin-actions{justify-content:flex-start}
+  .category-admin-form{grid-template-columns:1fr}
   .compact-header nav{display:none!important}
   header .wrap{position:relative}
   header .wrap .brand{position:absolute;left:50%;transform:translateX(-50%);grid-column:auto!important;justify-self:auto}
@@ -1708,36 +1732,15 @@ function readCachedThemeEffects(){
   try{return normalizeThemeEffects(JSON.parse(localStorage.getItem('jw-theme-effects')||'null'))}
   catch(error){console.warn('Theme effect preference could not be read:',error);return{...DEFAULT_THEME_EFFECTS}}
 }
-const D={...DEFAULT_DATA,cfg:{...DEFAULT_DATA.cfg,tg:'trboh9an',channel:'https://t.me/+4taP5pQla_w2ZDY6',bankRecipient:'',bankIban:'',bankCard:'',siteTheme:'dark',themeEffects:{...DEFAULT_THEME_EFFECTS}},products:[],reviews:[],reviewLoadError:''};
+const D={...DEFAULT_DATA,cfg:{...DEFAULT_DATA.cfg,tg:'trboh9an',channel:'https://t.me/+4taP5pQla_w2ZDY6',bankRecipient:'',bankIban:'',bankCard:'',siteTheme:'dark',themeEffects:{...DEFAULT_THEME_EFFECTS},catalogDefaultSort:'new',showEmptyCategories:false},products:[],categories:[],reviews:[],reviewLoadError:''};
 const STORE_CONFIG=window.STORE_CONFIG||{};
 const supabaseClient=STORE_CONFIG.supabaseUrl&&STORE_CONFIG.supabaseAnonKey&&window.supabase?.createClient
   ?window.supabase.createClient(STORE_CONFIG.supabaseUrl,STORE_CONFIG.supabaseAnonKey)
   :null;
-const CATS=[
-  ['outerwear','Верхній одяг'],
-  ['jack','Куртки'],
-  ['coat','Пальта'],
-  ['trench','Тренчі'],
-  ['puffer','Пуховики'],
-  ['vest','Жилети'],
-  ['windbreaker','Вітрівки'],
-  ['hood','Худі та зіп-худі'],
-  ['cardigan','Кардігани'],
-  ['kicks','Взуття'],
-  ['acc','Аксесуари'],
-  ['belt','Ремені'],
-  ['hat','Шапки'],
-  ['glove','Рукавички'],
-  ['pant','Штани'],
-  ['shorts','Шорти'],
-  ['tee','Футболки та тішки'],
-  ['drops','Дропи']
-];
-const CL={...Object.fromEntries(CATS),acc:'Інше'};
-let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,productGalleryIndex=0,photoLightboxIndex=0,photoLightboxImages=[],photoLightboxLabel='Збільшене фото',quickOrderProductId='',reviewExpanded=false,reviewMobileMode=window.matchMedia('(max-width: 820px)').matches,st={
-  cat:'all',
+let admin=false,ignoreSignedOutReload=false,cur=null,categoryEditId=null,galleryIndex=0,productGalleryIndex=0,photoLightboxIndex=0,photoLightboxImages=[],photoLightboxLabel='Збільшене фото',quickOrderProductId='',reviewExpanded=false,reviewMobileMode=window.matchMedia('(max-width: 820px)').matches,st={
+  cat:new URLSearchParams(location.search).get('category')||'all',
   q:'',
-  sort:'new',
+  sort:new URLSearchParams(location.search).get('sort')||'new',
   sale:new URLSearchParams(location.search).get('sale')==='1',
   season:'all',
   brand:'all',
@@ -1749,7 +1752,7 @@ let admin=false,ignoreSignedOutReload=false,cur=null,galleryIndex=0,productGalle
   sel:{},
   colorSel:{}
 };
-let theme='dark',globalTheme='dark',themeChannel=null;
+let theme='dark',globalTheme='dark',themeChannel=null,categoryChannel=null;
 let themeEffects=readCachedThemeEffects(),globalThemeEffects={...themeEffects},themePreviewOriginal=null,themePreviewMotionOverride=false;
 try{const savedTheme=localStorage.getItem('jw-theme');if(THEME_OPTIONS.some(option=>option.id===savedTheme))theme=savedTheme}catch(error){console.warn('Theme preference could not be read:',error)}
 const initialTheme=THEME_OPTIONS.find(option=>option.id===theme);
@@ -1795,47 +1798,76 @@ function themeToggleMarkup(){
 const price=p=>Math.round(p.price*(1-(p.disc||0)/100));
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+'\u00a0₴';
 const okUrl=u=>/^(https:\/\/|\/_blob\/|data:image\/)/.test(u||'');
-const CATEGORY_NODES=[
-  {id:'outerwear',slug:'outerwear',parentId:null,sort:10,label:'Верхній одяг'},
-  {id:'jack',slug:'jackets',parentId:'outerwear',sort:11,label:'Куртки'},
-  {id:'coat',slug:'coats',parentId:'outerwear',sort:12,label:'Пальта'},
-  {id:'trench',slug:'trench-coats',parentId:'outerwear',sort:13,label:'Тренчі'},
-  {id:'puffer',slug:'puffer-jackets',parentId:'outerwear',sort:14,label:'Пуховики'},
-  {id:'vest',slug:'vests',parentId:'outerwear',sort:15,label:'Жилети'},
-  {id:'windbreaker',slug:'windbreakers',parentId:'outerwear',sort:16,label:'Вітрівки'},
-  {id:'hood',slug:'hoodies',parentId:'outerwear',sort:17,label:'Худі та зіп-худі'},
-  {id:'cardigan',slug:'cardigans',parentId:'outerwear',sort:18,label:'Кардігани'},
-  {id:'kicks',slug:'footwear',parentId:null,sort:20,label:'Взуття'},
-  {id:'acc',slug:'accessories',parentId:null,sort:30,label:'Аксесуари'},
-  {id:'belt',slug:'belts',parentId:'acc',sort:31,label:'Ремені'},
-  {id:'hat',slug:'hats',parentId:'acc',sort:32,label:'Шапки'},
-  {id:'glove',slug:'gloves',parentId:'acc',sort:33,label:'Рукавички'},
-  {id:'pant',slug:'pants',parentId:null,sort:40,label:'Штани'},
-  {id:'shorts',slug:'shorts',parentId:null,sort:41,label:'Шорти'},
-  {id:'tee',slug:'t-shirts',parentId:null,sort:42,label:'Футболки та тішки'},
-  {id:'drops',slug:'drops',parentId:null,sort:50,label:'Дропи'}
-];
-const categoryById=id=>CATEGORY_NODES.find(node=>node.id===id);
+const categoryById=id=>D.categories.find(category=>String(category.id)===String(id));
+const categoryBySlug=slug=>D.categories.find(category=>category.slug===slug);
+const categoryLabel=id=>categoryById(id)?.name||'Без категорії';
 const categoryOf=p=>{
-  const explicit=String(p.categorySlug||p.category_slug||p.slug||p.cat||'').toLocaleLowerCase('en');
-  const known=CATEGORY_NODES.find(node=>node.id===explicit||node.slug===explicit);
-  if(known)return known.id;
-  const name=String(p.name||'').toLocaleLowerCase('uk');
-  if(name.includes('пальт'))return 'coat';
-  if(name.includes('тренч'))return 'trench';
-  if(name.includes('пухов'))return 'puffer';
-  if(name.includes('жилет'))return 'vest';
-  if(name.includes('вітрів'))return 'windbreaker';
-  if(name.includes('куртк'))return 'jack';
-  if(name.includes('худі')||name.includes('hoodie'))return 'hood';
-  if(name.includes('кардіган'))return 'cardigan';
-  if(name.includes('кросів')||name.includes('sneaker'))return 'kicks';
-  if(name.includes('ремін')||name.includes('belt'))return 'belt';
-  if(name.includes('шапк')||name.includes('beanie')||name.includes('hat'))return 'hat';
-  if(name.includes('рукавич')||name.includes('glove'))return 'glove';
-  if(p.cat&&p.cat!=='acc')return p.cat;
-  return p.cat||'acc';
+  const raw=String(p.cat??p.category??'');
+  const category=categoryById(raw)||categoryBySlug(String(p.categorySlug||p.category_slug||''));
+  return String(category?.id||raw||'uncategorized');
 };
+const categoryChildren=id=>D.categories.filter(category=>String(category.parentId||'')===String(id));
+const categoryDescendantIds=(id,activeOnly=false)=>{
+  const result=[String(id)];
+  const visit=parentId=>categoryChildren(parentId).forEach(child=>{
+    if(result.includes(String(child.id)))return;
+    if(activeOnly&&!categoryActive(child))return;
+    result.push(String(child.id));
+    visit(child.id);
+  });
+  visit(id);
+  return result;
+};
+const categoryActive=category=>{
+  if(!category?.isActive)return false;
+  const seen=new Set([String(category.id)]);
+  let parent=category.parentId?categoryById(category.parentId):null;
+  while(parent){
+    if(seen.has(String(parent.id))||!parent.isActive)return false;
+    seen.add(String(parent.id));
+    parent=parent.parentId?categoryById(parent.parentId):null;
+  }
+  return true;
+};
+const categoryAvailableCount=category=>{
+  const ids=new Set(categoryDescendantIds(category.id,true));
+  return vis().filter(product=>!product.hidden&&availabilityOf(product)&&ids.has(categoryOf(product))).length;
+};
+const categoryOptions=({filters=false}={})=>D.categories
+  .filter(category=>categoryActive(category)&&(!filters||category.showInFilters))
+  .filter(category=>D.cfg.showEmptyCategories||categoryAvailableCount(category)>0||String(category.id)===String(st.cat))
+  .sort((a,b)=>a.sortOrder-b.sortOrder||a.name.localeCompare(b.name,'uk'));
+const categoryOptionMarkup=(category,selectedId='')=>{
+  let depth=0,parent=category.parentId?categoryById(category.parentId):null;
+  while(parent&&depth<10){depth++;parent=parent.parentId?categoryById(parent.parentId):null}
+  return `<option value="${esc(category.id)}"${String(selectedId)===String(category.id)?' selected':''}>${'— '.repeat(depth)}${esc(category.name)}</option>`;
+};
+const siteHomeUrl=()=>{
+  const url=new URL(location.href);
+  const productPathIndex=url.pathname.indexOf('/product/');
+  if(productPathIndex>=0)url.pathname=url.pathname.slice(0,productPathIndex+1);
+  url.search='';
+  url.hash='';
+  return `${url.pathname}`;
+};
+const catalogCategoryUrl=id=>{
+  const url=new URL(location.href);
+  url.pathname=siteHomeUrl();
+  url.searchParams.set('view','catalog');
+  if(id&&id!=='all')url.searchParams.set('category',String(id));
+  else url.searchParams.delete('category');
+  url.hash='';
+  return `${url.pathname}${url.search}`;
+};
+const sortOptions=[
+  ['new','Спочатку нові'],
+  ['popular','Популярні'],
+  ['asc','Дешевші'],
+  ['desc','Дорожчі'],
+  ['sale','Зі знижкою'],
+  ['manual','Вручну']
+];
+const sortOptionsMarkup=selected=>sortOptions.map(([value,label])=>`<option value="${value}"${selected===value?' selected':''}>${label}</option>`).join('');
 const brandOf=p=>String(p.brand||p.brandName||p.brand_name||'').trim();
 const seasonOf=p=>String(p.season||p.seasonality||'all-season').trim().toLocaleLowerCase('uk');
 const availabilityOf=p=>{
@@ -1983,7 +2015,8 @@ function updateCartQuantity(id,size,delta){
 }
 
 function catalogView(){
-  return new URLSearchParams(location.search).get('view')==='catalog';
+  const params=new URLSearchParams(location.search);
+  return params.get('view')==='catalog'||params.has('category');
 }
 function productViewId(){
   return new URLSearchParams(location.search).get('product')||'';
@@ -1998,7 +2031,7 @@ function productUrl(p){
 }
 function setProductMeta(p){
   const title=`${p.name} — Jaxero Wear`;
-  const description=p.desc?String(p.desc).slice(0,180):`${brandOf(p)?brandOf(p)+' · ':''}${CL[categoryOf(p)]||'Товар'} · Jaxero Wear`;
+  const description=p.desc?String(p.desc).slice(0,180):`${brandOf(p)?brandOf(p)+' · ':''}${categoryLabel(categoryOf(p))} · Jaxero Wear`;
   const image=photos(p)[0]?new URL(photos(p)[0],location.href).toString():new URL('1.jpg',location.href).toString();
   document.title=title;
   const setMeta=(selector,attr,value)=>{
@@ -2026,9 +2059,26 @@ function setCatalogView(open,updateHistory=true,scroll=true){
   if(updateHistory&&catalogView()!==open){
     const url=new URL(location.href);
     if(open)url.searchParams.set('view','catalog');
-    else url.searchParams.delete('view');
+    else{
+      url.searchParams.delete('view');
+      url.searchParams.delete('category');
+    }
     url.hash='';
     history.pushState({view:open?'catalog':'home'},'',url);
+  }
+  function setCategoryFilter(id,updateHistory=true){
+    st.cat=id||'all';
+    st.sale=false;
+    if(updateHistory){
+      const url=new URL(location.href);
+      url.searchParams.set('view','catalog');
+      if(st.cat==='all')url.searchParams.delete('category');
+      else url.searchParams.set('category',st.cat);
+      url.hash='';
+      if(url.href!==location.href)history.pushState({view:'catalog',category:st.cat},'',url);
+    }
+    grid();
+    setCatalogView(true,false);
   }
   document.body.classList.toggle('catalog-page',open);
   if(scroll)requestAnimationFrame(()=>{
@@ -2067,7 +2117,7 @@ function syncFilterDrawer(){
   if(!drawer)return;
   const query=$('#drawer-query');if(query)query.value=st.q||'';
   const cat=$('#drawer-category');
-  if(cat)cat.innerHTML=`<option value="all">Усі товари</option>${CATS.map(([id,label])=>`<option value="${esc(id)}"${st.cat===id?' selected':''}>${esc(label)}</option>`).join('')}`;
+  if(cat)cat.innerHTML=`<option value="all">Усі товари</option>${categoryOptions({filters:true}).map(category=>categoryOptionMarkup(category,st.cat)).join('')}`;
   const brands=[...new Set(vis().map(brandOf).filter(Boolean).sort((a,b)=>a.localeCompare(b,'uk')))];
   const brand=$('#drawer-brand');
   if(brand)brand.innerHTML=`<option value="all">Усі бренди</option>${brands.map(value=>`<option value="${esc(value)}"${st.brand===value?' selected':''}>${esc(value)}</option>`).join('')}`;
@@ -2076,7 +2126,7 @@ function syncFilterDrawer(){
   if(size)size.innerHTML=`<option value="all">Усі розміри</option>${sizes.map(value=>`<option value="${esc(value)}"${st.size===value?' selected':''}>${esc(value)}</option>`).join('')}`;
   const season=$('#drawer-season');if(season)season.value=st.season||'all';
   const available=$('#drawer-available');if(available)available.value=st.availability||'all';
-  const sort=$('#drawer-sort');if(sort)sort.value=st.sort||'new';
+  const sort=$('#drawer-sort');if(sort)sort.value=st.sort||D.cfg.catalogDefaultSort||'new';
   const min=$('#drawer-min-price');if(min)min.value=st.minPrice||'';
   const max=$('#drawer-max-price');if(max)max.value=st.maxPrice||'';
 }
@@ -2093,15 +2143,15 @@ function applyFilterDrawer(){
   st.availability=values.available||'all';
   st.minPrice=values.minPrice||'';
   st.maxPrice=values.maxPrice||'';
-  st.sort=values.sort||'new';
-  grid();
+  st.sort=values.sort||D.cfg.catalogDefaultSort||'new';
+  setCategoryFilter(st.cat);
   closeFilterDrawer();
 }
 function syncSidebarFilters(){
   const category=$('#sidebar-category');
   if(category){
     const selected=st.cat||'all';
-    category.innerHTML=`<option value="all">Усі категорії</option>${CATS.map(([id,label])=>`<option value="${esc(id)}">${esc(label)}</option>`).join('')}`;
+    category.innerHTML=`<option value="all">Усі категорії</option>${categoryOptions({filters:true}).map(item=>categoryOptionMarkup(item,selected)).join('')}`;
     category.value=selected;
   }
   const brands=[...new Set(vis().map(brandOf).filter(Boolean).sort((a,b)=>a.localeCompare(b,'uk')))];
@@ -2151,21 +2201,28 @@ function resetCatalogFilters(){
   st.availability='all';
   st.minPrice='';
   st.maxPrice='';
-  st.sort='new';
+  st.sort=D.cfg.catalogDefaultSort||'new';
   const query=$('#q');if(query)query.value='';
-  const sort=$('#sort');if(sort)sort.value='new';
+  const sort=$('#sort');if(sort)sort.value=st.sort;
+  const url=new URL(location.href);
+  url.searchParams.delete('category');
+  url.searchParams.delete('sort');
+  history.replaceState(history.state,'',url);
 }
 function breadcrumbMarkup(p=null,context=''){
   const items=[`<a href="#top" data-breadcrumb="home">Головна</a>`];
   if(p){
     const catId=categoryOf(p);
-    const node=categoryById(catId);
+    const storedNode=categoryById(catId);
+    const node=categoryActive(storedNode)?storedNode:null;
     const parent=node?.parentId?categoryById(node.parentId):null;
-    if(parent){
-      items.push(`<a href="#catalog" data-breadcrumb="category" data-category="${esc(parent.id)}">${esc(parent.label)}</a>`);
-      items.push(`<a href="#catalog" data-breadcrumb="category" data-category="${esc(node.id)}">${esc(node.label)}</a>`);
+    if(parent&&categoryActive(parent)){
+      items.push(`<a href="${esc(catalogCategoryUrl(parent.id))}" data-breadcrumb="category" data-category="${esc(parent.id)}">${esc(parent.name)}</a>`);
+      items.push(`<a href="${esc(catalogCategoryUrl(node.id))}" data-breadcrumb="category" data-category="${esc(node.id)}">${esc(node.name)}</a>`);
+    }else if(node){
+      items.push(`<a href="${esc(catalogCategoryUrl(node.id))}" data-breadcrumb="category" data-category="${esc(node?.id||catId)}">${esc(node?.name||categoryLabel(catId))}</a>`);
     }else{
-      items.push(`<a href="#catalog" data-breadcrumb="category" data-category="${esc(node?.id||catId)}">${esc(node?.label||CL[catId]||'Каталог')}</a>`);
+      items.push(`<a href="${esc(catalogCategoryUrl('all'))}" data-breadcrumb="catalog">Каталог</a>`);
     }
     items.push(`<span aria-current="page">${esc(p.name)}</span>`);
   }else if(context==='cart'){
@@ -2176,10 +2233,10 @@ function breadcrumbMarkup(p=null,context=''){
       const node=categoryById(st.cat);
       const parent=node?.parentId?categoryById(node.parentId):null;
       if(parent){
-        items.push(`<a href="#catalog" data-breadcrumb="category" data-category="${esc(parent.id)}">${esc(parent.label)}</a>`);
-        items.push(`<span aria-current="page">${esc(node.label)}</span>`);
+        items.push(`<a href="${esc(catalogCategoryUrl(parent.id))}" data-breadcrumb="category" data-category="${esc(parent.id)}">${esc(parent.name)}</a>`);
+        items.push(`<span aria-current="page">${esc(node.name)}</span>`);
       }else{
-        items.push(`<span aria-current="page">${esc(node?.label||'Каталог')}</span>`);
+        items.push(`<span aria-current="page">${esc(node?.name||'Каталог')}</span>`);
       }
     }
   }else{
@@ -2190,16 +2247,16 @@ function breadcrumbMarkup(p=null,context=''){
 function productHeaderMarkup(){
   return `<header><div class="wrap">
     <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" data-a="menu-open" aria-label="Відкрити меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
-    <nav aria-label="Головна навігація"><button class="main-menu-button" type="button" data-a="menu-open" aria-haspopup="dialog" aria-controls="mobile-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg><span>Головне меню</span></button><a href="${esc(location.pathname)}?view=catalog">Каталог</a><a href="${esc(location.pathname)}#cart">Кошик</a></nav>
-    <a class="brand" href="${esc(location.pathname)}" aria-label="Jaxero Wear — на початок"><img src="${LOGO}" alt=""><span>Jaxero Wear</span></a>
+    <nav aria-label="Головна навігація"><button class="main-menu-button" type="button" data-a="menu-open" aria-haspopup="dialog" aria-controls="mobile-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg><span>Головне меню</span></button><a href="${esc(catalogCategoryUrl('all'))}">Каталог</a><a href="${esc(siteHomeUrl())}#cart">Кошик</a></nav>
+    <a class="brand" href="${esc(siteHomeUrl())}" aria-label="Jaxero Wear — на початок"><img src="${LOGO}" alt=""><span>Jaxero Wear</span></a>
     <div class="header-actions">${themeToggleMarkup()}<a class="btn ghost sm cart-link" href="${esc(location.pathname)}#cart" aria-label="Кошик"><span class="cart-label">Кошик</span><span data-cart-count>0</span></a></div>
   </div></header>
   <dialog id="mobile-menu" class="mobile-drawer" aria-labelledby="mobile-menu-title">
     <div class="mobile-drawer-head"><h2 id="mobile-menu-title">Меню</h2><button class="mobile-drawer-close" type="button" data-a="close" aria-label="Закрити меню">×</button></div>
     <nav class="mobile-drawer-nav" aria-label="Мобільна навігація">
-      <a href="${esc(location.pathname)}" data-drawer-link>Головна</a>
-      <a href="${esc(location.pathname)}?view=catalog" data-drawer-link>Каталог</a>
-      <a href="${esc(location.pathname)}#cart" data-drawer-link>Кошик</a>
+      <a href="${esc(siteHomeUrl())}" data-drawer-link>Головна</a>
+      <a href="${esc(catalogCategoryUrl('all'))}" data-drawer-link>Каталог</a>
+      <a href="${esc(siteHomeUrl())}#cart" data-drawer-link>Кошик</a>
     </nav>
   </dialog>`;
 }
@@ -2221,7 +2278,7 @@ function productPageMarkup(p){
         :'В наявності';
   const characteristics=[
     ['Бренд',brandOf(p)||'Jaxero Wear'],
-    ['Категорія',CL[categoryOf(p)]||'Товар'],
+    ['Категорія',categoryLabel(categoryOf(p))],
     ['Сезон',p.season&&p.season!=='all-season'?(String(p.season).charAt(0).toUpperCase()+String(p.season).slice(1)):'Всесезонний'],
     ['Тип',p.kind==='orig'?'Оригінальна модель':'Колекційна версія'],
   ];
@@ -2239,7 +2296,7 @@ function productPageMarkup(p){
         </div>
       </section>
       <aside class="product-info">
-        <div><h1>${esc(p.name)}</h1><div class="sub">${esc(brandOf(p)||CL[categoryOf(p)]||'Jaxero Wear')}</div></div>
+        <div><h1>${esc(p.name)}</h1><div class="sub">${esc(brandOf(p)||categoryLabel(categoryOf(p))||'Jaxero Wear')}</div></div>
         <div class="product-price">${prc(p)}${p.disc>0?`<span class="pill">−${p.disc}%</span>`:''}</div>
         <p class="product-description">${esc(p.desc||'Опис товару уточнюється менеджером перед замовленням.')}</p>
         <div class="product-stock${stock?'':' is-sold-out'}">${stockLabel}</div>
@@ -2314,7 +2371,7 @@ function shell(){
       <label>Сезон<select name="season" id="drawer-season"><option value="all">Усі сезони</option><option value="spring">Весна</option><option value="summer">Літо</option><option value="autumn">Осінь</option><option value="winter">Зима</option><option value="all-season">Всесезонні</option></select></label>
       <label>Наявність<select name="available" id="drawer-available"><option value="all">Усі товари</option><option value="available">В наявності</option><option value="sold-out">Немає в наявності</option></select></label>
       <label>Ціна, ₴<span class="filter-price-row"><input name="minPrice" id="drawer-min-price" type="number" min="0" placeholder="Від"><input name="maxPrice" id="drawer-max-price" type="number" min="0" placeholder="До"></span></label>
-      <label>Сортування<select name="sort" id="drawer-sort"><option value="new">Спочатку нові</option><option value="asc">Дешевші</option><option value="desc">Дорожчі</option><option value="sale">Зі знижкою</option></select></label>
+      <label>Сортування<select name="sort" id="drawer-sort">${sortOptionsMarkup(st.sort)}</select></label>
     </form>
     <div class="filter-drawer-actions"><button class="btn ghost" type="button" data-a="filter-reset">Скинути</button><button class="btn" type="button" data-a="filter-apply">Показати товари</button></div>
   </dialog>
@@ -2360,7 +2417,7 @@ function shell(){
           <div class="catalog-toolbar-tools">
             <label class="catalog-search-label"><input id="q" type="search" placeholder="Пошук за назвою або брендом" aria-label="Пошук товарів"></label>
             <label class="catalog-sort-label">Сортувати
-              <select id="sort" class="catalog-sort" aria-label="Сортування"><option value="new">Спочатку нові</option><option value="asc">Дешевші</option><option value="desc">Дорожчі</option><option value="sale">Зі знижкою</option></select>
+              <select id="sort" class="catalog-sort" aria-label="Сортування">${sortOptionsMarkup(st.sort)}</select>
             </label>
             <div class="grid-mode-toggle" aria-label="Режим сітки">
               <button class="grid-mode-button" type="button" data-a="grid-one" aria-label="Одна колонка" aria-pressed="${st.gridMode==='one'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="1"></rect></svg></button>
@@ -2444,10 +2501,10 @@ function shell(){
       </div>
     </div>
   </footer>
-  ${admin?`<div id="abar"><div class="wrap"><span class="st" id="ast"></span><button class="btn ghost sm" data-a="orders">Замовлення<span id="order-new-count"></span></button><button class="btn ghost sm" data-a="views">Перегляди</button><button class="btn ghost sm" data-a="add">+ Додати товар</button><button class="btn ghost sm" data-a="set">Налаштування</button><button class="btn sm" data-a="logout">Вийти</button></div></div>`:''}
-  <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><dialog id="vd"></dialog><dialog id="buyer-orders"></dialog><div id="toast" role="status"></div>`;
+  ${admin?`<div id="abar"><div class="wrap"><span class="st" id="ast"></span><button class="btn ghost sm" data-a="orders">Замовлення<span id="order-new-count"></span></button><button class="btn ghost sm" data-a="views">Перегляди</button><button class="btn ghost sm" data-a="categories">Категорії</button><button class="btn ghost sm" data-a="add">+ Додати товар</button><button class="btn ghost sm" data-a="set">Налаштування</button><button class="btn sm" data-a="logout">Вийти</button></div></div>`:''}
+  <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><dialog id="vd"></dialog><dialog id="categories-dialog" class="categories-dialog"></dialog><dialog id="buyer-orders"></dialog><div id="toast" role="status"></div>`;
   setupMobileMenu();
-  ['pd','ed','sd','cd','od','vd','buyer-orders'].forEach(id=>{
+  ['pd','ed','sd','cd','od','vd','categories-dialog','buyer-orders'].forEach(id=>{
     const dialog=$(`#${id}`);
     if(id==='pd'){
       dialog?.addEventListener('close',()=>document.body.classList.remove('mobile-product-open'));
@@ -2464,20 +2521,20 @@ function side(){
   const sales=products.filter(p=>p.disc>0).sort(recent).slice(0,4);
   const arrivals=products.filter(p=>p.isNew).sort(recent).slice(0,4);
   const item=p=>`<a class="sl home-product" href="${esc(productUrl(p))}">
-    <span class="th">${thumb(p)}</span><span class="t">${esc(p.name)}<small>${esc(CL[categoryOf(p)]||'')}</small></span>
+    <span class="th">${thumb(p)}</span><span class="t">${esc(p.name)}<small>${esc(categoryLabel(categoryOf(p)))}</small></span>
     <span class="p">${prc(p)}${p.disc>0?`<span class="pill">−${p.disc}%</span>`:''}</span>
   </a>`;
   const box=(title,items,description,emptyText,buttonText,action)=>`<section class="salebox">
     <div class="home-section-heading"><div><h2>${title}</h2><p>${description}</p></div>${buttonText?`<button type="button" data-a="${action}">${buttonText}</button>`:''}</div>
     ${items.length?items.map(item).join(''):`<p class="home-empty">${emptyText}</p>`}
   </section>`;
-  const categories=CATS.filter(([id])=>products.some(p=>categoryOf(p)===id));
+  const categories=categoryOptions({filters:true}).filter(category=>categoryAvailableCount(category)>0);
   $('#side').innerHTML=`<div class="home-highlights">
     <div class="home-highlight-grid">
       ${box('Товари зі знижкою',sales,'Акційна ціна та попередня вартість.','Знижок зараз немає — перегляньте каталог, щоб знайти потрібну річ.','Усі знижки','sale-catalog')}
       ${arrivals.length?box('Новинки',arrivals,'Свіжі позиції в каталозі.','','',''):''}
     </div>
-    ${categories.length?`<section class="home-category-block"><h2>Швидкий вибір категорії</h2><div class="home-category-list">${categories.map(([id,label])=>`<button type="button" data-a="home-category" data-id="${esc(id)}">${esc(label)}</button>`).join('')}</div></section>`:''}
+    ${categories.length?`<section class="home-category-block"><h2>Швидкий вибір категорії</h2><div class="home-category-list">${categories.map(category=>`<button type="button" data-a="home-category" data-id="${esc(category.id)}">${esc(category.name)}</button>`).join('')}</div></section>`:''}
   </div>`;
 }
 function card(p){
@@ -2495,7 +2552,7 @@ function card(p){
   const shortName=String(p.name||'').replace(new RegExp(`^${brandName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\s*[-–]?\\s*`,'i'),'');
   return `<article class="card${p.hidden?' off':''}">
   <a class="ph" href="${esc(productUrl(p))}" aria-label="${esc(p.name)}">${thumb(p)}${stockBadge}${tags(p)}</a>
-  <div class="meta"><div class="nm"><a href="${esc(productUrl(p))}">${esc((brandName?brandName+' ':'')+(shortName||p.name)).toUpperCase()}</a></div><div class="sub">${esc(CL[categoryOf(p)]||'')}</div><div class="pr card-price"><strong>₴${displayPrice}</strong>${oldPrice}</div></div>
+  <div class="meta"><div class="nm"><a href="${esc(productUrl(p))}">${esc((brandName?brandName+' ':'')+(shortName||p.name)).toUpperCase()}</a></div><div class="sub">${esc(categoryLabel(categoryOf(p)))}</div><div class="pr card-price"><strong>₴${displayPrice}</strong>${oldPrice}</div></div>
   <div class="card-order-action">${availabilityOf(p)?`<a class="btn ghost sm" href="${esc(productUrl(p))}" aria-label="Швидке замовлення: ${esc(p.name)}">Швидке замовлення</a>`:'<span class="card-order-disabled" aria-disabled="true">Розпродано</span>'}</div>
   ${admin?`<div class="adm"><label>−<input type="number" min="0" max="90" value="${p.disc||0}" data-disc="${p.id}" aria-label="Знижка, %">%</label><button data-a="edit" data-id="${p.id}">Змінити</button><button data-a="hide" data-id="${p.id}">${p.hidden?'Показати':'Сховати'}</button><button data-a="del" data-id="${p.id}">Видалити</button></div>`:''}
   </article>`;
@@ -2518,7 +2575,7 @@ function renderPopularProducts(){
 function activeFilterChips(){
   const chips=[];
   if(st.q)chips.push([`Пошук: ${st.q}`,'q']);
-  if(st.cat!=='all')chips.push([`Категорія: ${categoryById(st.cat)?.label||st.cat}`,'cat']);
+  if(st.cat!=='all')chips.push([`Категорія: ${categoryLabel(st.cat)}`,'cat']);
   if(st.brand!=='all')chips.push([`Бренд: ${st.brand}`,'brand']);
   if(st.size!=='all')chips.push([`Розмір: ${st.size}`,'size']);
   if(st.season!=='all')chips.push([`Сезон: ${st.season}`,'season']);
@@ -2532,16 +2589,13 @@ function activeFilterChips(){
 function grid(){
   renderPopularProducts();
   syncSidebarFilters();
+  const sortSelect=$('#sort');if(sortSelect)sortSelect.value=st.sort;
   document.querySelectorAll('.grid-mode-button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.a===`grid-${st.gridMode}`)));
-  const categories=[['all','Усі товари'],...CATS];
-  $('#category-tabs').innerHTML=categories.map(([id,label])=>`<button class="category-tab" type="button" data-a="category" data-id="${id}" aria-pressed="${st.cat===id}">${label}</button>`).join('');
+  const categories=categoryOptions({filters:true});
+  $('#category-tabs').innerHTML=`<a class="category-tab" href="${esc(catalogCategoryUrl('all'))}" data-a="category" data-id="all" aria-pressed="${st.cat==='all'}">Усі товари</a>${categories.map(category=>`<a class="category-tab" href="${esc(catalogCategoryUrl(category.id))}" data-a="category" data-id="${esc(category.id)}" aria-pressed="${st.cat===category.id}">${category.parentId?'— ':''}${esc(category.name)}</a>`).join('')}`;
   let l=vis().filter(p=>{
     const cat=categoryOf(p);
-    const matchesCategory=(st.cat==='all'||cat===st.cat||(
-      st.cat==='outerwear'&&['jack','coat','trench','puffer','vest','windbreaker','hood','cardigan'].includes(cat)
-    )||(
-      st.cat==='acc'&&['belt','hat','glove'].includes(cat)
-    ));
+    const matchesCategory=st.cat==='all'||categoryDescendantIds(st.cat,true).includes(cat);
     const brand=brandOf(p);
     const season=seasonOf(p).replaceAll('_','-');
     const matchesBrand=!st.brand||st.brand==='all'||brand===st.brand;
@@ -2554,9 +2608,12 @@ function grid(){
     const matchesPrice=price(p)>=min&&price(p)<=max;
     return matchesCategory&&(!st.sale||p.disc>0)&&matchesBrand&&matchesSeason&&matchesSize&&matchesAvailable&&matchesPrice&&matchesQuery;
   });
+  if(st.sort==='new')l.sort((a,b)=>(b.createdAt||b.updatedAt||0)-(a.createdAt||a.updatedAt||0));
   if(st.sort==='asc')l.sort((a,b)=>price(a)-price(b));
   if(st.sort==='desc')l.sort((a,b)=>price(b)-price(a));
   if(st.sort==='sale')l.sort((a,b)=>(b.disc||0)-(a.disc||0));
+  if(st.sort==='popular')l.sort((a,b)=>Number(b.isPopular===true)-Number(a.isPopular===true)||(b.createdAt||0)-(a.createdAt||0));
+  if(st.sort==='manual')l.sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0)||(b.createdAt||0)-(a.createdAt||0));
   $('#cnt').textContent=`${l.length} ${plural(l.length)}`;
   $('#grid').innerHTML=l.map(card).join('')||`<div class="empty">Нічого не знайшли. Напишіть менеджеру — привеземо те, чого немає в каталозі.</div>`;
   $('#grid').className=`grid product-card-grid grid-${st.gridMode}`;
@@ -2673,6 +2730,7 @@ function productFromRow(row){
     stock:row.stock_quantity??row.stock??null,
     available:typeof row.available==='boolean'?row.available:null,
     isPopular:row.is_popular===true,
+    sortOrder:Number(row.sort_order)||0,
     kind:row.kind,
     price:Number(row.price),
     disc:row.discount,
@@ -2682,7 +2740,8 @@ function productFromRow(row){
     images,
     isNew:row.is_new,
     hidden:row.hidden,
-    updatedAt:new Date(row.updated_at).getTime()
+    updatedAt:new Date(row.updated_at).getTime(),
+    createdAt:new Date(row.created_at||row.updated_at).getTime()
   };
 }
 function productToRow(p){
@@ -2699,6 +2758,7 @@ function productToRow(p){
     stock_quantity:stock,
     available:typeof p.available==='boolean'?p.available:stock>0,
     is_popular:p.isPopular===true,
+    sort_order:Number(p.sortOrder)||0,
     price:p.price,
     discount:p.disc,
     sizes:p.sizes,
@@ -2710,13 +2770,33 @@ function productToRow(p){
   };
 }
 async function loadStore(){
-  const [productsResult,initialSettingsResult,reviewsResult]=await Promise.all([
+  const [productsResult,initialSettingsResult,reviewsResult,categoriesResult]=await Promise.all([
     supabaseClient.from('products').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}),
-    supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bank_transfer_recipient,bank_transfer_iban,bank_transfer_card,site_theme,theme_effects,bot_token,admin_chat_id').eq('id','main').maybeSingle(),
-    supabaseClient.from('store_reviews').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false})
+    supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bank_transfer_recipient,bank_transfer_iban,bank_transfer_card,site_theme,theme_effects,bot_token,admin_chat_id,catalog_default_sort,show_empty_categories').eq('id','main').maybeSingle(),
+    supabaseClient.from('store_reviews').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false}),
+    supabaseClient.from('product_categories').select('*').order('sort_order',{ascending:true}).order('name',{ascending:true})
   ]);
   let settingsResult=initialSettingsResult;
   if(productsResult.error)throw productsResult.error;
+  if(categoriesResult.error){
+    console.error('Failed to load product categories:',categoriesResult.error);
+    throw new Error('Не вдалося завантажити категорії. Застосуйте міграцію 20261225180000_dynamic_categories_and_catalog_sort.sql у Supabase.');
+  }
+  D.categories=(categoriesResult.data||[]).map(row=>({
+    id:String(row.id),name:row.name,slug:row.slug,parentId:row.parent_id||null,
+    sortOrder:Number(row.sort_order)||0,isActive:row.is_active===true,
+    showInFilters:row.show_in_filters!==false,createdAt:row.created_at
+  }));
+  const categoryParam=new URLSearchParams(location.search).get('category');
+  if(categoryParam){
+    const category=categoryById(categoryParam)||categoryBySlug(categoryParam);
+    st.cat=category&&categoryActive(category)?String(category.id):'all';
+  }else if(!categoryById(st.cat)&&!categoryBySlug(st.cat)){
+    st.cat='all';
+  }else{
+    const category=categoryById(st.cat)||categoryBySlug(st.cat);
+    st.cat=category&&categoryActive(category)?String(category.id):'all';
+  }
   if(settingsResult.error&&['42703','PGRST204'].includes(settingsResult.error.code)){
     settingsResult=await supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bank_transfer_recipient,bank_transfer_iban,bank_transfer_card,site_theme,bot_token,admin_chat_id').eq('id','main').maybeSingle();
   }
@@ -2747,7 +2827,12 @@ async function loadStore(){
     D.cfg.adminChatId=settingsResult.data.admin_chat_id||'';
     D.cfg.siteTheme=settingsResult.data.site_theme||'dark';
     D.cfg.themeEffects=normalizeThemeEffects(settingsResult.data.theme_effects||globalThemeEffects);
+    D.cfg.catalogDefaultSort=sortOptions.some(([value])=>value===settingsResult.data.catalog_default_sort)?settingsResult.data.catalog_default_sort:'new';
+    D.cfg.showEmptyCategories=settingsResult.data.show_empty_categories===true;
   }
+  st.sort=sortOptions.some(([value])=>value===new URLSearchParams(location.search).get('sort'))
+    ?new URLSearchParams(location.search).get('sort')
+    :D.cfg.catalogDefaultSort;
   globalTheme=themeOption(D.cfg.siteTheme)?D.cfg.siteTheme:'dark';
   D.cfg.siteTheme=globalTheme;
   globalThemeEffects=normalizeThemeEffects(D.cfg.themeEffects||globalThemeEffects);
@@ -2756,12 +2841,20 @@ async function loadStore(){
   cacheThemeEffects(themeEffects);
   applyTheme(globalTheme,true);
   shell();
+  subscribeToStoreCategories();
 }
 function subscribeToStoreTheme(){
   if(!supabaseClient||themeChannel)return;
   themeChannel=supabaseClient.channel('store-global-theme')
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'store_settings',filter:'id=eq.main'},payload=>{
       if(!payload.new)return;
+      const nextSort=sortOptions.some(([value])=>value===payload.new.catalog_default_sort)?payload.new.catalog_default_sort:D.cfg.catalogDefaultSort;
+      const nextShowEmpty=payload.new.show_empty_categories===true;
+      const catalogChanged=nextSort!==D.cfg.catalogDefaultSort||nextShowEmpty!==D.cfg.showEmptyCategories;
+      D.cfg.catalogDefaultSort=nextSort;
+      D.cfg.showEmptyCategories=nextShowEmpty;
+      if(!new URLSearchParams(location.search).has('sort'))st.sort=nextSort;
+      if(catalogChanged)grid();
       const selected=themeOption(payload.new.site_theme||globalTheme);
       if(!selected){console.warn('Ignoring an unsupported theme received from store settings.');return}
       const nextEffects=Object.hasOwn(payload.new,'theme_effects')?normalizeThemeEffects(payload.new.theme_effects):globalThemeEffects;
@@ -2776,6 +2869,22 @@ function subscribeToStoreTheme(){
     })
     .subscribe(status=>{
       if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Live theme updates are unavailable; visitors will see the saved theme after reloading.');
+    });
+}
+function subscribeToStoreCategories(){
+  if(!supabaseClient||categoryChannel)return;
+  categoryChannel=supabaseClient.channel('store-product-categories')
+    .on('postgres_changes',{event:'*',schema:'public',table:'product_categories'},async()=>{
+      if(admin)return;
+      try{
+        await reloadCategories();
+        if(st.cat!=='all'&&!categoryActive(categoryById(st.cat)))st.cat='all';
+        if(productViewId())renderProductView();
+        else{side();grid()}
+      }catch(error){console.error('Live category refresh failed:',error)}
+    })
+    .subscribe(status=>{
+      if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Live category updates are unavailable; visitors will see changes after reloading.');
     });
 }
 async function saveProduct(p,isNew=false){
@@ -2863,7 +2972,10 @@ async function initialize(){
     else await loadStore();
   }catch(error){
     admin=false;shell();
-    toast('Не вдалося підключитися до каталогу. Перевірте налаштування Supabase.');
+    console.error('Store initialization failed:',error);
+    toast(error instanceof Error&&error.message.startsWith('Не вдалося завантажити категорії')
+      ?error.message
+      :'Не вдалося підключитися до каталогу. Перевірте налаштування Supabase.');
   }
 }
 
@@ -2925,7 +3037,7 @@ function openPd(p){
   const msg=`Привіт! Хочу замовити: ${p.name}${sz?`, розмір ${sz}`:''} (${fmt(price(p))})`;
   $('#pd').innerHTML=`<button class="x" data-a="close" aria-label="Закрити">✕</button><div class="pd"><div class="pd-gallery"><button class="ph" type="button" data-a="pd-zoom" data-id="${esc(p.id)}" aria-label="Збільшити фото" style="cursor:zoom-in">${images[galleryIndex]?optimizedImage(images[galleryIndex],`${p.name} — фото ${galleryIndex+1}`,'eager',900,1125):`<svg viewBox="0 0 96 96" aria-hidden="true">${GL[p.cat]||GD}</svg>`}${tags(p)}</button>${images.length>1?`<div class="gallery-controls"><button type="button" data-a="photo-prev" data-id="${esc(p.id)}" aria-label="Попереднє фото">‹</button><span class="gallery-count">${galleryIndex+1} / ${images.length}</span><button type="button" data-a="photo-next" data-id="${esc(p.id)}" aria-label="Наступне фото">›</button></div>`:''}</div><div class="in">
   <div class="pd-breadcrumbs">${breadcrumbMarkup(p)}</div>
-  <h3>${esc(p.name)}</h3><div class="sub">${esc(CL[categoryOf(p)]||'')}</div><div class="pr">${prc(p)}</div>
+  <h3>${esc(p.name)}</h3><div class="sub">${esc(categoryLabel(categoryOf(p)))}</div><div class="pr">${prc(p)}</div>
   <p style="margin:0;color:var(--mute)">${esc(p.desc)}</p>
   ${p.sizes.length?`<div><div class="sub" style="margin-bottom:6px">Розмір</div><div class="sz">${p.sizes.map(s=>`<button data-a="size" data-id="${p.id}" data-v="${esc(s)}" aria-pressed="${sz===s}">${esc(s)}</button>`).join('')}</div></div>`:''}
   <button class="btn" style="margin-top:auto" type="button" data-a="cart-add" data-id="${p.id}">Додати до кошика</button>
@@ -2943,14 +3055,18 @@ function editor(p){
     season:seasonOf(p),
     stock:p.stock===null||p.stock===undefined?(p.available===false?0:1):Math.max(0,Math.floor(Number(p.stock)||0)),
     available:availabilityOf(p)
-  }:{id:`draft-${Date.now()}`,name:'',cat:'kicks',kind:'rep',brand:'',season:'all-season',stock:1,available:true,price:'',disc:0,sizes:[],desc:'',img:'',images:[],isNew:true,hidden:false,_new:1};
+  }:{id:`draft-${Date.now()}`,name:'',cat:D.categories.find(category=>categoryActive(category))?.id||'',kind:'rep',brand:'',season:'all-season',stock:1,available:true,price:'',disc:0,sizes:[],desc:'',img:'',images:[],isNew:true,hidden:false,sortOrder:D.products.reduce((max,product)=>Math.max(max,Number(product.sortOrder)||0),0)+10,_new:1};
   const c=cur;
   c.cat=categoryOf(c);
-  const categories=c.cat==='acc'?[...CATS,['acc','Інше (наявне)']]:CATS;
+  const categories=D.categories.filter(category=>categoryActive(category));
+  const currentCategory=categoryById(c.cat);
+  if(currentCategory&&!categoryActive(currentCategory))categories.unshift(currentCategory);
+  else if(c.cat&&!currentCategory)categories.unshift({id:c.cat,name:`Без категорії (${c.cat})`,isActive:false});
+  if(!categories.length){toast('Спершу додайте або увімкніть категорію в адмін-панелі.');return}
   $('#ed').innerHTML=`<form class="f" id="ef" method="dialog"><h3>${p?'Змінити товар':'Новий товар'}</h3>
   <label class="w">Назва<input name="name" required value="${esc(c.name)}"></label>
   <label>Бренд<input name="brand" value="${esc(c.brand||'')}" placeholder="Наприклад: Jordan"></label>
-  <label>Категорія<select name="cat">${categories.map(([k,l])=>`<option value="${k}"${c.cat===k?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label>Категорія<select name="cat" required>${categories.map(category=>`<option value="${esc(category.id)}"${String(c.cat)===String(category.id)?' selected':''}>${esc(category.name)}${categoryActive(category)?'':' (прихована)'}</option>`).join('')}</select></label>
   <label>Сезон<select name="season">
     <option value="all-season"${c.season==='all-season'?' selected':''}>Всесезонний</option>
     <option value="spring"${c.season==='spring'?' selected':''}>Весна</option>
@@ -2962,6 +3078,7 @@ function editor(p){
   <label>Кількість наявності<input name="stock" type="number" min="0" max="9999" step="1" required value="${Math.max(0,Math.floor(Number(c.stock)||0))}"></label>
   <label>Ціна, ₴<input name="price" type="number" min="1" required value="${esc(c.price)}"></label>
   <label>Знижка, %<input name="disc" type="number" min="0" max="90" value="${c.disc||0}"></label>
+  <label>Порядок у каталозі<input name="sortOrder" type="number" step="1" value="${Number(c.sortOrder)||0}"><span class="sub">Менше число відображається вище при сортуванні «Вручну».</span></label>
   <label class="w">Розміри через кому<input name="sizes" placeholder="40, 41, 42 або S, M, L" value="${esc(c.sizes.join(', '))}"></label>
   <label class="w">Опис<textarea name="desc" rows="3">${esc(c.desc)}</textarea></label>
   <div class="photo-list w" id="photo-list">${c.images.map((image,index)=>`<div class="photo-item"><img src="${esc(image)}" alt="Фото ${index+1}"><button type="button" data-a="photo-remove" data-index="${index}" aria-label="Прибрати фото ${index+1}">×</button></div>`).join('')}</div>
@@ -3048,6 +3165,9 @@ function settings(){
   <label class="w">Telegram менеджера (без @)<input name="tg" value="${esc(D.cfg.tg)}" placeholder="наприклад, jaxero_manager"></label>
   <label class="w">Посилання на Telegram магазину<input name="channel" value="${esc(D.cfg.channel)}"></label>
   <label class="w">Загальна тема сайту<select name="siteTheme">${THEME_OPTIONS.map(option=>`<option value="${option.id}"${D.cfg.siteTheme===option.id?' selected':''}>${esc(option.label)}</option>`).join('')}</select></label>
+  <h3 class="w">Каталог</h3>
+  <label>Сортування за замовчуванням<select name="catalogDefaultSort">${sortOptionsMarkup(D.cfg.catalogDefaultSort)}</select></label>
+  <label class="ck"><input name="showEmptyCategories" type="checkbox"${D.cfg.showEmptyCategories?' checked':''}> Показувати порожні категорії</label>
   <div class="theme-preview w" aria-live="polite"><div><span class="theme-preview-kicker">ПЕРЕГЛЯД ТЕМИ</span><h4 id="theme-preview-title">${esc(themeOption(D.cfg.siteTheme)?.label||'Нічна')}</h4><p id="theme-preview-message">Попередній перегляд кольорів, поверхонь і кнопок.</p></div><span class="pill">NEW DROP</span><span class="btn sm" aria-hidden="true">Приклад кнопки</span><div id="theme-preview-character" class="theme-preview-character" aria-hidden="true" hidden></div></div>
   <fieldset class="theme-effects-controls w"><legend>Декоративні ефекти</legend>
     <label class="ck"><input name="snow" type="checkbox"${globalThemeEffects.snow?' checked':''}> Сніг</label>
@@ -3078,6 +3198,120 @@ function settings(){
   $('#sd').addEventListener('close',restoreThemePreview,{once:true});
   applyTheme(D.cfg.siteTheme);
   $('#sd').showModal();
+}
+function categorySlugFromName(value){
+  const letters={а:'a',б:'b',в:'v',г:'h',ґ:'g',д:'d',е:'e',є:'ye',ж:'zh',з:'z',и:'y',і:'i',ї:'yi',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ь:'',ю:'yu',я:'ya'};
+  return String(value||'').toLocaleLowerCase('uk').replace(/[а-яіїєґ]/g,letter=>letters[letter]??letter).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+}
+async function reloadCategories(){
+  const {data,error}=await supabaseClient.from('product_categories').select('*').order('sort_order',{ascending:true}).order('name',{ascending:true});
+  if(error)throw error;
+  D.categories=(data||[]).map(row=>({
+    id:String(row.id),name:row.name,slug:row.slug,parentId:row.parent_id||null,
+    sortOrder:Number(row.sort_order)||0,isActive:row.is_active===true,
+    showInFilters:row.show_in_filters!==false,createdAt:row.created_at
+  }));
+}
+function renderCategoryManager(){
+  const dialog=$('#categories-dialog');
+  if(!dialog)return;
+  const sorted=[...D.categories].sort((a,b)=>a.sortOrder-b.sortOrder||a.name.localeCompare(b.name,'uk'));
+  const category=categoryEditId?categoryById(categoryEditId):null;
+  const parentCandidates=sorted.filter(item=>
+    (categoryActive(item)||String(item.id)===String(category?.parentId||''))&&
+    (!category||String(item.id)!==String(category.id)&&!categoryDescendantIds(category.id).includes(String(item.id)))
+  );
+  const itemMarkup=sorted.map(item=>{
+    const siblings=sorted.filter(sibling=>String(sibling.parentId||'')===String(item.parentId||''));
+    const position=siblings.findIndex(sibling=>String(sibling.id)===String(item.id));
+    const parent=item.parentId?categoryById(item.parentId):null;
+    return `<article class="category-admin-row">
+      <div class="category-admin-name"><strong>${item.parentId?'— ':''}${esc(item.name)}</strong><small>${esc(item.slug)}${parent?` · ${esc(parent.name)}`:''} · ${categoryActive(item)?'Активна':item.isActive?'Прихована через батьківську категорію':'Прихована'}${item.showInFilters?' · у фільтрах':' · без фільтрів'}</small></div>
+      <div class="category-admin-actions">
+        <button type="button" class="btn ghost sm" data-a="category-up" data-id="${esc(item.id)}" aria-label="Перемістити ${esc(item.name)} вгору"${position<=0?' disabled':''}>↑</button>
+        <button type="button" class="btn ghost sm" data-a="category-down" data-id="${esc(item.id)}" aria-label="Перемістити ${esc(item.name)} вниз"${position===siblings.length-1?' disabled':''}>↓</button>
+        <button type="button" class="btn ghost sm" data-a="category-edit" data-id="${esc(item.id)}">Редагувати</button>
+        <button type="button" class="btn ghost sm" data-a="category-toggle" data-id="${esc(item.id)}">${item.isActive?'Приховати':'Увімкнути'}</button>
+      </div>
+    </article>`;
+  }).join('');
+  dialog.innerHTML=`<div class="dialog-top"><h3>Категорії каталогу</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div>
+    <div class="category-admin-content">
+      <div class="category-admin-list">${itemMarkup||'<p class="sub">Категорій ще немає.</p>'}</div>
+      <form class="f category-admin-form" id="category-form">
+        <h4>${category?'Редагувати категорію':'Нова категорія'}</h4>
+        <label>Назва<input name="name" maxlength="100" required value="${esc(category?.name||'')}"></label>
+        <label>URL-адреса (slug)<input name="slug" maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value="${esc(category?.slug||'')}" placeholder="створиться з назви"></label>
+        <label>Батьківська категорія<select name="parentId"><option value="">Без батьківської категорії</option>${parentCandidates.map(parentItem=>`<option value="${esc(parentItem.id)}"${String(category?.parentId||'')===String(parentItem.id)?' selected':''}>${esc(parentItem.name)}</option>`).join('')}</select></label>
+        <label class="ck"><input name="isActive" type="checkbox"${category?.isActive===false?'':' checked'}> Активна</label>
+        <label class="ck"><input name="showInFilters" type="checkbox"${category?.showInFilters===false?'':' checked'}> Показувати в меню та фільтрах</label>
+        <div class="acts w"><button type="button" class="btn ghost" data-a="category-new">Нова категорія</button><button class="btn" type="submit">${category?'Зберегти зміни':'Додати категорію'}</button></div>
+        <p class="w sub">Приховування не змінює та не видаляє товари цієї категорії.</p>
+      </form>
+    </div>`;
+  if(!dialog.open)dialog.showModal();
+}
+async function saveCategory(form){
+  if(!admin||!supabaseClient)throw new Error('Потрібен вхід адміністратора');
+  const values=Object.fromEntries(new FormData(form));
+  const name=String(values.name||'').trim();
+  const slug=categorySlugFromName(values.slug||name);
+  if(!name||!slug)throw new Error('Вкажіть назву й коректний slug категорії.');
+  const parentId=String(values.parentId||'')||null;
+  if(parentId&&categoryEditId&&(parentId===categoryEditId||categoryDescendantIds(categoryEditId).includes(parentId))){
+    throw new Error('Категорію не можна вкладати саму в себе або у власну підкатегорію.');
+  }
+  const current=categoryEditId?categoryById(categoryEditId):null;
+  const siblings=D.categories.filter(item=>String(item.parentId||'')===String(parentId||'')&&String(item.id)!==String(categoryEditId||''));
+  const record={
+    name,slug,parent_id:parentId,
+    sort_order:current?.sortOrder??((Math.max(0,...siblings.map(item=>item.sortOrder))+10)||10),
+    is_active:form.elements.isActive.checked,
+    show_in_filters:form.elements.showInFilters.checked
+  };
+  const query=current
+    ?supabaseClient.from('product_categories').update(record).eq('id',current.id)
+    :supabaseClient.from('product_categories').insert(record);
+  const {error}=await query;
+  if(error)throw error;
+  categoryEditId=null;
+  await reloadCategories();
+  if(st.cat!=='all'&&!categoryActive(categoryById(st.cat)))st.cat='all';
+  touch();
+  renderCategoryManager();
+  toast(current?'Категорію оновлено.':'Категорію додано.');
+}
+async function toggleCategory(id){
+  const category=categoryById(id);
+  if(!category)return;
+  const activate=!category.isActive;
+  if(!activate&&!window.confirm(`Приховати «${category.name}»? Товари та підкатегорії залишаться в базі.`))return;
+  const {error}=await supabaseClient.from('product_categories').update({is_active:activate}).eq('id',category.id);
+  if(error)throw error;
+  await reloadCategories();
+  if(st.cat!=='all'&&!categoryActive(categoryById(st.cat)))st.cat='all';
+  touch();
+  renderCategoryManager();
+  toast(activate?'Категорію увімкнено.':'Категорію приховано; товари збережено.');
+}
+async function moveCategory(id,direction){
+  const category=categoryById(id);
+  if(!category)return;
+  const siblings=D.categories.filter(item=>String(item.parentId||'')===String(category.parentId||'')).sort((a,b)=>a.sortOrder-b.sortOrder||a.name.localeCompare(b.name,'uk'));
+  const index=siblings.findIndex(item=>String(item.id)===String(id));
+  const target=index+direction;
+  if(index<0||target<0||target>=siblings.length)return;
+  [siblings[index],siblings[target]]=[siblings[target],siblings[index]];
+  const {error}=await supabaseClient.rpc('reorder_product_categories',{category_ids:siblings.map(item=>String(item.id))});
+  if(error)throw error;
+  await reloadCategories();
+  touch();
+  renderCategoryManager();
+}
+function openCategoryManager(){
+  if(!admin||!supabaseClient){toast('Керування категоріями доступне адміністратору після входу.');return}
+  categoryEditId=null;
+  renderCategoryManager();
 }
 const COD_DEPOSIT=150;
 function openQuickOrder(id){
@@ -3288,7 +3522,7 @@ const A={
   'grid-one':()=>{st.gridMode='one';grid()},
   'grid-two':()=>{st.gridMode='two';grid()},
   'grid-four':()=>{st.gridMode='four';grid()},
-  'remove-filter': (id,t)=>{const key=t.dataset.filter;if(key==='cat')st.cat='all';else if(key==='availability')st.availability='all';else st[key]='';if(key==='q'&&$('#q'))$('#q').value='';grid()},
+  'remove-filter': (id,t)=>{const key=t.dataset.filter;if(key==='cat')setCategoryFilter('all');else if(key==='availability')st.availability='all';else st[key]='';if(key==='q'&&$('#q'))$('#q').value='';if(key!=='cat')grid()},
   'catalog-search':()=>{
     setCatalogView(true);
     requestAnimationFrame(()=>{
@@ -3333,8 +3567,8 @@ const A={
   },
   'change-telegram':()=>{const fields=$('#telegram-edit-fields');if(fields)fields.hidden=false;fields?.querySelector('input')?.focus()},
   'test-telegram':()=>testTelegramSettings(),
-  category:id=>{st.cat=id;st.sale=false;grid()},
-  'home-category':id=>{st.cat=id;st.sale=false;st.q='';$('#q').value='';grid();setCatalogView(true)},
+  category:id=>setCategoryFilter(id),
+  'home-category':id=>{st.q='';$('#q').value='';setCategoryFilter(id)},
   'sale-catalog':()=>{st.cat='all';st.sale=true;st.sort='sale';st.q='';$('#q').value='';$('#sort').value='sale';grid();setCatalogView(true)},
   'theme-toggle':()=>applyTheme(themeToggleTarget()),
   'menu-open':openMobileMenu,
@@ -3352,6 +3586,12 @@ const A={
   logout,
   orders:openOrders,
   views:openSiteViews,
+  categories:openCategoryManager,
+  'category-new':()=>{categoryEditId=null;renderCategoryManager()},
+  'category-edit':id=>{categoryEditId=id;renderCategoryManager()},
+  'category-toggle':async id=>{try{await toggleCategory(id)}catch(error){console.error('Category update failed:',error);toast(error instanceof Error?error.message:'Не вдалося оновити категорію.')}},
+  'category-up':async id=>{try{await moveCategory(id,-1)}catch(error){console.error('Category reorder failed:',error);toast('Не вдалося змінити порядок категорій.')}},
+  'category-down':async id=>{try{await moveCategory(id,1)}catch(error){console.error('Category reorder failed:',error);toast('Не вдалося змінити порядок категорій.')}},
   'customer-orders':customerOrders,
   checkout,
   'payment-notice':(id,t)=>submitPaymentNotice(id,t.dataset.phone,t),
@@ -3380,6 +3620,11 @@ const A={
 document.addEventListener('click',e=>{
   const breadcrumb=e.target.closest('[data-breadcrumb]');
   if(breadcrumb){
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+    if(productViewId()){
+      location.href=breadcrumb.dataset.breadcrumb==='home'?siteHomeUrl():breadcrumb.href;
+      return;
+    }
     e.preventDefault();
     if($('#pd')?.open)$('#pd').close();
     document.body.classList.remove('mobile-product-open');
@@ -3393,8 +3638,7 @@ document.addEventListener('click',e=>{
       setCatalogView(true);
     }else if(breadcrumb.dataset.breadcrumb==='category'){
       resetCatalogFilters();
-      st.cat=breadcrumb.dataset.category||'all';
-      grid();
+      setCategoryFilter(breadcrumb.dataset.category||'all');
       setCatalogView(true);
     }
     return;
@@ -3410,7 +3654,14 @@ document.addEventListener('click',e=>{
   }
   const anchor=e.target.closest('a[href^="#"]');
   if(anchor&&document.body.classList.contains('catalog-page')&&['how','contacts'].includes(anchor.getAttribute('href').slice(1)))setCatalogView(false,true,false);
-  const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.id,t,e);
+  const t=e.target.closest('[data-a]');
+  if(t&&A[t.dataset.a]){
+    if(t.tagName==='A'){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+      e.preventDefault();
+    }
+    A[t.dataset.a](t.dataset.id,t,e);
+  }
   if(e.target.tagName==='DIALOG'){
     if(e.target.id==='mobile-menu')closeMobileMenu();
     else if(e.target.id!=='pd')e.target.close();
@@ -3445,7 +3696,16 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('popstate',()=>{
   if(productViewId())shell();
-  else document.body.classList.toggle('catalog-page',catalogView());
+  else{
+    const params=new URLSearchParams(location.search);
+    const requestedCategory=params.get('category');
+    const category=requestedCategory?(categoryById(requestedCategory)||categoryBySlug(requestedCategory)):null;
+    st.cat=category&&categoryActive(category)?String(category.id):'all';
+    const requestedSort=params.get('sort');
+    st.sort=sortOptions.some(([value])=>value===requestedSort)?requestedSort:D.cfg.catalogDefaultSort;
+    document.body.classList.toggle('catalog-page',catalogView());
+    grid();
+  }
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){st.q=e.target.value;grid()}
@@ -3455,7 +3715,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.id==='sort'){st.sort=t.value;grid()}
-  else if(t.id==='sidebar-category'){st.cat=t.value;st.sale=false;grid()}
+  else if(t.id==='sidebar-category')setCategoryFilter(t.value)
   else if(t.id==='sidebar-brand'){st.brand=t.value;grid()}
   else if(t.id==='sidebar-size'){st.size=t.value;grid()}
   else if(t.name==='sidebarAvailability'){st.availability=t.value;grid()}
@@ -3486,6 +3746,15 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('submit',async e=>{
   const f=e.target;
+  if(f.id==='category-form'){
+    e.preventDefault();
+    const button=f.querySelector('button[type="submit"]');
+    if(button){button.disabled=true;button.textContent='Зберігаю…'}
+    try{await saveCategory(f)}
+    catch(error){console.error('Category save failed:',error);toast(error instanceof Error?error.message:'Не вдалося зберегти категорію.')}
+    finally{if(button?.isConnected){button.disabled=false;button.textContent=categoryEditId?'Зберегти зміни':'Додати категорію'}}
+    return;
+  }
   if(f.id==='quick-order-form'){
     e.preventDefault();
     const values=Object.fromEntries(new FormData(f));
@@ -3607,6 +3876,7 @@ document.addEventListener('submit',async e=>{
       stock,
       available:!!v.available&&stock>0,
       isPopular:!!v.isPopular,
+      sortOrder:Number.isFinite(Number(v.sortOrder))?Math.trunc(Number(v.sortOrder)):0,
       price:Math.max(1,+v.price||0),
       disc:Math.max(0,Math.min(90,+v.disc||0)),
       sizes:v.sizes.split(',').map(s=>s.trim()).filter(Boolean),
@@ -3628,12 +3898,16 @@ document.addEventListener('submit',async e=>{
       if(!/^(-?\d+)$/.test(adminChatId))throw new Error('Введіть коректний Telegram Chat ID.');
     }
     const settings={id:'main',manager_telegram:v.tg.trim(),store_telegram:okUrl(v.channel)&&/^https:/.test(v.channel)?v.channel.trim():D.cfg.channel,bank_transfer_recipient:v.bankRecipient.trim(),bank_transfer_iban:v.bankIban.trim(),bank_transfer_card:v.bankCard.trim(),site_theme:selectedTheme.id,theme_effects:{...selectedEffects,santa:false},bot_token:botToken||null,admin_chat_id:adminChatId||null};
+    settings.catalog_default_sort=sortOptions.some(([value])=>value===v.catalogDefaultSort)?v.catalogDefaultSort:'new';
+    settings.show_empty_categories=!!f.elements.showEmptyCategories.checked;
     const {error}=await supabaseClient.from('store_settings').upsert(settings,{onConflict:'id'});
     if(error)throw error;
     D.cfg.tg=settings.manager_telegram;D.cfg.channel=settings.store_telegram;
     D.cfg.bankRecipient=settings.bank_transfer_recipient;D.cfg.bankIban=settings.bank_transfer_iban;D.cfg.bankCard=settings.bank_transfer_card;
     D.cfg.botToken=settings.bot_token||'';D.cfg.adminChatId=settings.admin_chat_id||'';
     D.cfg.siteTheme=settings.site_theme;D.cfg.themeEffects=selectedEffects;
+    D.cfg.catalogDefaultSort=settings.catalog_default_sort;D.cfg.showEmptyCategories=settings.show_empty_categories;
+    if(!new URLSearchParams(location.search).has('sort'))st.sort=settings.catalog_default_sort;
     globalTheme=settings.site_theme;globalThemeEffects=selectedEffects;themeEffects={...selectedEffects};
     cacheThemeEffects(themeEffects);themePreviewOriginal=null;themePreviewMotionOverride=false;applyTheme(globalTheme,true);
     $('#sd').close();shell();toast('Налаштування збережено.');
@@ -3649,6 +3923,8 @@ document.addEventListener('submit',async e=>{
       if(loginError){
         loginError.textContent=error?.code==='STORE_ADMIN_REQUIRED'
           ?'Email і пароль правильні, але цей користувач не має ролі адміністратора. Додайте його UUID до public.store_admins у Supabase.'
+          :error instanceof Error&&error.message.startsWith('Не вдалося завантажити категорії')
+            ?error.message
           :loginStage==='credentials'
             ?'Не вдалося увійти. Перевірте email, пароль і підтвердження email у Supabase Auth.'
             :'Вхід пройшов, але не вдалося перевірити права або завантажити дані. Перевірте public.store_admins, supabase/schema.sql і політики доступу.';

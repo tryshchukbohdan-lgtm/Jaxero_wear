@@ -5,7 +5,7 @@ create table if not exists public.store_admins (
 create table if not exists public.products (
   id uuid primary key default gen_random_uuid(),
   name text not null,
-  category text not null check (category in ('kicks', 'outerwear', 'hood', 'cardigan', 'jack', 'coat', 'trench', 'puffer', 'vest', 'windbreaker', 'pant', 'shorts', 'tee', 'belt', 'hat', 'glove', 'acc', 'drops')),
+  category text not null,
   kind text not null check (kind in ('orig', 'rep')),
   price integer not null check (price > 0),
   discount smallint not null default 0 check (discount between 0 and 90),
@@ -16,19 +16,15 @@ create table if not exists public.products (
   is_new boolean not null default false,
   hidden boolean not null default false,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  sort_order integer not null default 0
 );
 
 alter table public.products
   drop constraint if exists products_category_check;
 
 alter table public.products
-  add constraint products_category_check
-  check (category in ('kicks', 'outerwear', 'hood', 'cardigan', 'jack', 'coat', 'trench', 'puffer', 'vest', 'windbreaker', 'pant', 'shorts', 'tee', 'belt', 'hat', 'glove', 'acc', 'drops'));
-
-update public.products set category = 'belt' where category = 'acc' and name ~* '(ремін|belt)';
-update public.products set category = 'hat' where category = 'acc' and name ~* '(шапк|beanie|hat)';
-update public.products set category = 'glove' where category = 'acc' and name ~* '(рукавич|glove)';
+  add column if not exists sort_order integer not null default 0;
 
 alter table public.products
   add column if not exists image_urls text[] not null default '{}';
@@ -56,6 +52,9 @@ create table if not exists public.store_settings (
   bank_transfer_card text not null default '',
   site_theme text not null default 'dark',
   theme_effects jsonb not null default '{"snow":false,"santa":false,"pumpkin":false,"motion":true,"intensity":45}'::jsonb,
+  catalog_default_sort text not null default 'new'
+    check (catalog_default_sort in ('new', 'asc', 'desc', 'sale', 'popular', 'manual')),
+  show_empty_categories boolean not null default false,
   bot_token text,
   admin_chat_id text,
   updated_at timestamptz not null default now()
@@ -67,6 +66,8 @@ alter table public.store_settings
   add column if not exists bank_transfer_card text not null default '',
   add column if not exists site_theme text not null default 'dark',
   add column if not exists theme_effects jsonb not null default '{"snow":false,"santa":false,"pumpkin":false,"motion":true,"intensity":45}'::jsonb,
+  add column if not exists catalog_default_sort text not null default 'new',
+  add column if not exists show_empty_categories boolean not null default false,
   add column if not exists bot_token text,
   add column if not exists admin_chat_id text;
 
