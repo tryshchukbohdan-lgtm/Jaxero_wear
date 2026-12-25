@@ -1551,6 +1551,10 @@ header::before,header::after{display:none!important}
 .stock-badge{border-radius:999px;background:rgba(17,17,20,.9)}
 .stock-badge.low{background:#a8792f;color:#fff}
 .stock-badge.out{background:#7f1f33;color:#fff}
+.stock-badge{top:12px;left:12px;white-space:nowrap}
+.tags{top:44px;left:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.tags:empty{display:none}
+.tag{white-space:nowrap}
 .product-stock.is-sold-out{color:#d97983}
 .product-stock.is-sold-out::before{background:#b83d4b;box-shadow:none}
 .quick-order-dialog{width:min(92vw,480px);max-height:90dvh;overflow:auto}
