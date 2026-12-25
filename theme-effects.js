@@ -77,6 +77,8 @@
     lastFrame = now;
     context.clearRect(0, 0, window.innerWidth, window.innerHeight);
     context.fillStyle = `rgba(255,255,255,${0.18 + config.intensity / 170})`;
+    const footer = document.querySelector('#contacts');
+    const footerTop = footer?.getClientRects().length ? footer.getBoundingClientRect().top : window.innerHeight;
     particles.forEach(particle => {
       particle.phase += 0.01 * elapsed;
       particle.x += (particle.drift + Math.sin(particle.phase) * 0.25) * elapsed;
@@ -87,6 +89,7 @@
       }
       if (particle.x < -4) particle.x = window.innerWidth + 4;
       else if (particle.x > window.innerWidth + 4) particle.x = -4;
+      if (particle.y >= footerTop) return;
       context.beginPath();
       context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
       context.fill();
