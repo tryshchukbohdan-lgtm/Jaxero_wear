@@ -415,7 +415,7 @@ body.mobile-product-open{overflow:hidden;overscroll-behavior:none}
 :root[data-theme="promo-drop"] .pill{animation:promo-pulse 2.8s ease-in-out infinite}
 header::before,dialog[open]::before{content:"";position:absolute;pointer-events:none;z-index:3}
 header::before{left:10px;right:10px;bottom:-5px;height:10px;border-radius:0 0 50% 50%;opacity:.9}
-dialog[open]{position:relative;isolation:isolate}
+dialog[open]{position:fixed!important;isolation:isolate;overflow-y:auto;overscroll-behavior:contain}
 dialog[open]::before{inset:-7px;border-radius:22px;opacity:.88}
 :root[data-theme="new-year"] header::before{left:-8px;right:-8px;bottom:-13px;height:16px;border:0;border-radius:0;background:
  radial-gradient(circle at 8px 5px,#fff 0 2px,#91dcff 2.5px 4px,transparent 4.5px),
