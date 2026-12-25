@@ -5,7 +5,7 @@ create table if not exists public.store_admins (
 create table if not exists public.products (
   id uuid primary key default gen_random_uuid(),
   name text not null,
-  category text not null check (category in ('kicks', 'hood', 'cardigan', 'jack', 'pant', 'shorts', 'tee', 'belt', 'hat', 'glove', 'acc')),
+  category text not null check (category in ('kicks', 'outerwear', 'hood', 'cardigan', 'jack', 'coat', 'trench', 'puffer', 'vest', 'windbreaker', 'pant', 'shorts', 'tee', 'belt', 'hat', 'glove', 'acc', 'drops')),
   kind text not null check (kind in ('orig', 'rep')),
   price integer not null check (price > 0),
   discount smallint not null default 0 check (discount between 0 and 90),
@@ -24,7 +24,7 @@ alter table public.products
 
 alter table public.products
   add constraint products_category_check
-  check (category in ('kicks', 'hood', 'cardigan', 'jack', 'pant', 'shorts', 'tee', 'belt', 'hat', 'glove', 'acc'));
+  check (category in ('kicks', 'outerwear', 'hood', 'cardigan', 'jack', 'coat', 'trench', 'puffer', 'vest', 'windbreaker', 'pant', 'shorts', 'tee', 'belt', 'hat', 'glove', 'acc', 'drops'));
 
 update public.products set category = 'belt' where category = 'acc' and name ~* '(ремін|belt)';
 update public.products set category = 'hat' where category = 'acc' and name ~* '(шапк|beanie|hat)';
@@ -32,6 +32,14 @@ update public.products set category = 'glove' where category = 'acc' and name ~*
 
 alter table public.products
   add column if not exists image_urls text[] not null default '{}';
+alter table public.products
+  add column if not exists brand text;
+alter table public.products
+  add column if not exists season text not null default 'all-season';
+alter table public.products
+  add column if not exists stock_quantity integer not null default 1 check (stock_quantity between 0 and 9999);
+alter table public.products
+  add column if not exists available boolean not null default true;
 
 update public.products
 set image_urls = array[image_url]

@@ -1616,9 +1616,9 @@ const categoryOf=p=>{
 const brandOf=p=>String(p.brand||p.brandName||p.brand_name||'').trim();
 const seasonOf=p=>String(p.season||p.seasonality||'all-season').trim().toLocaleLowerCase('uk');
 const availabilityOf=p=>{
-  if(typeof p.available==='boolean')return p.available;
   if(typeof p.stock==='number')return p.stock>0;
   if(typeof p.quantity==='number')return p.quantity>0;
+  if(typeof p.available==='boolean')return p.available;
   return Array.isArray(p.sizes)?p.sizes.length>0:true;
 };
 const vis=()=>D.products.filter(p=>admin||!p.hidden);
@@ -2244,7 +2244,26 @@ function productFromRow(row){
 }
 function productToRow(p){
   const images=photos(p);
-  return{name:p.name,category:categoryOf(p),kind:p.kind,price:p.price,discount:p.disc,sizes:p.sizes,description:p.desc,image_url:images[0]||null,image_urls:images,is_new:p.isNew,hidden:p.hidden};
+  const stock=p.stock===null||p.stock===undefined
+    ?(p.available===false?0:1)
+    :Math.max(0,Math.floor(Number(p.stock)||0));
+  return{
+    name:p.name,
+    category:categoryOf(p),
+    kind:p.kind,
+    brand:p.brand||null,
+    season:p.season||'all-season',
+    stock_quantity:stock,
+    available:typeof p.available==='boolean'?p.available:stock>0,
+    price:p.price,
+    discount:p.disc,
+    sizes:p.sizes,
+    description:p.desc,
+    image_url:images[0]||null,
+    image_urls:images,
+    is_new:p.isNew,
+    hidden:p.hidden
+  };
 }
 async function loadStore(){
   const [productsResult,initialSettingsResult,reviewsResult]=await Promise.all([
@@ -2463,13 +2482,30 @@ function openPd(p){
   document.body.classList.add('mobile-product-open');
 }
 function editor(p){
-  cur=p?{...p,images:photos(p)}:{id:`draft-${Date.now()}`,name:'',cat:'kicks',kind:'rep',price:'',disc:0,sizes:[],desc:'',img:'',images:[],isNew:true,hidden:false,_new:1};
+  cur=p?{
+    ...p,
+    images:photos(p),
+    brand:brandOf(p),
+    season:seasonOf(p),
+    stock:p.stock===null||p.stock===undefined?(p.available===false?0:1):Math.max(0,Math.floor(Number(p.stock)||0)),
+    available:availabilityOf(p)
+  }:{id:`draft-${Date.now()}`,name:'',cat:'kicks',kind:'rep',brand:'',season:'all-season',stock:1,available:true,price:'',disc:0,sizes:[],desc:'',img:'',images:[],isNew:true,hidden:false,_new:1};
   const c=cur;
   c.cat=categoryOf(c);
   const categories=c.cat==='acc'?[...CATS,['acc','Інше (наявне)']]:CATS;
   $('#ed').innerHTML=`<form class="f" id="ef" method="dialog"><h3>${p?'Змінити товар':'Новий товар'}</h3>
   <label class="w">Назва<input name="name" required value="${esc(c.name)}"></label>
+  <label>Бренд<input name="brand" value="${esc(c.brand||'')}" placeholder="Наприклад: Jordan"></label>
   <label>Категорія<select name="cat">${categories.map(([k,l])=>`<option value="${k}"${c.cat===k?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label>Сезон<select name="season">
+    <option value="all-season"${c.season==='all-season'?' selected':''}>Всесезонний</option>
+    <option value="spring"${c.season==='spring'?' selected':''}>Весна</option>
+    <option value="summer"${c.season==='summer'?' selected':''}>Літо</option>
+    <option value="autumn"${c.season==='autumn'?' selected':''}>Осінь</option>
+    <option value="winter"${c.season==='winter'?' selected':''}>Зима</option>
+  </select></label>
+  <label>Тип<select name="kind"><option value="orig"${c.kind==='orig'?' selected':''}>Оригінальна модель</option><option value="rep"${c.kind==='rep'?' selected':''}>Колекційна версія</option></select></label>
+  <label>Кількість наявності<input name="stock" type="number" min="0" max="9999" step="1" required value="${Math.max(0,Math.floor(Number(c.stock)||0))}"></label>
   <label>Ціна, ₴<input name="price" type="number" min="1" required value="${esc(c.price)}"></label>
   <label>Знижка, %<input name="disc" type="number" min="0" max="90" value="${c.disc||0}"></label>
   <label class="w">Розміри через кому<input name="sizes" placeholder="40, 41, 42 або S, M, L" value="${esc(c.sizes.join(', '))}"></label>
@@ -2477,6 +2513,7 @@ function editor(p){
   <div class="photo-list w" id="photo-list">${c.images.map((image,index)=>`<div class="photo-item"><img src="${esc(image)}" alt="Фото ${index+1}"><button type="button" data-a="photo-remove" data-index="${index}" aria-label="Прибрати фото ${index+1}">×</button></div>`).join('')}</div>
   <label class="w">Фотографії товару<input type="file" id="file" accept="image/*" multiple><span class="sub">Можна обрати одразу кілька фото. Фото завантажуються до сховища магазину.</span></label>
   <label class="ck w"><input type="checkbox" name="isNew"${c.isNew?' checked':''}> Позначити як новинку</label>
+  <label class="ck w"><input type="checkbox" name="available"${c.available?' checked':''}> Товар доступний для замовлення</label>
   <div class="acts w"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button class="btn" id="es">Зберегти</button></div></form>`;
   $('#ed').showModal();
 }
@@ -3031,7 +3068,22 @@ document.addEventListener('submit',async e=>{
     toast('Замовлення збережено.');
   }else if(f.id==='ef'){
     const isNew=!!cur._new;
-    const draft={...cur,name:v.name.trim(),cat:v.cat,price:Math.max(1,+v.price||0),disc:Math.max(0,Math.min(90,+v.disc||0)),sizes:v.sizes.split(',').map(s=>s.trim()).filter(Boolean),desc:v.desc.trim(),isNew:!!v.isNew};
+    const stock=Math.max(0,Math.min(9999,Math.floor(Number(v.stock)||0)));
+    const draft={
+      ...cur,
+      name:v.name.trim(),
+      brand:v.brand.trim(),
+      cat:v.cat,
+      season:v.season,
+      kind:v.kind==='orig'?'orig':'rep',
+      stock,
+      available:!!v.available&&stock>0,
+      price:Math.max(1,+v.price||0),
+      disc:Math.max(0,Math.min(90,+v.disc||0)),
+      sizes:v.sizes.split(',').map(s=>s.trim()).filter(Boolean),
+      desc:v.desc.trim(),
+      isNew:!!v.isNew
+    };
     const saved=await saveProduct(draft,isNew);
     if(isNew)D.products.unshift(saved);
     else D.products[D.products.findIndex(p=>String(p.id)===String(cur.id))]=saved;
