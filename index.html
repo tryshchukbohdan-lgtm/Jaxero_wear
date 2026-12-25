@@ -1217,24 +1217,6 @@ body.mobile-menu-open,body.photo-lightbox-open{overflow:hidden;overscroll-behavi
 .product-share-actions{display:flex;flex-wrap:wrap;gap:8px}
 .product-share-actions .btn{min-height:40px;padding:8px 12px;font-size:12px}
 
-.spirit-promo{
-  position:relative;
-  z-index:21;
-  min-height:38px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-  padding:8px 18px;
-  background:#7f1f33;
-  color:#fff;
-  text-transform:uppercase;
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:.12em;
-  text-align:center;
-}
-.spirit-promo a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .spirit-info-bar{
   min-height:34px;
   display:flex;
@@ -1416,7 +1398,6 @@ img[data-optimized-image="true"].is-error{opacity:.38;filter:grayscale(.2)}
 }
 @media(max-width:520px){
   .wrap{padding-inline:14px}
-  .spirit-promo{min-height:34px;padding-inline:8px;font-size:9px}
   header .wrap.compact-header{grid-template-columns:44px 1fr auto!important}
   .header-icon-actions{gap:2px}
   .header-icon-actions .icon-button{width:36px;height:36px}
@@ -1582,7 +1563,6 @@ header::before,header::after{display:none!important}
   .spirit-info-bar{min-height:30px;gap:9px;font-size:9px;letter-spacing:.06em}
 }
 @media(max-width:520px){
-  .spirit-promo{background:#7f1f33;font-size:9px}
   .spirit-info-bar{padding-inline:8px}
   .catalog-toolbar{margin-top:12px}
   .catalog-toolbar-count{font-size:11px}
@@ -2301,7 +2281,6 @@ function shell(){
     return;
   }
   $('#app').innerHTML=`
-  <div class="spirit-promo">НОВИЙ ДРОП <span>·</span> БЕЗКОШТОВНА ДОСТАВКА ВІД 2500 ₴ <a href="#catalog" data-view="catalog">Дивитися все</a></div>
   <div class="spirit-info-bar" aria-label="Інформація про доставку та обмін"><a href="#how">ДОСТАВКА ПО УКРАЇНІ</a><span class="spirit-info-arrow" aria-hidden="true">↗</span><a href="#how">ОБМІН ТА ПОВЕРНЕННЯ</a></div>
   <header><div class="wrap compact-header">
     <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" data-a="menu-open" aria-label="Відкрити меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
