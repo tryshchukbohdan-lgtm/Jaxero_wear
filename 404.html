@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Завантаження товару — Jaxero Wear</title>
+<style>
+html,body{min-height:100%;margin:0;background:#0e0e10;color:#f2eee9;font:16px/1.5 system-ui,sans-serif}
+main{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
+.loader{width:min(72vw,320px);aspect-ratio:4/5;border-radius:12px;background:linear-gradient(90deg,#18181c 25%,#25252b 50%,#18181c 75%);background-size:200% 100%;animation:pulse 1.25s ease-in-out infinite}
+a{color:#d8b98f}
+@keyframes pulse{from{background-position:200% 0}to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<main>
+  <div class="loader" aria-hidden="true"></div>
+  <p>Завантажуємо сторінку товару…</p>
+  <a id="home-link" href="/">Повернутися на головну</a>
+</main>
+<script>
+(() => {
+  const match = location.pathname.match(/^(.*\/)product\/([^/]+)\/?$/);
+  if (!match || match[2].length > 128) return;
+
+  const basePath = match[1];
+  const target = new URL(`${basePath}index.html`, location.origin);
+  target.searchParams.set('product', match[2]);
+  document.getElementById('home-link').href = `${basePath}index.html`;
+  location.replace(target.href);
+})();
+</script>
+</body>
+</html>
