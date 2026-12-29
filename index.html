@@ -1654,12 +1654,15 @@ body.category-manager-open{overflow:hidden}
   .catalog-layout{display:block}
   .catalog-sidebar{display:none}
   .filter-open-button{display:inline-flex}
-  .catalog-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:14px 0 8px}
-  .catalog-toolbar-tools{grid-column:2;grid-row:1;margin:0}
-  .catalog-toolbar-count{grid-column:1/-1;grid-row:2}
+  .catalog-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin:14px 0 8px}
+  .catalog-toolbar-tools{display:none}
+  .catalog-toolbar-count{justify-self:end;text-align:right}
   .catalog-sort-label,.catalog-search-label{display:none}
-  .grid-four-button{display:none}
+  .grid-mode-toggle{display:none}
+  .product-card-grid.grid-one,
+  .product-card-grid.grid-two,
   .product-card-grid.grid-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .product-card-grid.grid-one .card{display:block}
   .popular-strip{grid-auto-columns:calc((100% - 10px)/2)}
   .spirit-info-bar{min-height:30px;gap:9px;font-size:9px;letter-spacing:.06em}
 }
@@ -2513,16 +2516,16 @@ function shell(){
             <label class="catalog-sort-label">Сортувати
               <select id="sort" class="catalog-sort" aria-label="Сортування">${sortOptionsMarkup(st.sort)}</select>
             </label>
-            <div class="grid-mode-toggle" aria-label="Режим сітки">
+            ${window.matchMedia('(max-width:820px)').matches?'':`<div class="grid-mode-toggle" aria-label="Режим сітки">
               <button class="grid-mode-button" type="button" data-a="grid-one" aria-label="Одна колонка" aria-pressed="${st.gridMode==='one'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="1"></rect></svg></button>
               <button class="grid-mode-button" type="button" data-a="grid-two" aria-label="Дві колонки" aria-pressed="${st.gridMode==='two'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"></rect><rect x="14" y="4" width="7" height="16" rx="1"></rect></svg></button>
               <button class="grid-mode-button grid-four-button" type="button" data-a="grid-four" aria-label="Чотири колонки" aria-pressed="${st.gridMode==='four'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"></rect><rect x="14" y="4" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></button>
-            </div>
+            </div>`}
           </div>
         </div>
         <div class="active-filter-row" id="active-filter-row"></div>
         <div class="category-tabs" id="category-tabs" role="group" aria-label="Категорії товарів"></div>
-        <div class="grid product-card-grid grid-${st.gridMode}" id="grid"></div>
+        <div class="grid product-card-grid grid-${window.matchMedia('(max-width:820px)').matches?'two':st.gridMode}" id="grid"></div>
       </div>
     </div>
   </div></section>
@@ -2708,7 +2711,7 @@ function grid(){
   if(st.sort==='manual')l.sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0)||(b.createdAt||0)-(a.createdAt||0));
   $('#cnt').textContent=`${l.length} ${plural(l.length)}`;
   $('#grid').innerHTML=l.map(card).join('')||`<div class="empty">Нічого не знайшли. Напишіть менеджеру — привеземо те, чого немає в каталозі.</div>`;
-  $('#grid').className=`grid product-card-grid grid-${st.gridMode}`;
+  $('#grid').className=`grid product-card-grid grid-${window.matchMedia('(max-width:820px)').matches?'two':st.gridMode}`;
   activeFilterChips();
   setupOptimizedImages();
 }
