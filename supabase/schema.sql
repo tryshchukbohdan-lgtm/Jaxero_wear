@@ -39,6 +39,11 @@ alter table public.products
 alter table public.products
   add column if not exists is_popular boolean not null default false;
 
+alter table public.products
+  add column if not exists cover_processed_url text,
+  add column if not exists cover_original_url text,
+  add column if not exists remove_bg_enabled boolean not null default true;
+
 update public.products
 set image_urls = array[image_url]
 where coalesce(cardinality(image_urls), 0) = 0 and image_url is not null;
