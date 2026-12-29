@@ -1249,10 +1249,6 @@ body.mobile-menu-open,body.photo-lightbox-open{overflow:hidden;overscroll-behavi
 .product-option-list button[disabled]{opacity:.42;text-decoration:line-through}
 .product-stock{display:flex;align-items:center;gap:8px;color:var(--premium-muted);font-size:12px}
 .product-stock::before{content:"";width:7px;height:7px;border-radius:50%;background:#63a56b;box-shadow:0 0 10px rgba(99,165,107,.55)}
-.product-characteristics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;overflow:hidden;border:1px solid var(--premium-line);border-radius:12px;background:var(--premium-line)}
-.product-characteristics div{min-width:0;padding:12px;background:var(--premium-surface-solid)}
-.product-characteristics dt{color:var(--premium-muted);font-size:11px}
-.product-characteristics dd{margin:3px 0 0;font-size:13px;font-weight:700}
 .product-share{display:grid;gap:10px}
 .product-share-actions{display:flex;flex-wrap:wrap;gap:8px}
 .product-share-actions .btn{min-height:40px;padding:8px 12px;font-size:12px}
@@ -2367,16 +2363,7 @@ function productPageMarkup(p){
       :stockCount!==null&&stockCount<=5
         ?`Залишилось ${stockCount} шт`
         :'В наявності';
-  const characteristics=[
-    ['Бренд',brandOf(p)||'Jaxero Wear'],
-    ['Категорія',categoryLabel(categoryOf(p))],
-    ['Сезон',p.season&&p.season!=='all-season'?(String(p.season).charAt(0).toUpperCase()+String(p.season).slice(1)):'Всесезонний'],
-    ['Тип',p.kind==='orig'?'Оригінальна модель':'Колекційна версія'],
-  ];
   const url=productUrl(p);
-  const telegramShare=`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(p.name)}`;
-  const facebookShare=`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
-  const viberShare=`viber://forward?text=${encodeURIComponent(`${p.name} ${url}`)}`;
   return `<div class="product-page">${productHeaderMarkup()}
   <main class="product-page-main">${breadcrumbMarkup(p)}
     <div class="product-page-grid">
@@ -2395,15 +2382,11 @@ function productPageMarkup(p){
           ${colors.length?`<div class="product-option"><div class="product-option-title">Колір: ${esc(selectedColor)}</div><div class="product-option-list">${colors.map(color=>`<button type="button" data-a="product-color" data-id="${esc(p.id)}" data-value="${esc(color)}" aria-pressed="${selectedColor===color}" ${stock?'':'disabled'}>${esc(color)}</button>`).join('')}</div></div>`:''}
           ${p.sizes.length?`<div class="product-option"><div class="product-option-title">Розмір: ${esc(selectedSize||'не вибрано')}</div><div class="product-option-list">${p.sizes.map(size=>`<button type="button" data-a="product-size" data-id="${esc(p.id)}" data-value="${esc(size)}" aria-pressed="${selectedSize===size}" ${stock?'':'disabled'}>${esc(size)}</button>`).join('')}</div></div>`:''}
         </div>
-        <dl class="product-characteristics">${characteristics.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
         <button class="btn" type="button" data-a="product-cart" data-id="${esc(p.id)}" ${availabilityOf(p)?'':'disabled'}>${availabilityOf(p)?'Додати до кошика':'Розпродано'}</button>
         <button class="btn ghost" type="button" data-a="quick-order" data-id="${esc(p.id)}" ${availabilityOf(p)?'':'disabled'}>Швидке замовлення</button>
         <div class="product-share"><div class="sub">Поділитися</div><div class="product-share-actions">
           <button class="btn ghost" type="button" data-a="copy-link" data-url="${esc(url)}">Копіювати посилання</button>
           <button class="btn ghost" type="button" data-a="native-share" data-url="${esc(url)}" data-title="${esc(p.name)}">Поділитися</button>
-          <a class="btn ghost" href="${esc(telegramShare)}" target="_blank" rel="noopener">Telegram</a>
-          <a class="btn ghost" href="${esc(viberShare)}" target="_blank" rel="noopener">Viber</a>
-          <a class="btn ghost" href="${esc(facebookShare)}" target="_blank" rel="noopener">Facebook</a>
         </div></div>
       </aside>
     </div>
