@@ -1171,6 +1171,16 @@ body.mobile-menu-open,body.photo-lightbox-open{overflow:hidden;overscroll-behavi
 .product-thumbnail img.has-opaque{padding:5%}
 :root[data-palette="light"] .ph img.has-opaque,:root[data-palette="light"] .product-main-photo img.has-opaque,:root[data-palette="light"] .product-thumbnail img.has-opaque{mix-blend-mode:multiply}
 .card{overflow:visible}
+.card,.ph,.product-main-photo,.product-thumbnail{overflow:visible!important}
+.ph img.has-alpha,.product-main-photo img.has-alpha,.product-thumbnail img.has-alpha{
+  object-fit:contain!important;
+  filter:drop-shadow(0 18px 24px rgba(0,0,0,.75))!important;
+}
+.ph img.has-opaque,.product-main-photo img.has-opaque,.product-thumbnail img.has-opaque{
+  object-fit:contain!important;
+  mix-blend-mode:lighten;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.72))!important;
+}
 .photo-lightbox{
   width:100vw!important;
   max-width:none!important;
@@ -2003,7 +2013,8 @@ const optimizedImage=(src,alt='',loading='lazy',width=600,height=750,extra='')=>
 };
 const productPhoto=(p,src,alt='',loading='lazy',width=600,height=750)=>{
   const cors=/^https:\/\/[^/]+\.supabase\.co\//i.test(src)?'crossorigin="anonymous" ':'';
-  return optimizedImage(src,alt,loading,width,height,`${cors}data-photo-alpha-check="true" data-photo-profile="${esc(photoProfile(p))}"`);
+  const format=/\.png(?:$|\?)/i.test(src)?'png':/\.jpe?g(?:$|\?)/i.test(src)?'jpg':/\.webp(?:$|\?)/i.test(src)?'webp':'';
+  return optimizedImage(src,alt,loading,width,height,`${cors}data-photo-alpha-check="true" data-photo-format="${format}" data-photo-profile="${esc(photoProfile(p))}"`);
 };
 const photoProfileAttr=p=>`data-photo-profile="${esc(photoProfile(p))}"`;
 const thumb=p=>photos(p).length?productPhoto(p,photos(p)[0],p.name,'lazy',600,750):`<svg viewBox="0 0 96 96" aria-hidden="true">${GL[categoryOf(p)]||GD}</svg>`;
@@ -2841,20 +2852,30 @@ function setupOptimizedImages(root=document){
   root.querySelectorAll('img[data-optimized-image="true"], img').forEach(image=>{
     if(image.dataset.imageSetup==='true')return;
     image.dataset.imageSetup='true';
+    const imageFormat=String(image.dataset.photoFormat||'').toLowerCase();
+    if(imageFormat==='png'||imageFormat==='webp'){
+      image.classList.remove('has-opaque');
+      image.classList.add('has-alpha');
+    }else if(imageFormat==='jpg'){
+      image.classList.remove('has-alpha');
+      image.classList.add('has-opaque');
+    }
     if(!image.hasAttribute('width')&&image.closest('.card,.cart-thumb,.sl,.review-card,.product-thumbnail,.product-main-photo'))image.setAttribute('width','600');
     if(!image.hasAttribute('height')&&image.closest('.card,.cart-thumb,.sl,.review-card,.product-thumbnail,.product-main-photo'))image.setAttribute('height','750');
     const detectAlpha=()=>{
       if(image.dataset.photoAlphaCheck!=='true')return;
       const canvas=document.createElement('canvas');
-      canvas.width=24;canvas.height=24;
+      canvas.width=64;canvas.height=64;
       try{
         const context=canvas.getContext('2d');
         if(!context){
-          image.classList.toggle('has-opaque',/\.(jpe?g)$/i.test(image.currentSrc||image.src));
+          const opaque=String(image.dataset.photoFormat||'').toLowerCase()==='jpg';
+          image.classList.toggle('has-alpha',!opaque);
+          image.classList.toggle('has-opaque',opaque);
           return;
         }
-        context.drawImage(image,0,0,24,24);
-        const pixels=context.getImageData(0,0,24,24).data;
+        context.drawImage(image,0,0,64,64);
+        const pixels=context.getImageData(0,0,64,64).data;
         let hasAlpha=false;
         for(let index=3;index<pixels.length;index+=4){
           if(pixels[index]<250){hasAlpha=true;break}
@@ -2862,8 +2883,10 @@ function setupOptimizedImages(root=document){
         image.classList.toggle('has-alpha',hasAlpha);
         image.classList.toggle('has-opaque',!hasAlpha);
       }catch(error){
-        image.classList.remove('has-alpha');
-        image.classList.toggle('has-opaque',/\.(jpe?g)$/i.test(image.currentSrc||image.src));
+        const format=String(image.dataset.photoFormat||'').toLowerCase();
+        const opaque=format==='jpg';
+        image.classList.toggle('has-alpha',format==='png'||format==='webp'||!opaque);
+        image.classList.toggle('has-opaque',opaque);
         if(error?.name!=='SecurityError')console.warn('Could not inspect product photo transparency:',error);
       }
     };
