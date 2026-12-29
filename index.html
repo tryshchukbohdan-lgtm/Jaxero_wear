@@ -1264,7 +1264,6 @@ body.mobile-menu-open,body.photo-lightbox-open{overflow:hidden;overscroll-behavi
   display:flex;
   justify-content:center;
   align-items:center;
-  gap:14px;
   padding:6px 16px;
   border-bottom:1px solid var(--premium-line);
   background:#141416;
@@ -1274,10 +1273,10 @@ body.mobile-menu-open,body.photo-lightbox-open{overflow:hidden;overscroll-behavi
   letter-spacing:.1em;
   text-align:center;
   text-transform:uppercase;
+  white-space:nowrap;
 }
 .spirit-info-bar a{color:inherit;text-decoration:none}
 .spirit-info-bar a:hover{color:var(--premium-ink)}
-.spirit-info-arrow{color:var(--premium-accent);font-size:15px}
 .compact-header header{box-shadow:none}
 header .wrap.compact-header{height:64px;grid-template-columns:minmax(100px,1fr) auto minmax(100px,1fr)}
 header .wrap.compact-header nav{display:none}
@@ -2436,7 +2435,7 @@ function shell(){
     return;
   }
   $('#app').innerHTML=`
-  <div class="spirit-info-bar" aria-label="Інформація про доставку та обмін"><a href="#how">ДОСТАВКА ПО УКРАЇНІ</a><span class="spirit-info-arrow" aria-hidden="true">↗</span><a href="#how">ОБМІН ТА ПОВЕРНЕННЯ</a></div>
+  <div class="spirit-info-bar" aria-label="Інформація про доставку">ДОСТАВКА ПО УКРАЇНІ | ЗА КОРДОН</div>
   <header><div class="wrap compact-header">
     <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" data-a="menu-open" aria-label="Відкрити меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
     <nav aria-label="Головна навігація"><a href="#catalog" data-view="catalog">ВСІ ТОВАРИ</a><a href="#category-tabs" data-view="catalog">КАТЕГОРІЇ</a><a href="${esc(tgUrl('Привіт! Хочу придбати подарункову карту.'))}" target="_blank" rel="noopener">ПОДАРУНКОВА КАРТА</a><a href="#how">БІЛЬШЕ</a></nav>
@@ -2475,7 +2474,7 @@ function shell(){
   <section class="hero" id="top"><div class="wrap">
     <div class="hero-banner">
       <img src="1.jpg?v=20261214" alt="Jaxero Wear" width="1600" height="900" fetchpriority="high" decoding="async" data-optimized-image="true">
-      <div class="hero-copy"><p class="eyebrow-hero">Мультибрендовий premium-shop</p><h1>Обмежені дропи</h1><a class="btn" href="#catalog" data-view="catalog">Перейти в каталог</a></div>
+      <div class="hero-copy"><p class="eyebrow-hero">JAXERO WEAR • ОДЯГ ТА ВЗУТТЯ</p><h1>Обмежені дропи</h1><a class="btn" href="#catalog" data-view="catalog">Перейти в каталог</a></div>
     </div>
     <div id="side"></div>
   </div></section>
