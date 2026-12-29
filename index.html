@@ -1574,15 +1574,35 @@ header::before,header::after{display:none!important}
 .product-stock.is-sold-out{color:#d97983}
 .product-stock.is-sold-out::before{background:#b83d4b;box-shadow:none}
 .quick-order-dialog{width:min(92vw,480px);max-height:90dvh;overflow:auto}
-.categories-dialog{width:min(96vw,900px);max-height:92dvh;overflow:auto}
-.category-admin-content{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.8fr);gap:18px;padding:20px}
-.category-admin-list{display:grid;align-content:start;gap:8px;max-height:65vh;overflow:auto}
-.category-admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--premium-surface)}
+.categories-dialog{width:min(96vw,920px);height:min(86dvh,780px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);overflow:hidden;padding:0}
+.categories-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+body.category-manager-open{overflow:hidden}
+.categories-dialog>.dialog-top{flex:0 0 auto;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+.category-admin-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 20px 0}
+.category-admin-tab{min-height:42px;border:1px solid var(--premium-line);border-radius:var(--radius-sm);background:var(--premium-surface);color:var(--premium-muted);font-weight:800}
+.category-admin-tab[aria-pressed="true"]{border-color:var(--premium-accent);background:rgba(184,154,114,.14);color:var(--premium-ink)}
+.category-admin-content{display:flex;flex:1;min-height:0;overflow:hidden;padding:14px 20px 20px}
+.category-admin-pane{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column;gap:12px}
+.category-admin-search{box-sizing:border-box;width:100%;min-height:42px;border:1px solid var(--premium-line);border-radius:var(--radius-sm);background:var(--premium-surface-solid);color:var(--premium-ink);padding:9px 12px}
+.category-admin-filter-row{display:flex;gap:7px;flex-wrap:wrap}
+.category-admin-filter{min-height:34px;border:1px solid var(--premium-line);border-radius:999px;background:transparent;color:var(--premium-muted);padding:6px 12px;font-size:12px}
+.category-admin-filter[aria-pressed="true"]{border-color:var(--premium-accent);background:rgba(184,154,114,.14);color:var(--premium-ink)}
+.category-admin-list{display:grid;align-content:start;align-items:start;gap:8px;flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 6px 12px 2px}
+.category-admin-group{display:grid;gap:8px;min-width:0}
+.category-admin-children{display:grid;gap:8px;margin-left:14px;padding-left:10px;border-left:1px solid var(--premium-line)}
+.category-admin-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--premium-surface);transition:border-color .2s,background .2s}
+.category-admin-row.is-highlighted{border-color:var(--premium-accent);background:rgba(184,154,114,.2)}
 .category-admin-name{min-width:0;display:grid;gap:4px}
+.category-admin-title{display:flex;align-items:center;gap:8px;min-width:0}
+.category-admin-title strong{min-width:0;overflow-wrap:anywhere}
+.category-group-toggle{flex:0 0 auto;min-width:30px;min-height:30px;border:1px solid var(--premium-line);border-radius:50%;background:transparent;color:var(--premium-ink);padding:3px 7px;font-size:12px}
 .category-admin-name small{color:var(--mute);overflow-wrap:anywhere}
 .category-admin-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .category-admin-actions button:disabled{opacity:.4;cursor:not-allowed}
-.category-admin-form{align-content:start;padding:0}
+.category-admin-actions .category-order-button{min-width:32px;padding-inline:8px}
+.category-admin-delete{border-color:rgba(184,59,75,.5)!important;color:#d97983!important}
+.category-admin-delete:hover{border-color:#b83d4b!important;background:rgba(184,59,75,.12)!important}
+.category-admin-form{align-content:start;min-height:0;overflow-y:auto;padding:0}
 .category-admin-form h4,.category-admin-form .sub,.category-admin-form .acts{grid-column:1/-1}
 .category-admin-form h4{margin:0}
 .category-admin-form .ck{display:flex;align-items:center;gap:8px}
@@ -1592,6 +1612,16 @@ header::before,header::after{display:none!important}
 .category-admin-form input,.category-admin-form select{width:100%}
 .category-admin-form label{display:grid;gap:6px}
 .category-admin-form label.ck{display:flex}
+.category-delete-dialog{width:min(92vw,520px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);overflow:auto;padding:0}
+.category-delete-form{display:grid;gap:14px;padding:22px}
+.category-delete-form h3,.category-delete-form p{margin:0}
+.category-delete-form fieldset{display:grid;gap:10px;min-width:0;margin:0;padding:12px;border:1px solid var(--premium-line);border-radius:var(--radius-sm)}
+.category-delete-form legend{padding:0 5px;font-weight:800}
+.category-delete-form label{display:flex;align-items:flex-start;gap:9px;color:var(--premium-muted);font-size:13px}
+.category-delete-form input[type=radio]{flex:0 0 auto;min-height:0;margin-top:3px;accent-color:var(--premium-accent)}
+.category-delete-form select{box-sizing:border-box;width:100%;min-height:42px;border:1px solid var(--premium-line);border-radius:var(--radius-sm);background:var(--premium-surface-solid);color:var(--premium-ink);padding:8px 10px}
+.category-delete-form .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0}
+.category-delete-confirm{background:#a83242!important;color:#fff!important}
 .quick-order-form{padding:20px}
 .quick-order-form .dialog-top{padding:0 0 14px;border:0}
 .quick-order-form .dialog-top h3{margin:0}
@@ -1606,12 +1636,16 @@ header::before,header::after{display:none!important}
   .popular-strip{grid-auto-columns:calc((100% - 20px)/3)}
 }
 @media(max-width:820px){
-  .categories-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh}
-  .category-admin-content{grid-template-columns:1fr;padding:16px}
-  .category-admin-list{max-height:38vh}
-  .category-admin-row{align-items:flex-start;flex-direction:column}
-  .category-admin-actions{justify-content:flex-start}
-  .category-admin-form{grid-template-columns:1fr}
+  .categories-dialog{position:fixed;inset:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
+  .categories-dialog>.dialog-top{padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px}
+  .category-admin-tabs{padding:12px 14px 0}
+  .category-admin-content{padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+  .category-admin-row{grid-template-columns:minmax(0,1fr);gap:8px}
+  .category-admin-actions{justify-content:flex-start;gap:4px}
+  .category-admin-actions .btn{min-height:32px;padding:6px 8px;font-size:10px}
+  .category-admin-actions .category-order-button{min-width:30px}
+  .category-admin-children{margin-left:8px;padding-left:8px}
+  .category-delete-form{padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px))}
   .compact-header nav{display:none!important}
   header .wrap{position:relative}
   header .wrap .brand{position:absolute;left:50%;transform:translateX(-50%);grid-column:auto!important;justify-self:auto}
@@ -1792,6 +1826,7 @@ let admin=false,ignoreSignedOutReload=false,cur=null,categoryEditId=null,gallery
   sel:{},
   colorSel:{}
 };
+let categoryAdminTab='list',categoryAdminQuery='',categoryAdminFilter='all',categoryAdminCollapsed=new Set(),categoryAdminHighlightId='',categoryAdminHighlightTimer=0,categoryDeleteId=null,categoryDeleteTarget='',categoryDeleteAction='promote';
 let theme='dark',globalTheme='dark',themeChannel=null,categoryChannel=null;
 let themeEffects=readCachedThemeEffects(),globalThemeEffects={...themeEffects},themePreviewOriginal=null,themePreviewMotionOverride=false;
 try{const savedTheme=localStorage.getItem('jw-theme');if(THEME_OPTIONS.some(option=>option.id===savedTheme))theme=savedTheme}catch(error){console.warn('Theme preference could not be read:',error)}
@@ -2558,14 +2593,15 @@ function shell(){
     </div>
   </footer>
   ${admin?`<div id="abar"><div class="wrap"><span class="st" id="ast"></span><button class="btn ghost sm" data-a="orders">Замовлення<span id="order-new-count"></span></button><button class="btn ghost sm" data-a="views">Перегляди</button><button class="btn ghost sm" data-a="categories">Категорії</button><button class="btn ghost sm" data-a="add">+ Додати товар</button><button class="btn ghost sm" data-a="set">Налаштування</button><button class="btn sm" data-a="logout">Вийти</button></div></div>`:''}
-  <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><dialog id="vd"></dialog><dialog id="categories-dialog" class="categories-dialog"></dialog><dialog id="buyer-orders"></dialog><div id="toast" role="status"></div>`;
+  <dialog id="pd"></dialog><dialog id="ed"></dialog><dialog id="sd"></dialog><dialog id="cd"></dialog><dialog id="od"></dialog><dialog id="vd"></dialog><dialog id="categories-dialog" class="categories-dialog"></dialog><dialog id="category-delete-dialog" class="category-delete-dialog"></dialog><dialog id="buyer-orders"></dialog><div id="toast" role="status"></div>`;
   setupMobileMenu();
-  ['pd','ed','sd','cd','od','vd','categories-dialog','buyer-orders'].forEach(id=>{
+  ['pd','ed','sd','cd','od','vd','categories-dialog','category-delete-dialog','buyer-orders'].forEach(id=>{
     const dialog=$(`#${id}`);
     if(id==='pd'){
       dialog?.addEventListener('close',()=>document.body.classList.remove('mobile-product-open'));
       dialog?.addEventListener('cancel',event=>event.preventDefault());
     }
+    if(id==='categories-dialog')dialog?.addEventListener('close',()=>document.body.classList.remove('category-manager-open'));
   });
   document.body.classList.toggle('catalog-page',catalogView());
   $('#q').value=st.q;$('#sort').value=st.sort;
@@ -3293,39 +3329,107 @@ function renderCategoryManager(){
   if(!dialog)return;
   const sorted=[...D.categories].sort((a,b)=>a.sortOrder-b.sortOrder||a.name.localeCompare(b.name,'uk'));
   const category=categoryEditId?categoryById(categoryEditId):null;
-  const parentCandidates=sorted.filter(item=>
-    (categoryActive(item)||String(item.id)===String(category?.parentId||''))&&
-    (!category||String(item.id)!==String(category.id)&&!categoryDescendantIds(category.id).includes(String(item.id)))
-  );
-  const itemMarkup=sorted.map(item=>{
+  const previousList=dialog.querySelector('.category-admin-list');
+  const previousScrollTop=previousList?.scrollTop||0;
+  const blockedParents=new Set(category?categoryDescendantIds(category.id):[]);
+  const parentCandidates=sorted.filter(item=>!item.parentId&&!blockedParents.has(String(item.id)));
+  const query=categoryAdminQuery.trim().toLocaleLowerCase('uk');
+  const matchesFilter=item=>categoryAdminFilter==='all'
+    ||(categoryAdminFilter==='active'?categoryActive(item):!categoryActive(item));
+  const matchesQuery=item=>!query||`${item.name} ${item.slug}`.toLocaleLowerCase('uk').includes(query);
+  const visibleIds=new Set();
+  const includePath=item=>{
+    const seen=new Set();
+    let current=item;
+    while(current&&!seen.has(String(current.id))){
+      visibleIds.add(String(current.id));
+      seen.add(String(current.id));
+      current=current.parentId?categoryById(current.parentId):null;
+    }
+  };
+  sorted.filter(item=>matchesFilter(item)&&matchesQuery(item)).forEach(includePath);
+  const emitted=new Set();
+  const renderItem=(item,depth=0)=>{
+    const id=String(item.id);
+    if(emitted.has(id)||!visibleIds.has(id))return'';
+    emitted.add(id);
     const siblings=sorted.filter(sibling=>String(sibling.parentId||'')===String(item.parentId||''));
     const position=siblings.findIndex(sibling=>String(sibling.id)===String(item.id));
     const parent=item.parentId?categoryById(item.parentId):null;
-    return `<article class="category-admin-row">
-      <div class="category-admin-name"><strong>${item.parentId?'— ':''}${esc(item.name)}</strong><small>${esc(item.slug)}${parent?` · ${esc(parent.name)}`:''} · ${categoryActive(item)?'Активна':item.isActive?'Прихована через батьківську категорію':'Прихована'}${item.showInFilters?' · у фільтрах':' · без фільтрів'}</small></div>
+    const children=categoryChildren(id).filter(child=>visibleIds.has(String(child.id)));
+    const collapsed=categoryAdminCollapsed.has(id);
+    const childCount=categoryChildren(id).length;
+    const row=`<article class="category-admin-row${categoryAdminHighlightId===id?' is-highlighted':''}" data-category-id="${esc(id)}">
+      <div class="category-admin-name"><div class="category-admin-title">${childCount?`<button type="button" class="category-group-toggle" data-a="category-collapse" data-id="${esc(id)}" aria-expanded="${!collapsed}" aria-label="${collapsed?'Розгорнути':'Згорнути'} підкатегорії ${esc(item.name)}">${collapsed?'＋':'−'}</button>`:''}<strong>${depth?'↳ ':''}${esc(item.name)}</strong></div><small>${esc(item.slug)}${parent?` · ${esc(parent.name)}`:''} · ${categoryActive(item)?'Активна':item.isActive?'Прихована через батьківську категорію':'Прихована'}${item.showInFilters?' · у фільтрах':' · без фільтрів'}</small></div>
       <div class="category-admin-actions">
-        <button type="button" class="btn ghost sm" data-a="category-up" data-id="${esc(item.id)}" aria-label="Перемістити ${esc(item.name)} вгору"${position<=0?' disabled':''}>↑</button>
-        <button type="button" class="btn ghost sm" data-a="category-down" data-id="${esc(item.id)}" aria-label="Перемістити ${esc(item.name)} вниз"${position===siblings.length-1?' disabled':''}>↓</button>
-        <button type="button" class="btn ghost sm" data-a="category-edit" data-id="${esc(item.id)}">Редагувати</button>
-        <button type="button" class="btn ghost sm" data-a="category-toggle" data-id="${esc(item.id)}">${item.isActive?'Приховати':'Увімкнути'}</button>
+        <button type="button" class="btn ghost sm category-order-button" data-a="category-up" data-id="${esc(id)}" aria-label="Перемістити ${esc(item.name)} вгору"${position<=0?' disabled':''}>↑</button>
+        <button type="button" class="btn ghost sm category-order-button" data-a="category-down" data-id="${esc(id)}" aria-label="Перемістити ${esc(item.name)} вниз"${position===siblings.length-1?' disabled':''}>↓</button>
+        <button type="button" class="btn ghost sm" data-a="category-edit" data-id="${esc(id)}">Редагувати</button>
+        <button type="button" class="btn ghost sm" data-a="category-toggle" data-id="${esc(id)}">${item.isActive?'Приховати':'Увімкнути'}</button>
+        <button type="button" class="btn ghost sm category-admin-delete" data-a="category-delete" data-id="${esc(id)}">Видалити</button>
       </div>
     </article>`;
-  }).join('');
+    const childrenMarkup=collapsed?'':children.map(child=>renderItem(child,depth+1)).join('');
+    return `<div class="category-admin-group">${row}${childrenMarkup?`<div class="category-admin-children">${childrenMarkup}</div>`:''}</div>`;
+  };
+  const roots=sorted.filter(item=>!item.parentId||!categoryById(item.parentId));
+  const reachableIds=new Set();
+  const markReachable=(item,path=new Set())=>{
+    const id=String(item.id);
+    if(path.has(id))return;
+    reachableIds.add(id);
+    const nextPath=new Set(path).add(id);
+    categoryChildren(id).forEach(child=>markReachable(child,nextPath));
+  };
+  roots.forEach(item=>markReachable(item));
+  let itemMarkup=roots.map(item=>renderItem(item)).join('');
+  sorted.filter(item=>!reachableIds.has(String(item.id))).forEach(item=>{itemMarkup+=renderItem(item)});
+  const listMarkup=`<div class="category-admin-pane">
+    <input id="category-search" class="category-admin-search" type="search" value="${esc(categoryAdminQuery)}" placeholder="Пошук за назвою або slug" aria-label="Пошук категорій">
+    <div class="category-admin-filter-row" role="group" aria-label="Фільтр категорій">
+      ${[['all','Усі'],['active','Активні'],['hidden','Приховані']].map(([value,label])=>`<button type="button" class="category-admin-filter" data-a="category-admin-filter" data-id="${value}" aria-pressed="${categoryAdminFilter===value}">${label}</button>`).join('')}
+    </div>
+    <div class="category-admin-list">${itemMarkup||'<p class="sub">За цим запитом категорій не знайдено.</p>'}</div>
+  </div>`;
+  const formMarkup=`<form class="f category-admin-form" id="category-form">
+    <h4>${category?'Редагувати категорію':'Нова категорія'}</h4>
+    <label>Назва<input name="name" maxlength="100" required value="${esc(category?.name||'')}"></label>
+    <label>URL-адреса (slug)<input name="slug" maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value="${esc(category?.slug||'')}" placeholder="створиться з назви"></label>
+    <label>Батьківська категорія<select name="parentId"><option value="">Без батьківської категорії</option>${parentCandidates.map(parentItem=>`<option value="${esc(parentItem.id)}"${String(category?.parentId||'')===String(parentItem.id)?' selected':''}>${esc(parentItem.name)}</option>`).join('')}</select></label>
+    <label class="ck"><input name="isActive" type="checkbox"${category?.isActive===false?'':' checked'}> Активна</label>
+    <label class="ck"><input name="showInFilters" type="checkbox"${category?.showInFilters===false?'':' checked'}> Показувати в меню та фільтрах</label>
+    <div class="acts w"><button class="btn" type="submit">${category?'Зберегти зміни':'Створити категорію'}</button></div>
+    <p class="w sub">Приховування не змінює та не видаляє товари цієї категорії.</p>
+  </form>`;
   dialog.innerHTML=`<div class="dialog-top"><h3>Категорії каталогу</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div>
-    <div class="category-admin-content">
-      <div class="category-admin-list">${itemMarkup||'<p class="sub">Категорій ще немає.</p>'}</div>
-      <form class="f category-admin-form" id="category-form">
-        <h4>${category?'Редагувати категорію':'Нова категорія'}</h4>
-        <label>Назва<input name="name" maxlength="100" required value="${esc(category?.name||'')}"></label>
-        <label>URL-адреса (slug)<input name="slug" maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value="${esc(category?.slug||'')}" placeholder="створиться з назви"></label>
-        <label>Батьківська категорія<select name="parentId"><option value="">Без батьківської категорії</option>${parentCandidates.map(parentItem=>`<option value="${esc(parentItem.id)}"${String(category?.parentId||'')===String(parentItem.id)?' selected':''}>${esc(parentItem.name)}</option>`).join('')}</select></label>
-        <label class="ck"><input name="isActive" type="checkbox"${category?.isActive===false?'':' checked'}> Активна</label>
-        <label class="ck"><input name="showInFilters" type="checkbox"${category?.showInFilters===false?'':' checked'}> Показувати в меню та фільтрах</label>
-        <div class="acts w"><button type="button" class="btn ghost" data-a="category-new">Нова категорія</button><button class="btn" type="submit">${category?'Зберегти зміни':'Додати категорію'}</button></div>
-        <p class="w sub">Приховування не змінює та не видаляє товари цієї категорії.</p>
-      </form>
-    </div>`;
-  if(!dialog.open)dialog.showModal();
+    <div class="category-admin-tabs" role="tablist" aria-label="Керування категоріями">
+      <button type="button" class="category-admin-tab" data-a="category-tab-list" role="tab" aria-selected="${categoryAdminTab==='list'}" aria-pressed="${categoryAdminTab==='list'}">Список категорій</button>
+      <button type="button" class="category-admin-tab" data-a="category-tab-form" role="tab" aria-selected="${categoryAdminTab==='form'}" aria-pressed="${categoryAdminTab==='form'}">+ Нова категорія</button>
+    </div>
+    <div class="category-admin-content">${categoryAdminTab==='form'?formMarkup:listMarkup}</div>`;
+  const list=dialog.querySelector('.category-admin-list');
+  if(list)list.scrollTop=previousScrollTop;
+  if(!dialog.open){
+    dialog.showModal();
+    document.body.classList.add('category-manager-open');
+  }
+}
+function scrollToCategoryHighlight(){
+  const highlightId=categoryAdminHighlightId;
+  const list=$('.category-admin-list');
+  const row=[...(list?.querySelectorAll('[data-category-id]')||[])].find(item=>item.dataset.categoryId===highlightId);
+  if(!list||!row)return;
+  const listRect=list.getBoundingClientRect();
+  const rowRect=row.getBoundingClientRect();
+  const targetTop=list.scrollTop+rowRect.top-listRect.top-(list.clientHeight-rowRect.height)/2;
+  list.scrollTop=Math.max(0,targetTop);
+  clearTimeout(categoryAdminHighlightTimer);
+  categoryAdminHighlightTimer=setTimeout(()=>{
+    const currentList=$('.category-admin-list');
+    const currentRow=[...(currentList?.querySelectorAll('[data-category-id]')||[])].find(item=>item.dataset.categoryId===highlightId);
+    currentRow?.classList.remove('is-highlighted');
+    if(categoryAdminHighlightId===highlightId)categoryAdminHighlightId='';
+  },1700);
 }
 async function saveCategory(form){
   if(!admin||!supabaseClient)throw new Error('Потрібен вхід адміністратора');
@@ -3346,16 +3450,103 @@ async function saveCategory(form){
     show_in_filters:form.elements.showInFilters.checked
   };
   const query=current
-    ?supabaseClient.from('product_categories').update(record).eq('id',current.id)
-    :supabaseClient.from('product_categories').insert(record);
-  const {error}=await query;
+    ?supabaseClient.from('product_categories').update(record).eq('id',current.id).select('id').single()
+    :supabaseClient.from('product_categories').insert(record).select('id').single();
+  const {data,error}=await query;
   if(error)throw error;
+  const savedCategoryId=String(data?.id||current?.id||'');
   categoryEditId=null;
+  categoryAdminTab='list';
+  categoryAdminQuery='';
+  categoryAdminFilter='all';
+  categoryAdminCollapsed.clear();
+  categoryAdminHighlightId=savedCategoryId;
   await reloadCategories();
   if(st.cat!=='all'&&!categoryActive(categoryById(st.cat)))st.cat='all';
   touch();
   renderCategoryManager();
+  if(categoryAdminHighlightId)scrollToCategoryHighlight();
   toast(current?'Категорію оновлено.':'Категорію додано.');
+}
+function renderCategoryDeleteDialog(){
+  const dialog=$('#category-delete-dialog');
+  const category=categoryById(categoryDeleteId);
+  if(!dialog||!category)return;
+  const descendants=categoryDescendantIds(category.id).slice(1);
+  const allSubcategories=[String(category.id),...descendants];
+  const removingIds=categoryDeleteAction==='delete'?allSubcategories:[String(category.id)];
+  const productCount=D.products.filter(product=>removingIds.includes(categoryOf(product))).length;
+  const destinations=D.categories
+    .filter(item=>!removingIds.includes(String(item.id)))
+    .sort((a,b)=>a.sortOrder-b.sortOrder||a.name.localeCompare(b.name,'uk'));
+  dialog.innerHTML=`<form class="category-delete-form" id="category-delete-form">
+    <h3>Видалити «${esc(category.name)}»?</h3>
+    <p class="sub">Товари, ціни, залишки, фото й замовлення не видаляються. ${productCount?`${productCount} ${plural(productCount)} потрібно перенести.`:'У вибраному варіанті товарів для перенесення немає.'}</p>
+    ${descendants.length?`<fieldset><legend>Підкатегорії (${descendants.length})</legend>
+      <label><input type="radio" name="subcategoriesAction" value="promote"${categoryDeleteAction==='promote'?' checked':''}>Зробити прямі підкатегорії головними, зберегти їхні підкатегорії</label>
+      <label><input type="radio" name="subcategoriesAction" value="delete"${categoryDeleteAction==='delete'?' checked':''}>Видалити всі підкатегорії та їхні вкладені групи</label>
+    </fieldset>`:`<input type="hidden" name="subcategoriesAction" value="promote">`}
+    ${productCount?`<label class="category-delete-destination">Перенести товари до<select name="productTarget" required>
+      <option value="__uncategorized__"${!categoryDeleteTarget||categoryDeleteTarget==='__uncategorized__'?' selected':''}>Без категорії</option>
+      ${destinations.map(item=>`<option value="${esc(item.id)}"${categoryDeleteTarget===String(item.id)?' selected':''}>${esc(item.name)}</option>`).join('')}
+    </select></label>`:`<input type="hidden" name="productTarget" value="">`}
+    <div class="acts"><button type="button" class="btn ghost" data-a="close">Скасувати</button><button type="submit" class="btn category-delete-confirm">Видалити категорію</button></div>
+  </form>`;
+  if(!dialog.open)dialog.showModal();
+}
+function openCategoryDelete(id){
+  if(!admin||!supabaseClient){toast('Керування категоріями доступне адміністратору після входу.');return}
+  const category=categoryById(id);
+  if(!category)return;
+  categoryDeleteId=String(category.id);
+  categoryDeleteTarget='';
+  categoryDeleteAction='promote';
+  const descendants=categoryDescendantIds(category.id).slice(1);
+  const hasProducts=D.products.some(product=>categoryOf(product)===String(category.id));
+  if(!descendants.length&&!hasProducts){
+    if(window.confirm(`Видалити категорію «${category.name}»? Товари та замовлення не будуть змінені.`)){
+      deleteCategory(category.id,null,'promote').catch(error=>{
+        console.error('Category deletion failed:',error);
+        toast(error instanceof Error?error.message:'Не вдалося видалити категорію.');
+      });
+    }
+    return;
+  }
+  renderCategoryDeleteDialog();
+}
+async function deleteCategory(id,productTargetId,subcategoriesAction){
+  if(!admin||!supabaseClient)throw new Error('Потрібен вхід адміністратора');
+  const category=categoryById(id);
+  if(!category)throw new Error('Категорію не знайдено. Оновіть сторінку та повторіть спробу.');
+  const affectedIds=new Set(subcategoriesAction==='delete'?categoryDescendantIds(category.id):[String(category.id)]);
+  const destinationId=productTargetId||'uncategorized';
+  const destination=categoryById(destinationId);
+  const {data,error}=await supabaseClient.rpc('delete_product_category',{
+    p_category_id:String(category.id),
+    p_product_target_id:productTargetId||null,
+    p_subcategories_action:subcategoriesAction
+  });
+  if(error)throw error;
+  D.products.forEach(product=>{
+    if(!affectedIds.has(categoryOf(product)))return;
+    product.cat=destinationId;
+    product.categorySlug=destination?.slug||null;
+    product.subcategorySlug=null;
+  });
+  if(st.cat!=='all'&&affectedIds.has(String(st.cat)))st.cat='all';
+  categoryEditId=null;
+  categoryAdminTab='list';
+  categoryAdminQuery='';
+  categoryAdminFilter='all';
+  categoryAdminCollapsed.clear();
+  categoryAdminHighlightId='';
+  await reloadCategories();
+  touch();
+  $('#category-delete-dialog').close();
+  renderCategoryManager();
+  const moved=Number(data?.moved_products)||0;
+  const removedSubcategories=Number(data?.deleted_subcategories)||0;
+  toast(`Категорію видалено. Перенесено товарів: ${moved}${removedSubcategories?`; підкатегорій видалено: ${removedSubcategories}`:''}.`);
 }
 async function toggleCategory(id){
   const category=categoryById(id);
@@ -3387,6 +3578,10 @@ async function moveCategory(id,direction){
 function openCategoryManager(){
   if(!admin||!supabaseClient){toast('Керування категоріями доступне адміністратору після входу.');return}
   categoryEditId=null;
+  categoryAdminTab='list';
+  categoryAdminQuery='';
+  categoryAdminFilter='all';
+  categoryAdminCollapsed.clear();
   renderCategoryManager();
 }
 const COD_DEPOSIT=150;
@@ -3663,8 +3858,13 @@ const A={
   orders:openOrders,
   views:openSiteViews,
   categories:openCategoryManager,
-  'category-new':()=>{categoryEditId=null;renderCategoryManager()},
-  'category-edit':id=>{categoryEditId=id;renderCategoryManager()},
+  'category-tab-list':()=>{categoryEditId=null;categoryAdminTab='list';renderCategoryManager()},
+  'category-tab-form':()=>{categoryEditId=null;categoryAdminTab='form';renderCategoryManager();$('#category-form [name="name"]')?.focus()},
+  'category-admin-filter':id=>{categoryAdminFilter=id;renderCategoryManager()},
+  'category-collapse':id=>{if(categoryAdminCollapsed.has(String(id)))categoryAdminCollapsed.delete(String(id));else categoryAdminCollapsed.add(String(id));renderCategoryManager()},
+  'category-new':()=>{categoryEditId=null;categoryAdminTab='form';renderCategoryManager()},
+  'category-edit':id=>{categoryEditId=id;categoryAdminTab='form';renderCategoryManager()},
+  'category-delete':openCategoryDelete,
   'category-toggle':async id=>{try{await toggleCategory(id)}catch(error){console.error('Category update failed:',error);toast(error instanceof Error?error.message:'Не вдалося оновити категорію.')}},
   'category-up':async id=>{try{await moveCategory(id,-1)}catch(error){console.error('Category reorder failed:',error);toast('Не вдалося змінити порядок категорій.')}},
   'category-down':async id=>{try{await moveCategory(id,1)}catch(error){console.error('Category reorder failed:',error);toast('Не вдалося змінити порядок категорій.')}},
@@ -3785,12 +3985,29 @@ window.addEventListener('popstate',()=>{
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){st.q=e.target.value;grid()}
+  else if(e.target.id==='category-search'){
+    categoryAdminQuery=e.target.value;
+    const position=e.target.selectionStart;
+    renderCategoryManager();
+    requestAnimationFrame(()=>{
+      const input=$('#category-search');
+      input?.focus();
+      if(input&&Number.isInteger(position))input.setSelectionRange(position,position);
+    });
+  }
   else if(e.target.id==='sidebar-min-price'){st.minPrice=e.target.value;grid()}
   else if(e.target.id==='sidebar-max-price'){st.maxPrice=e.target.value;grid()}
 });
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.id==='sort'){st.sort=t.value;grid()}
+  else if(t.name==='subcategoriesAction'){
+    categoryDeleteAction=t.value;
+    const removingIds=t.value==='delete'?categoryDescendantIds(categoryDeleteId):[String(categoryDeleteId)];
+    if(removingIds.includes(categoryDeleteTarget))categoryDeleteTarget='__uncategorized__';
+    renderCategoryDeleteDialog();
+  }
+  else if(t.name==='productTarget')categoryDeleteTarget=t.value;
   else if(t.id==='sidebar-category')setCategoryFilter(t.value)
   else if(t.id==='sidebar-brand'){st.brand=t.value;grid()}
   else if(t.id==='sidebar-size'){st.size=t.value;grid()}
@@ -3822,6 +4039,22 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('submit',async e=>{
   const f=e.target;
+  if(f.id==='category-delete-form'){
+    e.preventDefault();
+    const button=f.querySelector('button[type="submit"]');
+    const values=Object.fromEntries(new FormData(f));
+    if(button){button.disabled=true;button.textContent='Видаляю…'}
+    try{
+      const selectedTarget=String(values.productTarget||'');
+      await deleteCategory(categoryDeleteId,selectedTarget==='__uncategorized__'?null:selectedTarget||null,String(values.subcategoriesAction||'promote'));
+    }catch(error){
+      console.error('Category deletion failed:',error);
+      toast(error instanceof Error?error.message:'Не вдалося видалити категорію.');
+    }finally{
+      if(button?.isConnected){button.disabled=false;button.textContent='Видалити категорію'}
+    }
+    return;
+  }
   if(f.id==='category-form'){
     e.preventDefault();
     const button=f.querySelector('button[type="submit"]');
