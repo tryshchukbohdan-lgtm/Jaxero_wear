@@ -1690,7 +1690,6 @@ body.category-manager-open{overflow:hidden}
 #contacts .store-footer-brand{display:flex;align-items:center;gap:14px}
 #contacts .store-footer-brand img{width:50px;height:50px;flex:none;border:1px solid rgba(255,255,255,.14);border-radius:50%}
 #contacts .store-footer-brand-name{font-family:Manrope,'DM Sans',sans-serif;font-size:19px;font-weight:800;letter-spacing:-.03em;color:#fff}
-#contacts .store-footer-description{max-width:28ch;margin:14px 0 0;color:#b8b6bc;font-size:14px;line-height:1.6}
 #contacts .store-footer-heading{margin:3px 0 16px;color:#fff;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
 #contacts .store-footer-links{display:grid;gap:12px;margin:0;padding:0;list-style:none}
 #contacts .store-footer-links a{color:#c1bec5;text-decoration:none;font-size:14px;transition:color .2s ease}
@@ -1713,14 +1712,11 @@ body.category-manager-open{overflow:hidden}
 }
 #contacts .store-footer-contact:hover{transform:translateY(-2px);border-color:rgba(194,67,89,.55);background:rgba(255,255,255,.075)}
 #contacts .store-footer-contact svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#d18b96}
-#contacts .store-footer-hours{margin:13px 0 0;color:#aaa7af;font-size:12px}
 #contacts .store-footer-bottom{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:16px 28px;
-  padding-top:18px;
-  border-top:1px solid rgba(255,255,255,.1);
   color:#aaa7af;
   font-size:12px;
 }
@@ -1730,7 +1726,6 @@ body.category-manager-open{overflow:hidden}
 #contacts .store-footer-admin:hover{border-color:rgba(194,67,89,.65)!important;color:#fff!important}
 @media(max-width:1023px){
   #contacts .store-footer-main{grid-template-columns:1fr;gap:28px;padding-top:32px;padding-bottom:30px}
-  #contacts .store-footer-description{margin-top:8px}
   #contacts .store-footer-heading{margin-bottom:12px}
   #contacts .store-footer-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}
   #contacts .store-footer-contact-list{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1741,7 +1736,7 @@ body.category-manager-open{overflow:hidden}
   #contacts .store-footer-brand img{width:44px;height:44px}
   #contacts .store-footer-brand-name{font-size:17px}
   #contacts .store-footer-contact-list{grid-template-columns:1fr}
-  #contacts .store-footer-bottom{align-items:flex-start;flex-direction:column;gap:10px;padding-top:16px;font-size:11px}
+  #contacts .store-footer-bottom{align-items:flex-start;flex-direction:column;gap:10px;padding-top:0;font-size:11px}
   #contacts .store-footer-legal{gap:10px}
 }
 </style>
@@ -2540,7 +2535,6 @@ function shell(){
       <div class="store-footer-main">
         <section aria-label="Про Jaxero Wear">
           <div class="store-footer-brand"><img src="${LOGO}" alt="Логотип Jaxero Wear"><span class="store-footer-brand-name">Jaxero Wear</span></div>
-          <p class="store-footer-description">Одяг, взуття та лімітовані дропи</p>
         </section>
         <nav aria-label="Покупцям">
           <h2 class="store-footer-heading">Покупцям</h2>
@@ -2548,7 +2542,7 @@ function shell(){
             <li><a href="#catalog" data-view="catalog">Всі товари</a></li>
             <li><a href="#popular-section" data-view="catalog">Популярні товари</a></li>
             <li><a href="#how">Як замовити</a></li>
-            <li><a href="#how">Доставка та обмін (14 днів)</a></li>
+            <li><a href="#reviews" data-a="scroll-reviews">Відгуки</a></li>
           </ul>
         </nav>
         <section aria-label="Підтримка">
@@ -2563,13 +2557,11 @@ function shell(){
               <span>Написати менеджеру</span>
             </a>
           </div>
-          <p class="store-footer-hours">Щодня 10:00–21:00</p>
         </section>
       </div>
       <div class="store-footer-bottom">
         <p>© 2026 Jaxero Wear</p>
         <div class="store-footer-legal">
-          <p>Нова Пошта · Оплата на карту або при отриманні</p>
           ${admin?'<button type="button" class="admin-login store-footer-admin" data-a="set">Адмінка: налаштування</button>':'<button type="button" class="admin-login store-footer-admin" data-a="login" aria-keyshortcuts="Alt+Shift+A">Вхід для адміністратора</button>'}
         </div>
       </div>
@@ -3856,6 +3848,18 @@ const A={
   'payment-notice':(id,t)=>submitPaymentNotice(id,t.dataset.phone,t),
   'delete-review':async(id,t)=>{if(!t.dataset.sure){t.dataset.sure='1';t.textContent='Точно?';setTimeout(()=>{t.textContent='×';delete t.dataset.sure},3000);return}try{await deleteReview(id)}catch(error){console.error('Review deletion failed:',error);toast(error instanceof Error?error.message:error&&typeof error.message==='string'?error.message:'Не вдалося видалити відгук.')}},
   'toggle-reviews':()=>{reviewExpanded=!reviewExpanded;renderReviews()},
+  'scroll-reviews':()=>{
+    setCatalogView(false,true,false);
+    requestAnimationFrame(()=>{
+      const target=$('#reviews');
+      if(target){
+        const url=new URL(location.href);
+        url.hash='reviews';
+        if(url.href!==location.href)history.pushState({view:'home',anchor:'reviews'},'',url);
+        target.scrollIntoView({block:'start',behavior:'smooth'});
+      }
+    });
+  },
   'cart-add':addToCart,
   'cart-qty':(id,t)=>updateCartQuantity(id,t.dataset.size||'',Number(t.dataset.delta)||0),
   'cart-remove':(id,t)=>{cart=cart.filter(x=>x.productId!==String(id)||x.size!==(t.dataset.size||''));saveCart();renderCart()},
