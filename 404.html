@@ -26,6 +26,7 @@ a{color:#d8b98f}
   const basePath = match[1];
   const target = new URL(`${basePath}index.html`, location.origin);
   target.searchParams.set('product', match[2]);
+  target.searchParams.set('_route', String(Date.now()));
   document.getElementById('home-link').href = `${basePath}index.html`;
   location.replace(target.href);
 })();
