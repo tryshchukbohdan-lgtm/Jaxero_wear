@@ -2204,13 +2204,19 @@ function catalogView(){
   return params.get('view')==='catalog'||params.has('category');
 }
 function productViewId(){
-  return new URLSearchParams(location.search).get('product')||'';
+  const queryId=new URLSearchParams(location.search).get('product');
+  if(queryId)return queryId;
+  const match=location.pathname.match(/(?:^|\/)product\/([^/]+)\/?$/);
+  return match?match[1]:'';
 }
 function productUrl(p){
   const url=new URL(location.href);
   url.search='';
   url.hash='';
-  const basePath=location.pathname.replace(/[^/]*$/,'');
+  const productPathIndex=url.pathname.indexOf('/product/');
+  const basePath=productPathIndex>=0
+    ?url.pathname.slice(0,productPathIndex+1)
+    :url.pathname.replace(/[^/]*$/,'');
   url.pathname=`${basePath}product/${encodeURIComponent(String(p.id))}/`;
   return url.toString();
 }
@@ -2499,6 +2505,8 @@ function renderProductView(){
     if(p&&D.products.length===0)D.products=[p];
   }
   if(p&&!p.hidden){
+    const canonicalUrl=productUrl(p);
+    if(location.href!==canonicalUrl)history.replaceState(history.state,'',canonicalUrl);
     setProductMeta(p);
     $('#app').innerHTML=productPageMarkup(p);
     setupMobileMenu();
