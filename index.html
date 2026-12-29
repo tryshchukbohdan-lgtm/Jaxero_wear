@@ -2440,7 +2440,7 @@ function productHeaderMarkup(){
     <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" data-a="menu-open" aria-label="Відкрити меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
     <nav aria-label="Головна навігація"><button class="main-menu-button" type="button" data-a="menu-open" aria-haspopup="dialog" aria-controls="mobile-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg><span>Головне меню</span></button><a href="${esc(catalogCategoryUrl('all'))}">Каталог</a><a href="${esc(siteHomeUrl())}#cart">Кошик</a></nav>
     <a class="brand" href="${esc(siteHomeUrl())}" aria-label="Jaxero Wear — на початок"><img src="${LOGO}" alt=""><span>Jaxero Wear</span></a>
-    <div class="header-actions">${themeToggleMarkup()}<a class="btn ghost sm cart-link" href="${esc(location.pathname)}#cart" aria-label="Кошик"><span class="cart-label">Кошик</span><span data-cart-count>0</span></a></div>
+    <div class="header-actions">${themeToggleMarkup()}<a class="btn ghost sm cart-link" href="${esc(siteHomeUrl())}#cart" aria-label="Кошик"><span class="cart-label">Кошик</span><span data-cart-count>0</span></a></div>
   </div></header>
   <dialog id="mobile-menu" class="mobile-drawer" aria-labelledby="mobile-menu-title">
     <div class="mobile-drawer-head"><h2 id="mobile-menu-title">Меню</h2><button class="mobile-drawer-close" type="button" data-a="close" aria-label="Закрити меню">×</button></div>
@@ -2517,7 +2517,7 @@ function renderProductView(){
   $('#app').innerHTML=productPageSkeletonMarkup();
   setTimeout(()=>{
     if(!byId(id)&&!readCachedProduct(id)){
-      $('#app').innerHTML=`<main class="product-page-main"><h1>Не вдалося завантажити товар</h1><p>Перевірте з’єднання з інтернетом і спробуйте ще раз.</p><a class="btn" href="${esc(location.pathname)}?view=catalog">Повернутися в каталог</a></main>`;
+      $('#app').innerHTML=`<main class="product-page-main"><h1>Не вдалося завантажити товар</h1><p>Перевірте з’єднання з інтернетом і спробуйте ще раз.</p><a class="btn" href="${esc(catalogCategoryUrl('all'))}">Повернутися в каталог</a></main>`;
     }
   },12000);
   return true;
