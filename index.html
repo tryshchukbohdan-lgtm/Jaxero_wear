@@ -1194,6 +1194,12 @@ body.mobile-menu-open,body.photo-lightbox-open{overflow:hidden;overscroll-behavi
   mix-blend-mode:lighten;
   filter:drop-shadow(0 14px 18px rgba(0,0,0,.72))!important;
 }
+.ph img[data-studio-cover="true"],.product-main-photo img[data-studio-cover="true"],.product-thumbnail img[data-studio-cover="true"]{
+  object-fit:contain!important;
+  padding:0!important;
+  mix-blend-mode:normal!important;
+  filter:none!important;
+}
 .photo-lightbox{
   width:100vw!important;
   max-width:none!important;
@@ -2029,7 +2035,8 @@ const optimizedImage=(src,alt='',loading='lazy',width=600,height=750,extra='')=>
 const productPhoto=(p,src,alt='',loading='lazy',width=600,height=750)=>{
   const cors=/^https:\/\/[^/]+\.supabase\.co\//i.test(src)?'crossorigin="anonymous" ':'';
   const format=/\.png(?:$|\?)/i.test(src)?'png':/\.jpe?g(?:$|\?)/i.test(src)?'jpg':/\.webp(?:$|\?)/i.test(src)?'webp':'';
-  return optimizedImage(src,alt,loading,width,height,`${cors}data-photo-alpha-check="true" data-photo-format="${format}" data-photo-profile="${esc(photoProfile(p))}"`);
+  const studioCover=p.coverProcessedUrl&&src===p.coverProcessedUrl;
+  return optimizedImage(src,alt,loading,width,height,`${cors}data-photo-alpha-check="true" data-photo-format="${format}" data-photo-profile="${esc(photoProfile(p))}"${studioCover?' data-studio-cover="true"':''}`);
 };
 const photoProfileAttr=p=>`data-photo-profile="${esc(photoProfile(p))}"`;
 const thumb=p=>photos(p).length?productPhoto(p,photos(p)[0],p.name,'lazy',600,750):`<svg viewBox="0 0 96 96" aria-hidden="true">${GL[categoryOf(p)]||GD}</svg>`;
@@ -2453,7 +2460,6 @@ function productHeaderMarkup(){
 }
 function productPageMarkup(p){
   const images=photos(p);
-  if(p.coverProcessedUrl&&p.coverOriginalUrl&&images[0]===p.coverProcessedUrl)images[0]=p.coverOriginalUrl;
   productGalleryIndex=Math.min(productGalleryIndex,Math.max(images.length-1,0));
   const currentImage=images[productGalleryIndex]||'';
   const selectedSize=st.sel[p.id]||'';
@@ -2877,7 +2883,10 @@ function setupOptimizedImages(root=document){
     if(image.dataset.imageSetup==='true')return;
     image.dataset.imageSetup='true';
     const imageFormat=String(image.dataset.photoFormat||'').toLowerCase();
-    if(imageFormat==='png'||imageFormat==='webp'){
+    const studioCover=image.dataset.studioCover==='true';
+    if(studioCover){
+      image.classList.remove('has-alpha','has-opaque');
+    }else if(imageFormat==='png'||imageFormat==='webp'){
       image.classList.remove('has-opaque');
       image.classList.add('has-alpha');
     }else if(imageFormat==='jpg'){
@@ -2887,7 +2896,7 @@ function setupOptimizedImages(root=document){
     if(!image.hasAttribute('width')&&image.closest('.card,.cart-thumb,.sl,.review-card,.product-thumbnail,.product-main-photo'))image.setAttribute('width','600');
     if(!image.hasAttribute('height')&&image.closest('.card,.cart-thumb,.sl,.review-card,.product-thumbnail,.product-main-photo'))image.setAttribute('height','750');
     const detectAlpha=()=>{
-      if(image.dataset.photoAlphaCheck!=='true')return;
+      if(studioCover||image.dataset.photoAlphaCheck!=='true')return;
       const canvas=document.createElement('canvas');
       canvas.width=64;canvas.height=64;
       try{
