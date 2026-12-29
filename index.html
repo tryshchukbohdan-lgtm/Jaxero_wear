@@ -2453,6 +2453,7 @@ function productHeaderMarkup(){
 }
 function productPageMarkup(p){
   const images=photos(p);
+  if(p.coverProcessedUrl&&p.coverOriginalUrl&&images[0]===p.coverProcessedUrl)images[0]=p.coverOriginalUrl;
   productGalleryIndex=Math.min(productGalleryIndex,Math.max(images.length-1,0));
   const currentImage=images[productGalleryIndex]||'';
   const selectedSize=st.sel[p.id]||'';
