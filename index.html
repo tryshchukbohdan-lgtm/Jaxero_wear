@@ -4,15 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>html,body{background:#0e0e10!important;color:#f2eee9!important;color-scheme:dark}body{margin:0}#app{min-height:100dvh;background:#0e0e10}.product-page-skeleton{min-height:100dvh;background:#0e0e10;color:#f2eee9}.product-skeleton-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:28px;max-width:1240px;margin:0 auto;padding:48px 32px}.product-skeleton-image,.product-skeleton-line{border-radius:12px;background:linear-gradient(90deg,#18181c 25%,#25252b 50%,#18181c 75%);background-size:200% 100%;animation:skeleton-pulse 1.25s ease-in-out infinite}.product-skeleton-image{aspect-ratio:4/5}.product-skeleton-info{display:grid;align-content:start;gap:16px}.product-skeleton-line{height:18px}.product-skeleton-line.title{height:34px;width:75%}.product-skeleton-line.short{width:38%}.product-skeleton-line.button{height:48px;width:100%;margin-top:12px}@keyframes skeleton-pulse{from{background-position:200% 0}to{background-position:-200% 0}}@media(max-width:820px){.product-skeleton-grid{grid-template-columns:1fr;padding:24px 18px}.product-skeleton-image{aspect-ratio:1/1}}</style>
-<title>Jaxero Wear — кросівки та одяг з Poizon, Taobao, 1688</title>
-<meta name="description" content="Jaxero Wear — кросівки та одяг під замовлення з Poizon, Taobao і 1688. Доставка по Україні.">
+<title>Jaxero Wear | мультибрендовий магазин преміум одягу</title>
+<meta name="description" content="Мультибрендовий магазин преміум речей - одяг, взуття та аксесуари від культових світових брендів.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Jaxero Wear — premium shop">
-<meta property="og:description" content="Кросівки, одяг та аксесуари для обмежених дропів.">
-<meta property="og:image" content="https://tryshchukbohdan-lgtm.github.io/Jaxero_wear/1.jpg">
-<link rel="canonical" href="https://jaxerowear.com/">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:site_name" content="Jaxero Wear">
+<meta property="og:title" content="Jaxero Wear | мультибрендовий магазин преміум одягу">
+<meta property="og:description" content="Мультибрендовий магазин преміум речей - одяг, взуття та аксесуари від культових світових брендів.">
+<meta property="og:image" content="https://jaxerowear.com/1.jpg">
+<meta property="og:image:secure_url" content="https://jaxerowear.com/1.jpg">
 <meta property="og:url" content="https://jaxerowear.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Jaxero Wear | мультибрендовий магазин преміум одягу">
+<meta name="twitter:description" content="Мультибрендовий магазин преміум речей - одяг, взуття та аксесуари від культових світових брендів.">
+<meta name="twitter:image" content="https://jaxerowear.com/1.jpg">
+<link rel="canonical" href="https://jaxerowear.com/">
 <link rel="icon" type="image/svg+xml" href="https://tryshchukbohdan-lgtm.github.io/Jaxero_wear/favicon.svg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://jaxerowear.com/#organization","name":"Jaxero Wear","url":"https://jaxerowear.com/","logo":"https://jaxerowear.com/favicon.svg","description":"Мультибрендовий магазин преміум речей - одяг, взуття та аксесуари від культових світових брендів."},{"@type":"WebSite","@id":"https://jaxerowear.com/#website","name":"Jaxero Wear","url":"https://jaxerowear.com/","description":"Мультибрендовий магазин преміум речей - одяг, взуття та аксесуари від культових світових брендів.","inLanguage":"uk-UA","publisher":{"@id":"https://jaxerowear.com/#organization"}}]}
+</script>
 <link rel="preload" as="image" href="1.jpg?v=20261214">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2233,31 +2243,64 @@ function productUrl(p){
   url.pathname=`${basePath}product/${encodeURIComponent(String(p.id))}/`;
   return url.toString();
 }
-function setProductMeta(p){
-  const title=`${p.name} — Jaxero Wear`;
-  const description=p.desc?String(p.desc).slice(0,180):`${brandOf(p)?brandOf(p)+' · ':''}${categoryLabel(categoryOf(p))} · Jaxero Wear`;
-  const image=photos(p)[0]?new URL(photos(p)[0],location.href).toString():new URL('1.jpg',location.href).toString();
+const SITE_META_TITLE='Jaxero Wear | мультибрендовий магазин преміум одягу';
+const SITE_META_DESCRIPTION='Мультибрендовий магазин преміум речей - одяг, взуття та аксесуари від культових світових брендів.';
+function setPageMeta({title=SITE_META_TITLE,description=SITE_META_DESCRIPTION,url='https://jaxerowear.com/',image='https://jaxerowear.com/1.jpg',type='website'}={}){
   document.title=title;
-  const setMeta=(selector,attr,value)=>{
+  const setMeta=(selector,attribute,value)=>{
     let node=document.querySelector(selector);
-    if(!node){node=document.createElement('meta');const isProperty=selector.includes('property');node.setAttribute(isProperty?'property':'name',isProperty?selector.match(/property="([^"]+)"/)?.[1]:selector.match(/name="([^"]+)"/)?.[1]);document.head.append(node)}
-    node.setAttribute(attr,value);
+    if(!node){
+      node=document.createElement('meta');
+      const property=selector.match(/property="([^"]+)"/)?.[1];
+      const name=selector.match(/name="([^"]+)"/)?.[1];
+      node.setAttribute(property?'property':'name',property||name);
+      document.head.append(node);
+    }
+    node.setAttribute(attribute,value);
   };
   setMeta('meta[name="description"]','content',description);
-  setMeta('meta[property="og:type"]','content','product');
+  setMeta('meta[property="og:type"]','content',type);
+  setMeta('meta[property="og:site_name"]','content','Jaxero Wear');
   setMeta('meta[property="og:title"]','content',title);
   setMeta('meta[property="og:description"]','content',description);
+  setMeta('meta[property="og:url"]','content',url);
   setMeta('meta[property="og:image"]','content',image);
   setMeta('meta[property="og:image:secure_url"]','content',image);
-  setMeta('meta[property="og:site_name"]','content','Jaxero Wear');
-  setMeta('meta[property="og:url"]','content',productUrl(p));
   setMeta('meta[name="twitter:card"]','content','summary_large_image');
   setMeta('meta[name="twitter:title"]','content',title);
   setMeta('meta[name="twitter:description"]','content',description);
   setMeta('meta[name="twitter:image"]','content',image);
   let canonical=document.querySelector('link[rel="canonical"]');
   if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.append(canonical)}
-  canonical.href=productUrl(p);
+  canonical.href=url;
+}
+function setCategoryMeta(category){
+  if(!category){setPageMeta();return}
+  const url=new URL('https://jaxerowear.com/');
+  url.searchParams.set('view','catalog');
+  url.searchParams.set('category',String(category.id));
+  const categoryIds=new Set(categoryDescendantIds(category.id).map(String));
+  const representative=D.products.find(product=>categoryIds.has(categoryOf(product))&&photos(product)[0]);
+  const image=representative?new URL(photos(representative)[0],location.href).toString():'https://jaxerowear.com/1.jpg';
+  setPageMeta({title:`${category.name} | Jaxero Wear`,url:url.toString(),image});
+}
+function setProductMeta(p){
+  const title=`${p.name} | Jaxero Wear`;
+  const image=photos(p)[0]?new URL(photos(p)[0],location.href).toString():new URL('1.jpg',location.href).toString();
+  const url=productUrl(p);
+  setPageMeta({title,url,image,type:'product'});
+  let structuredData=document.querySelector('#product-json-ld');
+  if(!structuredData){structuredData=document.createElement('script');structuredData.id='product-json-ld';structuredData.type='application/ld+json';document.head.append(structuredData)}
+  const productSchema={
+    '@context':'https://schema.org',
+    '@type':'Product',
+    name:String(p.name||'').trim(),
+    image:[image],
+    description:SITE_META_DESCRIPTION
+  };
+  const productBrand=brandOf(p);
+  if(productBrand)productSchema.brand={'@type':'Brand',name:productBrand};
+  structuredData.textContent=JSON.stringify(productSchema);
 }
 function setCatalogView(open,updateHistory=true,scroll=true){
   if(updateHistory&&catalogView()!==open){
@@ -2270,25 +2313,26 @@ function setCatalogView(open,updateHistory=true,scroll=true){
     url.hash='';
     history.pushState({view:open?'catalog':'home'},'',url);
   }
-  function setCategoryFilter(id,updateHistory=true){
-    st.cat=id||'all';
-    st.sale=false;
-    if(updateHistory){
-      const url=new URL(location.href);
-      url.searchParams.set('view','catalog');
-      if(st.cat==='all')url.searchParams.delete('category');
-      else url.searchParams.set('category',st.cat);
-      url.hash='';
-      if(url.href!==location.href)history.pushState({view:'catalog',category:st.cat},'',url);
-    }
-    grid();
-    setCatalogView(true,false);
-  }
   document.body.classList.toggle('catalog-page',open);
   if(scroll)requestAnimationFrame(()=>{
       if(open)$('#catalog').scrollIntoView({block:'start'});
       else window.scrollTo({top:0,behavior:'smooth'});
     });
+}
+function setCategoryFilter(id,updateHistory=true){
+  st.cat=id||'all';
+  st.sale=false;
+  if(updateHistory){
+    const url=new URL(location.href);
+    url.searchParams.set('view','catalog');
+    if(st.cat==='all')url.searchParams.delete('category');
+    else url.searchParams.set('category',st.cat);
+    url.hash='';
+    if(url.href!==location.href)history.pushState({view:'catalog',category:st.cat},'',url);
+  }
+  setCategoryMeta(categoryById(st.cat)||categoryBySlug(st.cat));
+  grid();
+  setCatalogView(true,false);
 }
 function setMobileMenuExpanded(expanded){
   const toggle=$('#mobile-menu-toggle');
@@ -2397,6 +2441,7 @@ function setupMobileMenu(){
 }
 function resetCatalogFilters(){
   st.cat='all';
+  setCategoryMeta(null);
   st.q='';
   st.sale=false;
   st.season='all';
@@ -3047,6 +3092,7 @@ async function loadStore(){
     const category=categoryById(st.cat)||categoryBySlug(st.cat);
     st.cat=category&&categoryActive(category)?String(category.id):'all';
   }
+  setCategoryMeta(categoryById(st.cat));
   if(settingsResult.error&&['42703','PGRST204'].includes(settingsResult.error.code)){
     settingsResult=await supabaseClient.from('store_settings').select('manager_telegram,store_telegram,bank_transfer_recipient,bank_transfer_iban,bank_transfer_card,site_theme,bot_token,admin_chat_id').eq('id','main').maybeSingle();
   }
@@ -3129,6 +3175,7 @@ function subscribeToStoreCategories(){
       try{
         await reloadCategories();
         if(st.cat!=='all'&&!categoryActive(categoryById(st.cat)))st.cat='all';
+        setCategoryMeta(categoryById(st.cat));
         if(productViewId())renderProductView();
         else{side();grid()}
       }catch(error){console.error('Live category refresh failed:',error)}
@@ -3759,6 +3806,7 @@ async function saveCategory(form){
   categoryAdminHighlightId=savedCategoryId;
   await reloadCategories();
   if(st.cat!=='all'&&!categoryActive(categoryById(st.cat)))st.cat='all';
+  setCategoryMeta(categoryById(st.cat));
   touch();
   renderCategoryManager();
   if(categoryAdminHighlightId)scrollToCategoryHighlight();
@@ -3820,6 +3868,7 @@ async function deleteCategory(id,productTargetId,subcategoriesAction){
     product.subcategorySlug=null;
   });
   if(st.cat!=='all'&&affectedIds.has(String(st.cat)))st.cat='all';
+  setCategoryMeta(categoryById(st.cat));
   categoryEditId=null;
   categoryAdminTab='list';
   categoryAdminQuery='';
@@ -3843,6 +3892,7 @@ async function toggleCategory(id){
   if(error)throw error;
   await reloadCategories();
   if(st.cat!=='all'&&!categoryActive(categoryById(st.cat)))st.cat='all';
+  setCategoryMeta(categoryById(st.cat));
   touch();
   renderCategoryManager();
   toast(activate?'Категорію увімкнено.':'Категорію приховано; товари збережено.');
@@ -4126,7 +4176,7 @@ const A={
   'test-telegram':()=>testTelegramSettings(),
   category:id=>setCategoryFilter(id),
   'home-category':id=>{st.q='';$('#q').value='';setCategoryFilter(id)},
-  'sale-catalog':()=>{st.cat='all';st.sale=true;st.sort='sale';st.q='';$('#q').value='';$('#sort').value='sale';grid();setCatalogView(true)},
+  'sale-catalog':()=>{st.cat='all';setCategoryMeta(null);st.sale=true;st.sort='sale';st.q='';$('#q').value='';$('#sort').value='sale';grid();setCatalogView(true)},
   'theme-toggle':()=>applyTheme(themeToggleTarget()),
   'menu-open':openMobileMenu,
   'photo-prev':id=>{const images=photos(byId(id));galleryIndex=(galleryIndex-1+images.length)%images.length;openPd(byId(id))},
@@ -4145,7 +4195,7 @@ const A={
   'repeat-cover-processing':async()=>{await repeatCoverProcessing()},
   'restore-cover-original':()=>restoreCoverOriginal(),
   size:(id,t)=>{st.sel[id]=t.dataset.v;openPd(byId(id))},
-  saleonly:(id,t,e)=>{st.sale=true;st.cat='all';grid()},
+  saleonly:(id,t,e)=>{st.sale=true;st.cat='all';setCategoryMeta(null);grid()},
   close:(id,t)=>{
     const dialog=t.closest('dialog');
     if(dialog.id==='mobile-menu')closeMobileMenu();
@@ -4295,6 +4345,7 @@ window.addEventListener('popstate',()=>{
     const requestedCategory=params.get('category');
     const category=requestedCategory?(categoryById(requestedCategory)||categoryBySlug(requestedCategory)):null;
     st.cat=category&&categoryActive(category)?String(category.id):'all';
+    setCategoryMeta(categoryById(st.cat));
     const requestedSort=params.get('sort');
     st.sort=sortOptions.some(([value])=>value===requestedSort)?requestedSort:D.cfg.catalogDefaultSort;
     document.body.classList.toggle('catalog-page',catalogView());
