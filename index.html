@@ -1663,6 +1663,9 @@ body.category-manager-open{overflow:hidden}
 .category-admin-actions .category-order-button{min-width:32px;padding-inline:8px}
 .category-admin-delete{border-color:rgba(184,59,75,.5)!important;color:#d97983!important}
 .category-admin-delete:hover{border-color:#b83d4b!important;background:rgba(184,59,75,.12)!important}
+.category-admin-feedback{margin:0 20px;padding:12px 14px;border:1px solid rgba(255,104,121,.45);border-radius:var(--radius-sm);background:rgba(122,24,39,.2);color:var(--premium-ink);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.category-admin-feedback[hidden]{display:none}
+.category-delete-form .category-admin-feedback{margin:0}
 .category-admin-form{align-content:start;min-height:0;overflow-y:auto;padding:0}
 .category-admin-form h4,.category-admin-form .sub,.category-admin-form .acts{grid-column:1/-1}
 .category-admin-form h4{margin:0}
@@ -3617,10 +3620,10 @@ function renderCategoryManager(){
     const row=`<article class="category-admin-row${categoryAdminHighlightId===id?' is-highlighted':''}" data-category-id="${esc(id)}">
       <div class="category-admin-name"><div class="category-admin-title">${childCount?`<button type="button" class="category-group-toggle" data-a="category-collapse" data-id="${esc(id)}" aria-expanded="${!collapsed}" aria-label="${collapsed?'Розгорнути':'Згорнути'} підкатегорії ${esc(item.name)}">${collapsed?'＋':'−'}</button>`:''}<strong>${depth?'↳ ':''}${esc(item.name)}</strong></div><small>${esc(item.slug)}${parent?` · ${esc(parent.name)}`:''} · ${categoryActive(item)?'Активна':item.isActive?'Прихована через батьківську категорію':'Прихована'}${item.showInFilters?' · у фільтрах':' · без фільтрів'}</small></div>
       <div class="category-admin-actions">
-        <button type="button" class="btn ghost sm category-order-button" data-a="category-up" data-id="${esc(id)}" aria-label="Перемістити ${esc(item.name)} вгору"${position<=0?' disabled':''}>↑</button>
-        <button type="button" class="btn ghost sm category-order-button" data-a="category-down" data-id="${esc(id)}" aria-label="Перемістити ${esc(item.name)} вниз"${position===siblings.length-1?' disabled':''}>↓</button>
-        <button type="button" class="btn ghost sm" data-a="category-edit" data-id="${esc(id)}">Редагувати</button>
-        <button type="button" class="btn ghost sm" data-a="category-toggle" data-id="${esc(id)}">${item.isActive?'Приховати':'Увімкнути'}</button>
+        <button type="button" class="btn ghost sm category-order-button" data-category-action data-a="category-up" data-id="${esc(id)}" aria-label="Перемістити ${esc(item.name)} вгору"${position<=0?' disabled':''}>↑</button>
+        <button type="button" class="btn ghost sm category-order-button" data-category-action data-a="category-down" data-id="${esc(id)}" aria-label="Перемістити ${esc(item.name)} вниз"${position===siblings.length-1?' disabled':''}>↓</button>
+        <button type="button" class="btn ghost sm" data-category-action data-a="category-edit" data-id="${esc(id)}">Редагувати</button>
+        <button type="button" class="btn ghost sm" data-category-action data-a="category-toggle" data-id="${esc(id)}">${item.isActive?'Приховати':'Увімкнути'}</button>
         <button type="button" class="btn ghost sm category-admin-delete" data-a="category-delete" data-id="${esc(id)}">Видалити</button>
       </div>
     </article>`;
@@ -3653,7 +3656,7 @@ function renderCategoryManager(){
     <label>Батьківська категорія<select name="parentId"><option value="">Без батьківської категорії</option>${parentCandidates.map(parentItem=>`<option value="${esc(parentItem.id)}"${String(category?.parentId||'')===String(parentItem.id)?' selected':''}>${esc(parentItem.name)}</option>`).join('')}</select></label>
     <label class="ck"><input name="isActive" type="checkbox"${category?.isActive===false?'':' checked'}> Активна</label>
     <label class="ck"><input name="showInFilters" type="checkbox"${category?.showInFilters===false?'':' checked'}> Показувати в меню та фільтрах</label>
-    <div class="acts w"><button class="btn" type="submit">${category?'Зберегти зміни':'Створити категорію'}</button></div>
+    <div class="acts w"><button class="btn" data-category-action type="submit">${category?'Зберегти зміни':'Створити категорію'}</button></div>
     <p class="w sub">Приховування не змінює та не видаляє товари цієї категорії.</p>
   </form>`;
   dialog.innerHTML=`<div class="dialog-top"><h3>Категорії каталогу</h3><button type="button" data-a="close" aria-label="Закрити">×</button></div>
@@ -3661,12 +3664,42 @@ function renderCategoryManager(){
       <button type="button" class="category-admin-tab" data-a="category-tab-list" role="tab" aria-selected="${categoryAdminTab==='list'}" aria-pressed="${categoryAdminTab==='list'}">Список категорій</button>
       <button type="button" class="category-admin-tab" data-a="category-tab-form" role="tab" aria-selected="${categoryAdminTab==='form'}" aria-pressed="${categoryAdminTab==='form'}">+ Нова категорія</button>
     </div>
+    <div id="category-admin-feedback" class="category-admin-feedback" role="alert" aria-live="assertive" hidden></div>
     <div class="category-admin-content">${categoryAdminTab==='form'?formMarkup:listMarkup}</div>`;
   const list=dialog.querySelector('.category-admin-list');
   if(list)list.scrollTop=previousScrollTop;
   if(!dialog.open){
     dialog.showModal();
     document.body.classList.add('category-manager-open');
+  }
+}
+function clearCategoryFeedback(dialog=$('#categories-dialog')){
+  const feedback=dialog?.querySelector('.category-admin-feedback');
+  if(feedback){feedback.hidden=true;feedback.textContent=''}
+}
+function categoryErrorMessage(error,action){
+  const code=String(error?.code||'');
+  if(code==='PGRST202')return'У базі даних відсутня функція видалення категорій. Виконайте supabase/migrations/20261229205000_secure_product_category_deletion.sql у Supabase → SQL Editor.';
+  if(code==='42501'||code==='401'||code==='403')return'Supabase відмовив у доступі. Перевірте, що ви увійшли саме як адміністратор і що для вашого акаунта налаштовано store_admins та RLS-політики.';
+  const details=[error?.message,error?.details,error?.hint].filter(value=>typeof value==='string'&&value.trim()).join(' — ');
+  return details?`Не вдалося ${action}: ${details}`:`Не вдалося ${action}. Перевірте з’єднання та права адміністратора.`;
+}
+async function runCategoryAction(button,action,label){
+  const dialog=$('#categories-dialog');
+  const controls=[...(dialog?.querySelectorAll('[data-category-action]')||[])];
+  clearCategoryFeedback(dialog);
+  controls.forEach(control=>{control.disabled=true});
+  const previousLabel=button.textContent;
+  button.textContent=label;
+  try{
+    await action();
+  }catch(error){
+    console.error('Category action failed:',error);
+    const feedback=dialog?.querySelector('#category-admin-feedback');
+    if(feedback){feedback.textContent=categoryErrorMessage(error,'виконати дію з категорією');feedback.hidden=false}
+  }finally{
+    controls.forEach(control=>{if(control.isConnected)control.disabled=false});
+    if(button.isConnected)button.textContent=previousLabel;
   }
 }
 function scrollToCategoryHighlight(){
@@ -3737,6 +3770,7 @@ function renderCategoryDeleteDialog(){
   dialog.innerHTML=`<form class="category-delete-form" id="category-delete-form">
     <h3>Видалити «${esc(category.name)}»?</h3>
     <p class="sub">Товари, ціни, залишки, фото й замовлення не видаляються. ${productCount?`${productCount} ${plural(productCount)} потрібно перенести.`:'У вибраному варіанті товарів для перенесення немає.'}</p>
+    <div class="category-admin-feedback" role="alert" aria-live="assertive" hidden></div>
     ${descendants.length?`<fieldset><legend>Підкатегорії (${descendants.length})</legend>
       <label><input type="radio" name="subcategoriesAction" value="promote"${categoryDeleteAction==='promote'?' checked':''}>Зробити прямі підкатегорії головними, зберегти їхні підкатегорії</label>
       <label><input type="radio" name="subcategoriesAction" value="delete"${categoryDeleteAction==='delete'?' checked':''}>Видалити всі підкатегорії та їхні вкладені групи</label>
@@ -3756,17 +3790,6 @@ function openCategoryDelete(id){
   categoryDeleteId=String(category.id);
   categoryDeleteTarget='';
   categoryDeleteAction='promote';
-  const descendants=categoryDescendantIds(category.id).slice(1);
-  const hasProducts=D.products.some(product=>categoryOf(product)===String(category.id));
-  if(!descendants.length&&!hasProducts){
-    if(window.confirm(`Видалити категорію «${category.name}»? Товари та замовлення не будуть змінені.`)){
-      deleteCategory(category.id,null,'promote').catch(error=>{
-        console.error('Category deletion failed:',error);
-        toast(error instanceof Error?error.message:'Не вдалося видалити категорію.');
-      });
-    }
-    return;
-  }
   renderCategoryDeleteDialog();
 }
 async function deleteCategory(id,productTargetId,subcategoriesAction){
@@ -3808,7 +3831,7 @@ async function toggleCategory(id){
   if(!category)return;
   const activate=!category.isActive;
   if(!activate&&!window.confirm(`Приховати «${category.name}»? Товари та підкатегорії залишаться в базі.`))return;
-  const {error}=await supabaseClient.from('product_categories').update({is_active:activate}).eq('id',category.id);
+  const {error}=await supabaseClient.from('product_categories').update({is_active:activate}).eq('id',category.id).select('id').single();
   if(error)throw error;
   await reloadCategories();
   if(st.cat!=='all'&&!categoryActive(categoryById(st.cat)))st.cat='all';
@@ -4132,9 +4155,9 @@ const A={
   'category-new':()=>{categoryEditId=null;categoryAdminTab='form';renderCategoryManager()},
   'category-edit':id=>{categoryEditId=id;categoryAdminTab='form';renderCategoryManager()},
   'category-delete':openCategoryDelete,
-  'category-toggle':async id=>{try{await toggleCategory(id)}catch(error){console.error('Category update failed:',error);toast(error instanceof Error?error.message:'Не вдалося оновити категорію.')}},
-  'category-up':async id=>{try{await moveCategory(id,-1)}catch(error){console.error('Category reorder failed:',error);toast('Не вдалося змінити порядок категорій.')}},
-  'category-down':async id=>{try{await moveCategory(id,1)}catch(error){console.error('Category reorder failed:',error);toast('Не вдалося змінити порядок категорій.')}},
+  'category-toggle':(id,t)=>runCategoryAction(t,()=>toggleCategory(id),'Зачекайте…'),
+  'category-up':(id,t)=>runCategoryAction(t,()=>moveCategory(id,-1),'Зберігаю…'),
+  'category-down':(id,t)=>runCategoryAction(t,()=>moveCategory(id,1),'Зберігаю…'),
   'customer-orders':customerOrders,
   checkout,
   'payment-notice':(id,t)=>submitPaymentNotice(id,t.dataset.phone,t),
@@ -4350,14 +4373,16 @@ document.addEventListener('submit',async e=>{
   if(f.id==='category-delete-form'){
     e.preventDefault();
     const button=f.querySelector('button[type="submit"]');
+    const feedback=f.querySelector('.category-admin-feedback');
     const values=Object.fromEntries(new FormData(f));
+    clearCategoryFeedback($('#category-delete-dialog'));
     if(button){button.disabled=true;button.textContent='Видаляю…'}
     try{
       const selectedTarget=String(values.productTarget||'');
       await deleteCategory(categoryDeleteId,selectedTarget==='__uncategorized__'?null:selectedTarget||null,String(values.subcategoriesAction||'promote'));
     }catch(error){
       console.error('Category deletion failed:',error);
-      toast(error instanceof Error?error.message:'Не вдалося видалити категорію.');
+      if(feedback){feedback.textContent=categoryErrorMessage(error,'видалити категорію');feedback.hidden=false}
     }finally{
       if(button?.isConnected){button.disabled=false;button.textContent='Видалити категорію'}
     }
@@ -4366,9 +4391,14 @@ document.addEventListener('submit',async e=>{
   if(f.id==='category-form'){
     e.preventDefault();
     const button=f.querySelector('button[type="submit"]');
+    clearCategoryFeedback($('#categories-dialog'));
     if(button){button.disabled=true;button.textContent='Зберігаю…'}
     try{await saveCategory(f)}
-    catch(error){console.error('Category save failed:',error);toast(error instanceof Error?error.message:'Не вдалося зберегти категорію.')}
+    catch(error){
+      console.error('Category save failed:',error);
+      const feedback=$('#category-admin-feedback');
+      if(feedback){feedback.textContent=categoryErrorMessage(error,'зберегти категорію');feedback.hidden=false}
+    }
     finally{if(button?.isConnected){button.disabled=false;button.textContent=categoryEditId?'Зберегти зміни':'Додати категорію'}}
     return;
   }
