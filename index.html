@@ -3679,7 +3679,15 @@ function clearCategoryFeedback(dialog=$('#categories-dialog')){
 }
 function categoryErrorMessage(error,action){
   const code=String(error?.code||'');
-  if(code==='PGRST202')return'У базі даних відсутня функція видалення категорій. Виконайте supabase/migrations/20261229205000_secure_product_category_deletion.sql у Supabase → SQL Editor.';
+  const message=String(error?.message||'').toLocaleLowerCase('en');
+  if(code==='PGRST202'){
+    if(message.includes('reorder_product_categories'))return'У базі даних відсутня функція зміни порядку категорій. Виконайте supabase/migrations/20261225180000_dynamic_categories_and_catalog_sort.sql у Supabase → SQL Editor.';
+    if(message.includes('delete_product_category'))return'У базі даних відсутня функція видалення категорій. Виконайте supabase/migrations/20261229205000_secure_product_category_deletion.sql у Supabase → SQL Editor.';
+    return'У базі даних відсутня категорійна RPC-функція. Для порядку виконайте supabase/migrations/20261225180000_dynamic_categories_and_catalog_sort.sql, для видалення — supabase/migrations/20261229205000_secure_product_category_deletion.sql у Supabase → SQL Editor.';
+  }
+  if(code==='PGRST205'||code==='42P01')return'У базі даних відсутня таблиця категорій. Виконайте supabase/migrations/20261225180000_dynamic_categories_and_catalog_sort.sql у Supabase → SQL Editor.';
+  if(code==='PGRST116')return'Категорію не знайдено або її вже змінили в іншій сесії. Оновіть список і повторіть дію.';
+  if(code==='STORE_ADMIN_REQUIRED')return'Цей користувач не має прав адміністратора магазину. Додайте його UUID у public.store_admins і увійдіть знову.';
   if(code==='42501'||code==='401'||code==='403')return'Supabase відмовив у доступі. Перевірте, що ви увійшли саме як адміністратор і що для вашого акаунта налаштовано store_admins та RLS-політики.';
   const details=[error?.message,error?.details,error?.hint].filter(value=>typeof value==='string'&&value.trim()).join(' — ');
   return details?`Не вдалося ${action}: ${details}`:`Не вдалося ${action}. Перевірте з’єднання та права адміністратора.`;
