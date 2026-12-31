@@ -1273,6 +1273,51 @@ body.mobile-menu-open,body.photo-lightbox-open{overflow:hidden;overscroll-behavi
   font-size:12px;
   backdrop-filter:blur(10px);
 }
+:root[data-studio-photo-effects="off"] .ph,
+:root[data-studio-photo-effects="off"] .product-main-photo,
+:root[data-studio-photo-effects="off"] .product-thumbnail,
+:root[data-studio-photo-effects="off"] .cover-processing-panel,
+:root[data-studio-photo-effects="off"] .cover-processing-preview,
+:root[data-studio-photo-effects="off"] .photo-item{
+  background:transparent!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+:root[data-studio-photo-effects="off"] .product-main-photo,
+:root[data-studio-photo-effects="off"] .product-thumbnail,
+:root[data-studio-photo-effects="off"] .cover-processing-panel,
+:root[data-studio-photo-effects="off"] .cover-processing-preview img{
+  border-color:transparent!important;
+}
+:root[data-studio-photo-effects="off"] .ph::before,
+:root[data-studio-photo-effects="off"] .product-main-photo::before,
+:root[data-studio-photo-effects="off"] .product-thumbnail::before,
+:root[data-studio-photo-effects="off"] .ph::after,
+:root[data-studio-photo-effects="off"] .product-main-photo::after,
+:root[data-studio-photo-effects="off"] .product-thumbnail::after{display:none!important}
+:root[data-studio-photo-effects="off"] .ph img,
+:root[data-studio-photo-effects="off"] .product-main-photo img,
+:root[data-studio-photo-effects="off"] .product-thumbnail img{
+  object-fit:contain!important;
+  padding:0!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+}
+:root[data-studio-photo-effects="off"] .cover-processing-preview img,
+:root[data-studio-photo-effects="off"] .photo-item img{
+  background:transparent!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+:root[data-studio-photo-effects="off"] .product-thumbnail[aria-current="true"]{box-shadow:none!important}
+:root[data-studio-photo-effects="off"] .photo-lightbox{background:var(--premium-surface-solid)!important}
+:root[data-studio-photo-effects="off"] .photo-lightbox-image img{
+  filter:none!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+}
 .product-gallery-nav{
   position:absolute;
   left:12px;
@@ -1674,6 +1719,9 @@ body.category-manager-open{overflow:hidden}
 .category-admin-delete{border-color:rgba(184,59,75,.5)!important;color:#d97983!important}
 .category-admin-delete:hover{border-color:#b83d4b!important;background:rgba(184,59,75,.12)!important}
 .category-admin-feedback{margin:0 20px;padding:12px 14px;border:1px solid rgba(255,104,121,.45);border-radius:var(--radius-sm);background:rgba(122,24,39,.2);color:var(--premium-ink);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.category-admin-feedback p{margin:0}
+.category-admin-feedback .category-migration-path{display:block;margin-top:6px}
+.category-admin-feedback .category-migration-copy{margin-top:10px}
 .category-admin-feedback[hidden]{display:none}
 .category-delete-form .category-admin-feedback{margin:0}
 .category-admin-form{align-content:start;min-height:0;overflow-y:auto;padding:0}
@@ -1864,6 +1912,9 @@ const THEME_OPTIONS=[
   {id:'ukrainian',label:'Українська',palette:'light'}
 ];
 const DEFAULT_THEME_EFFECTS={snow:false,pumpkin:false,motion:true,intensity:45};
+// Set to true to re-enable studio background processing and product-photo shadows.
+const STUDIO_PHOTO_EFFECTS_ENABLED=false;
+document.documentElement.dataset.studioPhotoEffects=STUDIO_PHOTO_EFFECTS_ENABLED?'on':'off';
 function normalizeThemeEffects(value){
   const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
   const intensity=Number(source.intensity);
@@ -2030,6 +2081,12 @@ const tgUrl=(msg)=>{const h=(D.cfg.tg||'').replace(/^@/,'').trim();return h?`htt
 const GL={kicks:'<path d="M8 66c0-10 10-12 20-14l12-16 12 12c14 4 28 8 28 20v6H8z"/><path d="M8 68h80"/>',acc:'<rect x="22" y="38" width="52" height="40" rx="8"/><path d="M34 38v-6c0-12 28-12 28 0v6"/>'};
 const GD='<path d="M34 18c4 8 24 8 28 0l22 14-8 16-10-6v44H30V42l-10 6-8-16z"/>';
 const photos=p=>[...new Set((Array.isArray(p.images)?p.images:(p.img?[p.img]:[])).filter(okUrl))];
+const productPhotoSource=(p,src)=>{
+  if(STUDIO_PHOTO_EFFECTS_ENABLED)return src;
+  const processed=p.coverProcessedUrl||p.cover_processed_url||'';
+  const original=p.coverOriginalUrl||p.cover_original_url||'';
+  return processed&&src===processed&&original?original:src;
+};
 const photoProfile=p=>{
   const explicit=String(p.photoProfile||p.photo_profile||'').trim().toLowerCase();
   if(['neutral','warm','cool','category-default'].includes(explicit))return explicit;
@@ -2049,10 +2106,11 @@ const optimizedImage=(src,alt='',loading='lazy',width=600,height=750,extra='')=>
   return `<img src="${esc(src)}"${srcset?` srcset="${esc(srcset)}" sizes="(max-width: 520px) 48vw, (max-width: 820px) 33vw, 25vw"`:''} alt="${esc(alt)}" loading="${loading}" decoding="async" width="${width}" height="${height}" data-optimized-image="true" ${extra}>`;
 };
 const productPhoto=(p,src,alt='',loading='lazy',width=600,height=750)=>{
-  const cors=/^https:\/\/[^/]+\.supabase\.co\//i.test(src)?'crossorigin="anonymous" ':'';
-  const format=/\.png(?:$|\?)/i.test(src)?'png':/\.jpe?g(?:$|\?)/i.test(src)?'jpg':/\.webp(?:$|\?)/i.test(src)?'webp':'';
-  const studioCover=p.coverProcessedUrl&&src===p.coverProcessedUrl;
-  return optimizedImage(src,alt,loading,width,height,`${cors}data-photo-alpha-check="true" data-photo-format="${format}" data-photo-profile="${esc(photoProfile(p))}"${studioCover?' data-studio-cover="true"':''}`);
+  const displaySrc=productPhotoSource(p,src);
+  const cors=/^https:\/\/[^/]+\.supabase\.co\//i.test(displaySrc)?'crossorigin="anonymous" ':'';
+  const format=/\.png(?:$|\?)/i.test(displaySrc)?'png':/\.jpe?g(?:$|\?)/i.test(displaySrc)?'jpg':/\.webp(?:$|\?)/i.test(displaySrc)?'webp':'';
+  const studioCover=STUDIO_PHOTO_EFFECTS_ENABLED&&p.coverProcessedUrl&&src===p.coverProcessedUrl;
+  return optimizedImage(displaySrc,alt,loading,width,height,`${cors}data-photo-alpha-check="true" data-photo-format="${format}" data-photo-profile="${esc(photoProfile(p))}"${studioCover?' data-studio-cover="true"':''}`);
 };
 const photoProfileAttr=p=>`data-photo-profile="${esc(photoProfile(p))}"`;
 const thumb=p=>photos(p).length?productPhoto(p,photos(p)[0],p.name,'lazy',600,750):`<svg viewBox="0 0 96 96" aria-hidden="true">${GL[categoryOf(p)]||GD}</svg>`;
@@ -2281,12 +2339,12 @@ function setCategoryMeta(category){
   url.searchParams.set('category',String(category.id));
   const categoryIds=new Set(categoryDescendantIds(category.id).map(String));
   const representative=D.products.find(product=>categoryIds.has(categoryOf(product))&&photos(product)[0]);
-  const image=representative?new URL(photos(representative)[0],location.href).toString():'https://jaxerowear.com/1.jpg';
+  const image=representative?new URL(productPhotoSource(representative,photos(representative)[0]),location.href).toString():'https://jaxerowear.com/1.jpg';
   setPageMeta({title:`${category.name} | Jaxero Wear`,url:url.toString(),image});
 }
 function setProductMeta(p){
   const title=`${p.name} | Jaxero Wear`;
-  const image=photos(p)[0]?new URL(photos(p)[0],location.href).toString():new URL('1.jpg',location.href).toString();
+  const image=photos(p)[0]?new URL(productPhotoSource(p,photos(p)[0]),location.href).toString():new URL('1.jpg',location.href).toString();
   const url=productUrl(p);
   setPageMeta({title,url,image,type:'product'});
   let structuredData=document.querySelector('#product-json-ld');
@@ -3320,7 +3378,7 @@ function renderPhotoLightbox(){
 function openPhotoLightbox(id,index=0){
   const product=byId(id);
   if(!product)return;
-  photoLightboxImages=photos(product);
+  photoLightboxImages=photos(product).map(src=>productPhotoSource(product,src));
   photoLightboxLabel=product.name;
   photoLightboxIndex=Number(index)||0;
   renderPhotoLightbox();
@@ -3361,8 +3419,12 @@ function editor(p){
     season:seasonOf(p),
     stock:p.stock===null||p.stock===undefined?(p.available===false?0:1):Math.max(0,Math.floor(Number(p.stock)||0)),
     available:availabilityOf(p)
-  }:{id:`draft-${Date.now()}`,name:'',cat:D.categories.find(category=>categoryActive(category))?.id||'',kind:'rep',brand:'',season:'all-season',stock:1,available:true,price:'',disc:0,sizes:[],desc:'',img:'',images:[],coverProcessedUrl:'',coverOriginalUrl:'',removeBgEnabled:true,isNew:true,hidden:false,sortOrder:D.products.reduce((max,product)=>Math.max(max,Number(product.sortOrder)||0),0)+10,_new:1};
+  }:{id:`draft-${Date.now()}`,name:'',cat:D.categories.find(category=>categoryActive(category))?.id||'',kind:'rep',brand:'',season:'all-season',stock:1,available:true,price:'',disc:0,sizes:[],desc:'',img:'',images:[],coverProcessedUrl:'',coverOriginalUrl:'',removeBgEnabled:false,isNew:true,hidden:false,sortOrder:D.products.reduce((max,product)=>Math.max(max,Number(product.sortOrder)||0),0)+10,_new:1};
   const c=cur;
+  const coverPreviewBefore=c.coverOriginalUrl||c.images[0]||'1.jpg';
+  const coverPreviewAfter=STUDIO_PHOTO_EFFECTS_ENABLED
+    ?c.coverProcessedUrl||c.images[0]||'1.jpg'
+    :c.coverOriginalUrl||c.images[0]||'1.jpg';
   c.cat=categoryOf(c);
   const categories=D.categories.filter(category=>categoryActive(category));
   const currentCategory=categoryById(c.cat);
@@ -3387,16 +3449,16 @@ function editor(p){
   <label>Порядок у каталозі<input name="sortOrder" type="number" step="1" value="${Number(c.sortOrder)||0}"><span class="sub">Менше число відображається вище при сортуванні «Вручну».</span></label>
   <label class="w">Розміри через кому<input name="sizes" placeholder="40, 41, 42 або S, M, L" value="${esc(c.sizes.join(', '))}"></label>
   <label class="w">Опис<textarea name="desc" rows="3">${esc(c.desc)}</textarea></label>
-  <div class="photo-list w" id="photo-list">${c.images.map((image,index)=>`<div class="photo-item"><img src="${esc(image)}" alt="Фото ${index+1}"><button type="button" data-a="photo-remove" data-index="${index}" aria-label="Прибрати фото ${index+1}">×</button></div>`).join('')}</div>
+  <div class="photo-list w" id="photo-list">${c.images.map((image,index)=>`<div class="photo-item"><img src="${esc(productPhotoSource(c,image))}" alt="Фото ${index+1}"><button type="button" data-a="photo-remove" data-index="${index}" aria-label="Прибрати фото ${index+1}">×</button></div>`).join('')}</div>
   <label class="w">Фотографії товару<input type="file" id="file" accept="image/*" multiple><span class="sub">Можна обрати одразу кілька фото. Фото завантажуються до сховища магазину.</span></label>
   <section class="w cover-processing-panel" aria-label="Обробка головного фото">
-    <label class="cover-processing-preview"><img id="cover-before-preview" src="${esc(c.coverOriginalUrl||c.images[0]||'1.jpg')}" alt="Оригінал головного фото"><span>До</span></label>
-    <label class="cover-processing-preview"><img id="cover-after-preview" src="${esc(c.coverProcessedUrl||c.images[0]||'1.jpg')}" alt="Оброблене головне фото"><span>Після</span></label>
-    <label class="ck w"><input type="checkbox" id="remove-bg-enabled" name="removeBgEnabled"${c.removeBgEnabled!==false?' checked':''}> Автообрізка головного фото</label>
+    <label class="cover-processing-preview"><img id="cover-before-preview" src="${esc(coverPreviewBefore)}" alt="Оригінал головного фото"><span>До</span></label>
+    <label class="cover-processing-preview"><img id="cover-after-preview" src="${esc(coverPreviewAfter)}" alt="${STUDIO_PHOTO_EFFECTS_ENABLED?'Оброблене головне фото':'Оригінал головного фото'}"><span>${STUDIO_PHOTO_EFFECTS_ENABLED?'Після':'Попередній перегляд без обробки'}</span></label>
+    <label class="ck w"><input type="checkbox" id="remove-bg-enabled" name="removeBgEnabled"${STUDIO_PHOTO_EFFECTS_ENABLED&&c.removeBgEnabled!==false?' checked':''}${STUDIO_PHOTO_EFFECTS_ENABLED?'':' disabled'}> Автообрізка головного фото${STUDIO_PHOTO_EFFECTS_ENABLED?'':' (тимчасово вимкнена)'}</label>
     <div class="cover-processing-progress w" id="cover-processing-progress" aria-label="Прогрес обробки" hidden><span></span></div>
     <div class="cover-processing-actions w">
-      <button type="button" class="btn ghost" data-a="repeat-cover-processing">Повторити обробку</button>
-      <button type="button" class="btn ghost" data-a="restore-cover-original">Повернути оригінал</button>
+      <button type="button" class="btn ghost" data-a="repeat-cover-processing"${STUDIO_PHOTO_EFFECTS_ENABLED?'':' disabled'}>Повторити обробку</button>
+      <button type="button" class="btn ghost" data-a="restore-cover-original"${STUDIO_PHOTO_EFFECTS_ENABLED?'':' disabled'}>Повернути оригінал</button>
     </div>
   </section>
   <label class="ck w"><input type="checkbox" name="isNew"${c.isNew?' checked':''}> Позначити як новинку</label>
@@ -3407,7 +3469,7 @@ function editor(p){
 }
 function renderEditorPhotos(){
   const list=$('#photo-list');
-  if(list)list.innerHTML=cur.images.map((image,index)=>`<div class="photo-item"><img src="${esc(image)}" alt="Фото ${index+1}"><button type="button" data-a="photo-remove" data-index="${index}" aria-label="Прибрати фото ${index+1}">×</button></div>`).join('');
+  if(list)list.innerHTML=cur.images.map((image,index)=>`<div class="photo-item"><img src="${esc(productPhotoSource(cur,image))}" alt="Фото ${index+1}"><button type="button" data-a="photo-remove" data-index="${index}" aria-label="Прибрати фото ${index+1}">×</button></div>`).join('');
 }
 async function shrink(f){
   const b=await createImageBitmap(f),k=Math.min(1,900/Math.max(b.width,b.height));
@@ -3491,7 +3553,7 @@ function updateCoverPreview(){
   const before=$('#cover-before-preview');
   const after=$('#cover-after-preview');
   if(before)before.src=cur.coverOriginalUrl||cur.images[0]||'1.jpg';
-  if(after)after.src=cur.coverProcessedUrl||cur.coverOriginalUrl||cur.images[0]||'1.jpg';
+  if(after)after.src=(STUDIO_PHOTO_EFFECTS_ENABLED?cur.coverProcessedUrl:cur.coverOriginalUrl)||cur.images[0]||'1.jpg';
 }
 function restoreCoverOriginal(){
   if(!cur.coverOriginalUrl){toast('Оригінал головного фото недоступний.');return}
@@ -3503,6 +3565,7 @@ function restoreCoverOriginal(){
   toast('Повернуто оригінал головного фото.');
 }
 async function repeatCoverProcessing(){
+  if(!STUDIO_PHOTO_EFFECTS_ENABLED){toast('Студійна обробка фото тимчасово вимкнена.');return}
   cur.removeBgEnabled=$('#remove-bg-enabled')?.checked!==false;
   if(!cur.removeBgEnabled){
     toast('Увімкніть автообрізку головного фото.');
@@ -3739,6 +3802,35 @@ function categoryErrorMessage(error,action){
   const details=[error?.message,error?.details,error?.hint].filter(value=>typeof value==='string'&&value.trim()).join(' — ');
   return details?`Не вдалося ${action}: ${details}`:`Не вдалося ${action}. Перевірте з’єднання та права адміністратора.`;
 }
+function showCategoryFeedback(feedback,error,action){
+  if(!feedback)return;
+  const code=String(error?.code||'');
+  const message=String(error?.message||'').toLocaleLowerCase('en');
+  const missingDeleteFunction=action==='видалити категорію'&&(
+    code==='PGRST202'||
+    code==='42883'||
+    message.includes('delete_product_category')||
+    message.includes('function does not exist')
+  );
+  if(!missingDeleteFunction){
+    feedback.textContent=categoryErrorMessage(error,action);
+    feedback.hidden=false;
+    return;
+  }
+  feedback.replaceChildren();
+  const status=document.createElement('p');
+  status.textContent='Статус: Supabase не знайшов функцію видалення категорій. Перевірте, чи застосована міграція, і повторіть дію після її виконання.';
+  const path=document.createElement('code');
+  path.className='category-migration-path';
+  path.textContent='supabase/migrations/20261229205000_secure_product_category_deletion.sql';
+  const copyButton=document.createElement('button');
+  copyButton.type='button';
+  copyButton.className='btn ghost sm category-migration-copy';
+  copyButton.dataset.a='copy-category-migration';
+  copyButton.textContent='Копіювати шлях до SQL-файлу';
+  feedback.append(status,path,copyButton);
+  feedback.hidden=false;
+}
 async function runCategoryAction(button,action,label){
   const dialog=$('#categories-dialog');
   const controls=[...(dialog?.querySelectorAll('[data-category-action]')||[])];
@@ -3751,7 +3843,7 @@ async function runCategoryAction(button,action,label){
   }catch(error){
     console.error('Category action failed:',error);
     const feedback=dialog?.querySelector('#category-admin-feedback');
-    if(feedback){feedback.textContent=categoryErrorMessage(error,'виконати дію з категорією');feedback.hidden=false}
+    showCategoryFeedback(feedback,error,'виконати дію з категорією');
   }finally{
     controls.forEach(control=>{if(control.isConnected)control.disabled=false});
     if(button.isConnected)button.textContent=previousLabel;
@@ -4164,6 +4256,30 @@ const A={
       input.remove();
     }
   },
+  'copy-category-migration':async()=>{
+    const path='supabase/migrations/20261229205000_secure_product_category_deletion.sql';
+    let copied=false;
+    try{
+      await navigator.clipboard.writeText(path);
+      copied=true;
+    }catch(error){
+      const input=document.createElement('textarea');
+      input.value=path;
+      input.style.position='fixed';
+      input.style.opacity='0';
+      document.body.append(input);
+      try{
+        input.focus();
+        input.select();
+        copied=document.execCommand('copy');
+      }catch(copyError){
+        copied=false;
+      }finally{
+        input.remove();
+      }
+    }
+    toast(copied?'Шлях до SQL-файлу скопійовано.':`Не вдалося скопіювати шлях. Скопіюйте вручну: ${path}`);
+  },
   'native-share':async(id,t)=>{
     const data={title:t.dataset.title||document.title,text:t.dataset.title||'',url:t.dataset.url||location.href};
     if(navigator.share){
@@ -4403,9 +4519,10 @@ document.addEventListener('change',async e=>{
         const coverFile=files.shift();
         const originalUrl=await uploadOriginal(coverFile);
         cur.coverOriginalUrl=originalUrl;
-        cur.removeBgEnabled=$('#remove-bg-enabled')?.checked!==false;
+        cur.removeBgEnabled=STUDIO_PHOTO_EFFECTS_ENABLED&&$('#remove-bg-enabled')?.checked!==false;
+        cur.coverProcessedUrl='';
         let coverUrl=originalUrl;
-        if(cur.removeBgEnabled){
+        if(STUDIO_PHOTO_EFFECTS_ENABLED&&cur.removeBgEnabled){
           try{
             const studioBlob=await processCoverFile(coverFile);
             cur.coverProcessedUrl=await uploadStudioCover(studioBlob);
@@ -4441,7 +4558,7 @@ document.addEventListener('submit',async e=>{
       await deleteCategory(categoryDeleteId,selectedTarget==='__uncategorized__'?null:selectedTarget||null,String(values.subcategoriesAction||'promote'));
     }catch(error){
       console.error('Category deletion failed:',error);
-      if(feedback){feedback.textContent=categoryErrorMessage(error,'видалити категорію');feedback.hidden=false}
+      showCategoryFeedback(feedback,error,'видалити категорію');
     }finally{
       if(button?.isConnected){button.disabled=false;button.textContent='Видалити категорію'}
     }
@@ -4456,7 +4573,7 @@ document.addEventListener('submit',async e=>{
     catch(error){
       console.error('Category save failed:',error);
       const feedback=$('#category-admin-feedback');
-      if(feedback){feedback.textContent=categoryErrorMessage(error,'зберегти категорію');feedback.hidden=false}
+      showCategoryFeedback(feedback,error,'зберегти категорію');
     }
     finally{if(button?.isConnected){button.disabled=false;button.textContent=categoryEditId?'Зберегти зміни':'Додати категорію'}}
     return;
@@ -4573,8 +4690,8 @@ document.addEventListener('submit',async e=>{
   }else if(f.id==='ef'){
     const isNew=!!cur._new;
     const stock=Math.max(0,Math.min(9999,Math.floor(Number(v.stock)||0)));
-    const removeBgEnabled=$('#remove-bg-enabled')?.checked!==false;
-    if(!removeBgEnabled){
+    const removeBgEnabled=STUDIO_PHOTO_EFFECTS_ENABLED&&$('#remove-bg-enabled')?.checked!==false;
+    if(STUDIO_PHOTO_EFFECTS_ENABLED&&!removeBgEnabled){
       cur.coverProcessedUrl='';
       if(cur.coverOriginalUrl){
         cur.images[0]=cur.coverOriginalUrl;
@@ -4596,9 +4713,9 @@ document.addEventListener('submit',async e=>{
       disc:Math.max(0,Math.min(90,+v.disc||0)),
       sizes:v.sizes.split(',').map(s=>s.trim()).filter(Boolean),
       desc:v.desc.trim(),
-      coverProcessedUrl:removeBgEnabled?(cur.coverProcessedUrl||''):'',
+      coverProcessedUrl:STUDIO_PHOTO_EFFECTS_ENABLED?(removeBgEnabled?(cur.coverProcessedUrl||''):''):(cur.coverProcessedUrl||''),
       coverOriginalUrl:cur.coverOriginalUrl||cur.images[0]||'',
-      removeBgEnabled:$('#remove-bg-enabled')?.checked!==false,
+      removeBgEnabled:STUDIO_PHOTO_EFFECTS_ENABLED?removeBgEnabled:cur.removeBgEnabled!==false,
       isNew:!!v.isNew
     };
     const saved=await saveProduct(draft,isNew);
